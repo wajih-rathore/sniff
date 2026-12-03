@@ -19,6 +19,7 @@ PROMPT = """Sort the document above into one type:
 - fee_voucher: a school, college or university fee voucher
 - other: anything else, such as notes, letters, slides or forms
 Reply with JSON only, for example {"doc_type": "receipt"}."""
+llm.PROMPTS["classify"] = PROMPT
 
 
 class TypeOut(BaseModel):

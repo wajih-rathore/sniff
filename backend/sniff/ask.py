@@ -91,6 +91,7 @@ Copy every number and date exactly as the passages write it. Never add, subtract
 compare numbers yourself, and never give a total that is not written in a passage.
 If the passages do not contain the answer, reply exactly: NOT FOUND
 """ + llm.DATA_RULE
+llm.PROMPTS |= {"router": ROUTER_PROMPT, "answer": ANSWER_PROMPT}
 
 
 def router_messages(question: str) -> list[dict]:
