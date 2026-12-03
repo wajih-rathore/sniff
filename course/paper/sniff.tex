@@ -272,22 +272,27 @@ Citation correct & & 0.797 & \textbf{0.829} & 0.490 \\
 \end{tabular}
 \end{table}
 
-\textbf{Local model choice.} Table~\ref{tab:models} compares chat models on the development split, filling the fields
-the rules missed, with Qwen3-8B as the stronger reference. \tbd.
+\textbf{Local model choice.} Table~\ref{tab:models} compares chat models on the development split, where the
+model fills only the fields the rules missed (it is called for 22\% of documents). The stronger reference, Qwen3-8B,
+scores exactly as Qwen3-1.7B (0.960 field accuracy) at three times the time per document: because the rules and the
+verifier do most of the work, a larger model buys nothing here. Both Qwen models are within one point of the best,
+so by our rule the smaller Qwen3.5-0.8B (812~MB against 1.36~GB) qualifies too; the shipped model stays Qwen3-1.7B
+until the switch is confirmed on the test split.
 
 \begin{table}[t]
-\caption{Chat models on the development split}
+\caption{Chat models on the development split (72 documents)}
 \label{tab:models}
 \centering\footnotesize
-\begin{tabular}{@{}lcc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Setting & Field accuracy & s/document \\
+Setting & Type acc. & Field acc. & s/doc (p95) \\
 \midrule
-AI off (rules only) & \tbd & \tbd \\
-Qwen3.5-0.8B & \tbd & \tbd \\
-Gemma 3 1B & \tbd & \tbd \\
-Qwen3-1.7B (shipped) & \tbd & \tbd \\
-Qwen3-8B (reference) & \tbd & \tbd \\
+AI off (rules only) & 1.000 & 0.932 & 0.04 (0.12) \\
+Qwen3.5-0.8B & 0.986 & \textbf{0.965} & 1.94 (7.2) \\
+Gemma 3 1B & 0.958 & 0.935 & 4.11 (23.5) \\
+Qwen3-1.7B (shipped) & \textbf{1.000} & 0.960 & 1.90 (7.9) \\
+Qwen3-8B (reference) & \textbf{1.000} & 0.960 & 5.88 (26.5) \\
 \bottomrule
 \end{tabular}
 \end{table}
