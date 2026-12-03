@@ -18,7 +18,10 @@ def read_layout(path: Path) -> tuple[list[tuple[int, str]], dict[int, list[tuple
     if ext == ".pdf":
         return _pdf(path)
     if ext in IMAGES:
-        text, boxes = ocr.read(path.read_bytes())
+        data = path.read_bytes()
+        if not ocr.has_text(data):  # a photo without text, the same rows as a full read that finds none
+            return [(1, "")], {1: []}
+        text, boxes = ocr.read(data)
         return [(1, text)], {1: boxes}
     return _plain(path, ext), {}
 
