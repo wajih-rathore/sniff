@@ -6,6 +6,7 @@ import pymupdf
 import pytest
 
 from sniff import verify
+from sniff.ai import rules
 from sniff.ingest import ocr, readers
 
 BILL = [  # (x, y, text, size): labels at x=40, values at x=300, like a printed bill
@@ -94,6 +95,14 @@ def test_cash_tendered_rounding_and_balance_amounts_are_not_the_total():
     for word in ("Cash", "Tendered", "Rounding", "Balance"):  # an amount printed just under the total's label
         got = check("receipt", [(1, head + f"Total\n{word} 10.00\nThank you")], {}, total_amount="10.00")
         assert got["total_amount"]["reason"] == f"found next to '{word}', not a 'Total' label"
+
+
+def test_a_receipt_merchant_comes_from_the_top_of_the_receipt():
+    page = "Date: 02/01/2025\nBread 567.00\nEggs 1,149.00\nTotal 1,716.00\nGoods once sold will not be exchanged without this invoice."
+    got = check("receipt", [(1, page)], {}, merchant="Goods once sold will not be exchanged without this invoice.")
+    assert got["merchant"]["reason"] == "found below the top of the receipt, where the shop name is printed"
+    assert "merchant" not in rules.extract("receipt", [(1, page)])  # the shop name was cut off: the rules find none
+    assert rules.extract("receipt", [(1, "HomeEase Appliances\n" + page)])["merchant"] == "HomeEase Appliances"
 
 
 def test_label_edges():

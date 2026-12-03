@@ -319,6 +319,9 @@ def check_anchor(doc_type: str, field: str, kind: str, raw: str, value, page_row
             first = first or (page, vrow.text)
             if spec.header and i < HEADER_ROWS:
                 return True, True, page, vrow.text[:200], None
+            if (doc_type, field) == ("receipt", "merchant"):  # lower down, a shop word is in a sentence ("... this invoice")
+                why = why or "found below the top of the receipt, where the shop name is printed"
+                continue
             own, other = None, None
             for j, arow in [(None, vrow)] + [(j, r) for j, r in enumerate(rows) if not i <= j < i + span]:
                 same = j is None
