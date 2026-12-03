@@ -53,6 +53,24 @@ def test_field_rules(kind, value, required, problem):
     assert field_problem(kind, value, required) == problem
 
 
+@pytest.mark.parametrize("name,ok", [
+    ("Daily Needs Mart", True), ("Northern Electric Supply Co.", True), ("Metro Institute of Technology", True),
+    ("7-Eleven", True), ("99 Speedmart", True), ("MR. D.I.Y. (M) SDN BHD", True),
+    ("Tel: 042-6328475", False), ("FAX 03-7845 1234", False), ("GST ID : 001234567890", False),
+    ("CASH MEMO No. 2569837", False), ("(CO. REG : 860671-D)", False), ("81100 JOHOR BAHRU", False),
+    ("21 Block C Commercial, Lakeshore City", False), ("No. 12, Jalan Tampoi", False),
+])
+def test_an_organisation_name_is_not_an_address_phone_or_number_line(name, ok):
+    assert field_problem("text", name, True, header=True) == (None if ok else "looks like an address, phone or reference number, not a name")
+    assert field_problem("text", name, True) is None  # other text fields (a tenant's address) are not checked
+
+
+def test_the_rules_skip_a_phone_line_and_take_the_shop_name():
+    from sniff.ai import rules
+    page = "Urban Threads\n21 Block C Commercial, Lakeshore City\nTel: 042-6328475 Fax: 042-6328476\nDate: 02/01/2025\nTotal 9.00"
+    assert rules.extract("receipt", [(1, page)])["merchant"] == "Urban Threads"  # not "042-6328475 Fax: ..." after "Tel"
+
+
 def reasons(doc_type, **v):
     return [why for _, why in cross_problems(doc_type, v)]
 
