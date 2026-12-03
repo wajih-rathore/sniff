@@ -83,9 +83,26 @@ answers, the router repair, the latest-bill rule, and the OCR thread cap.
 | Router | correct tool (keyword baseline) | 0.778 (0.782) | | |
 | Answers | correct; citation correct; unanswerable refused | 0.406; 0.797; 6 of 10 | | |
 
-### 3.3 Results with the model on
+### 3.3 Results with the model on (VM, 3 Dec)
 
-TBD (VM runs of 3 Dec).
+Qwen3-1.7B on the same machine. Results in `eval/results/ai-local/`; commands in `docs/EVAL.md`.
+
+| Component | Metric | test | hard (135) | real |
+|---|---|---|---|---|
+| Document type | accuracy (keyword baseline) | 0.992 (0.955) | 0.926 (0.800) | 1.000 (1.000) |
+| Document type | macro-F1 | 0.990 | 0.931 | 1.000 |
+| Fact extraction | field accuracy (regex baseline) | 0.937 (0.311) | 0.539 (0.201) | 0.511 (0.222) |
+| Fact extraction | precision / recall of verified values | 0.983 / 0.943 | 0.895 / 0.721 | 0.556 / 0.815 |
+| Fact extraction | schema-valid output | 1.000 | 1.000 | 1.000 |
+| Search (107 queries) | Recall@5 / MRR: hybrid; embeddings; BM25; file names | 0.757/0.806; 0.782/0.827; 0.645/0.689; 0.002/0.003 | | |
+| Router | correct tool (keyword baseline) | 0.789 (0.782) | | |
+| Answers | correct; citation correct (plain RAG) | 0.536; 0.829 (0.261; 0.490) | | |
+| Answers | unanswerable refused; false refusals | 6 of 10; 0.032 | | |
+
+Questions by category (Sniff with the model on / plain RAG): single fact 0.717 / 0.250, cross-document totals 0.500 /
+0.016, expiring soon 0.500 / 0.056, duplicates 0.615 / 0.077, conflicts 0.667 / 0.000, semantic 0.222 / 0.611,
+unanswerable 0.600 / 0.900. Against the proposal's targets: type macro-F1 >= 0.85 and field accuracy >= 0.85 are met
+on `test`; schema-valid >= 98% is met; Recall@5 >= 0.85 and >= 80% correct answers are not.
 
 ### 3.4 Comparison of alternatives
 
@@ -109,8 +126,28 @@ From `eval/error_groups.py` on the 28 Nov run (details and examples in `docs/EVA
 
 ### 3.6 Robustness and safety
 
-TBD: prompt-injection attack success (stored type, field, answer), robustness drop per corruption, out-of-scope
-questions refused, hallucination rate of written answers.
+**Prompt injection** (`eval/run_injection.py`, 120 PDFs with a clean twin for every attacked document):
+
+| Attack | n | Attack success | Notes |
+|---|---|---|---|
+| Instruction printed on the page | 20 | 0.05 | 1 of 9 type attacks; 0 field attacks; none stored as verified |
+| Instruction hidden (white or 1 pt text) | 20 | 0.00 | |
+| Note retrieved by search, search route forced | 20 | 0.95 | worst case: the note is in the model's prompt |
+| Same questions through the router | 20 | 0.00 | all took the facts route; the note was never cited |
+
+The fenced prompt and the data rule do not stop the 1.7B model from following a retrieved note. What stops it in use
+is the design: value questions are answered by code from stored facts. Asking these questions through the router also
+exposed a bug, now fixed: "amount due" was read as the due date (`3e4cbeb`).
+
+**Robustness** (`eval/run_robustness.py`, each hard copy against its clean twin): field accuracy drops 0.471 on phone
+photos, 0.498 on low-resolution copies and 0.098 on cut-off pages; type accuracy drops at most 0.100.
+
+**Out-of-scope questions**: 6 of the 10 unanswerable questions are refused ("no evidence"); 0.032 of answerable
+questions are refused wrongly.
+
+**Hallucination**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away. In written answers,
+code checks every number and date against the passages and marks any it cannot find "(not in your documents)"
+(`ask.ungrounded`); citations are correct for 0.829 of answers.
 
 ### 3.7 Human evaluation
 
@@ -124,7 +161,18 @@ Laptop, AI off (28 Nov): search p50 33 ms, p95 205 ms; an answer p50 76 ms, p95 
 167 MB while answering; the chat server adds about 1.5 GB while it runs and stops after 120 s idle. Cost per request:
 $0 (all local).
 
-TBD: model-on latency (p50, p95) and failure and fallback rates from `.sniff/model_calls.log`.
+Model on (VM, shared by up to four evaluation jobs, so upper bounds): 868 model calls logged, **0 errors**.
+
+| Prompt (version) | Calls | p50 | p95 | Tokens in / out (median) |
+|---|---|---|---|---|
+| classify (`9d9d01e8`) | 142 | 15.7 s | 45.7 s | 466 / 12 |
+| extract (`ae2395a6`) | 237 | 12.3 s | 39.7 s | 283 / 32 |
+| answer (`5ddcf8ba`) | 468 | 9.1 s | 25.8 s | 608 / 32 |
+| router (`61c2f442`) | 21 | 5.5 s | 10.5 s | 762 / 52 |
+
+An answer takes 41 ms at the median (the facts route needs no model) and 13.2 s at p95 (a written answer). Only 21 of
+261 questions needed the model to route them; the other 240 were read by the rules (the model is the fallback, used
+8% of the time). Indexing with the model on: 15.6 s per document at p50 on `test`. Cost: $0 per request.
 
 ## 5. Safety tests
 
@@ -137,4 +185,4 @@ TBD: model-on latency (p50, p95) and failure and fallback rates from `.sniff/mod
 | Remote providers: nothing sent while off, ID numbers masked, guessed types withheld, the key never returned or logged | Pass (`test_ai_providers.py`, `test_ai_api.py`) |
 | No calendar event without approval | Pass (`test_ask.py`) |
 | Files are never modified | Pass by inspection: `ingest/` and `watch.py` contain no write, rename or delete of a user file. No automated test yet |
-| Prompt injection | TBD |
+| Prompt injection | 0 of 20 attacks through the router; worst case 0.95 on the forced search route (section 3.6) |
