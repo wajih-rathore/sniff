@@ -369,12 +369,14 @@ def on_page(doc_type: str, field: str, raw: str, value, page_rows: list[tuple[in
 
 
 def has_label(doc_type: str, field: str, page_rows: list[tuple[int, list[Row]]]) -> bool:
-    """One of the field's labels is somewhere on the page. OCR misreads labels ("Commencenent Date"), so a label of 6+
-    letters may differ by one letter, and one of 10+ letters by two."""
+    """One of the field's labels is somewhere on the page, not as part of another label ("Date" in "Date of Joining").
+    OCR misreads labels ("Commencenent Date"), so a label of 6+ letters may differ by one letter, one of 10+ by two."""
     mine = [(label, pat) for f, label, pat in labels(doc_type) if f == field]
     rows = [r.text for _, rs in page_rows for r in rs]
-    if any(label_spans(label, pat, t) for label, pat in mine for t in rows):
-        return True
+    for t in rows:
+        others = [span for f, label, pat in labels(doc_type) if f != field for span in label_spans(label, pat, t)]
+        if any(not any(s <= ls and le <= e and e - s > le - ls for s, e in others) for label, pat in mine for ls, le in label_spans(label, pat, t)):
+            return True
     squash = lambda s: re.sub(r"\W", "", s).lower()
     return any(_misread(w, squash(t), 1 if len(w) < 10 else 2) for w in {squash(lb) for lb, _ in mine} if len(w) >= 6 for t in rows)
 
