@@ -1,0 +1,2249 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Sniff",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/index": {
+   "post": {
+    "summary": "Index",
+    "operationId": "index_index_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IndexReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/index/status": {
+   "get": {
+    "summary": "Index Status",
+    "operationId": "index_status_index_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/watch": {
+   "get": {
+    "summary": "Watch List",
+    "description": "counts: per folder, its documents, those still waiting for their facts, and those that could not be read.",
+    "operationId": "watch_list_watch_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Watch Add",
+    "operationId": "watch_add_watch_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WatchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Watch Remove",
+    "operationId": "watch_remove_watch_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WatchReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/search": {
+   "get": {
+    "summary": "Search Route",
+    "operationId": "search_route_search_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "k",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 10,
+       "title": "K"
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "hybrid",
+       "title": "Mode"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Hit"
+         },
+         "title": "Response Search Route Search Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ask": {
+   "post": {
+    "summary": "Ask Route",
+    "operationId": "ask_route_ask_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Answer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ask/stream": {
+   "post": {
+    "summary": "Ask Stream Route",
+    "description": "/ask as server-sent events: \"token\" events while a search answer is being written, then one \"answer\" event with\nthe whole Answer, as /ask returns it. \"error\" if it fails.",
+    "operationId": "ask_stream_route_ask_stream_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/documents": {
+   "get": {
+    "summary": "Documents",
+    "description": "recent=N: the N documents read most recently, newest first (the launcher's empty state).",
+    "operationId": "documents_documents_get",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "name": "recent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Recent"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Document"
+         },
+         "title": "Response Documents Documents Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/documents/{file_id}": {
+   "get": {
+    "summary": "Document",
+    "description": "The review view: the document, all its paths, its facts with status, reason, page and source text.",
+    "operationId": "document_documents__file_id__get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "File Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/documents/{file_id}/pages/{n}.png": {
+   "get": {
+    "summary": "Page Image",
+    "description": "One page as an image, so the review screen can show the value next to the original.",
+    "operationId": "page_image_documents__file_id__pages__n__png_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "File Id"
+      }
+     },
+     {
+      "name": "n",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "N"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/documents/{file_id}/crop": {
+   "get": {
+    "summary": "Crop",
+    "description": "A PNG strip of a page around a fact's value (outlined), or around the first of the query's words. Without either,\nor on a scan (no text layer to search), the top of the page. ar is the strip's height over its width (the place it\nis shown); the strip ends between lines of text, never through one. Cached by file, page, value, query and ar.",
+    "operationId": "crop_documents__file_id__crop_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "File Id"
+      }
+     },
+     {
+      "name": "fact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Fact Id"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "ar",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "default": 0.5,
+       "title": "Ar"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/facts/{fact_id}": {
+   "patch": {
+    "summary": "Correct Fact",
+    "description": "The user's correction. Field rules must pass; a broken cross-field rule is kept as the reason to look again.",
+    "operationId": "correct_fact_facts__fact_id__patch",
+    "parameters": [
+     {
+      "name": "fact_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fact Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FactEdit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Fact"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/facts/{fact_id}/approve": {
+   "post": {
+    "summary": "Approve Fact",
+    "operationId": "approve_fact_facts__fact_id__approve_post",
+    "parameters": [
+     {
+      "name": "fact_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Fact Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Fact"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/review": {
+   "get": {
+    "summary": "Review",
+    "description": "Facts that need a person to look at them, grouped by document.",
+    "operationId": "review_review_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReviewItem"
+         },
+         "type": "array",
+         "title": "Response Review Review Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conflicts": {
+   "get": {
+    "summary": "Conflicts",
+    "operationId": "conflicts_conflicts_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Conflict"
+         },
+         "type": "array",
+         "title": "Response Conflicts Conflicts Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conflicts/pick": {
+   "post": {
+    "summary": "Pick Conflict",
+    "description": "The user's choice settles a conflict: the chosen fact is approved, the other copies' values of that field are\nsuperseded, so later totals use the choice. Returns the conflicts still open.",
+    "operationId": "pick_conflict_conflicts_pick_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PickReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Conflict"
+         },
+         "type": "array",
+         "title": "Response Pick Conflict Conflicts Pick Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/overview": {
+   "get": {
+    "summary": "Overview",
+    "operationId": "overview_overview_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/upcoming": {
+   "get": {
+    "summary": "Upcoming",
+    "description": "Dates to act on. Near-duplicates appear once; a date another document contradicts carries the conflict.",
+    "operationId": "upcoming_upcoming_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 90,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/UpcomingItem"
+         },
+         "title": "Response Upcoming Upcoming Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reminders/ics": {
+   "get": {
+    "summary": "Reminder Ics",
+    "description": "The same reminder as a .ics file for any calendar app, no Google account needed. The user's download is the approval.",
+    "operationId": "reminder_ics_reminders_ics_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "File Id"
+      }
+     },
+     {
+      "name": "field",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Field"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reminders/preview": {
+   "post": {
+    "summary": "Reminder Preview",
+    "description": "Exactly what would be sent to Google or written to the .ics file, and whether a person has looked at the date.",
+    "operationId": "reminder_preview_reminders_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreviewReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reminders": {
+   "post": {
+    "summary": "Add Reminder",
+    "description": "The user's click on \"Add to Google Calendar\" is the approval; nothing else creates events.",
+    "operationId": "add_reminder_reminders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReminderReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/open": {
+   "post": {
+    "summary": "Open File",
+    "operationId": "open_file_open_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OpenReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/model": {
+   "get": {
+    "summary": "Model Status",
+    "description": "The chat model: ready, or starting (Sniff started its server and the model is still loading, which takes\nseconds on a cold start). The launcher shows it while an answer waits for the model.",
+    "operationId": "model_status_model_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calendar/status": {
+   "get": {
+    "summary": "Calendar Status",
+    "operationId": "calendar_status_calendar_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mcp/settings": {
+   "get": {
+    "summary": "Mcp Get",
+    "operationId": "mcp_get_mcp_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Mcp Put",
+    "operationId": "mcp_put_mcp_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/McpSettings"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mcp/log": {
+   "get": {
+    "summary": "Mcp Log",
+    "description": "The most recent MCP calls, newest first, from .sniff/mcp_access.log.",
+    "operationId": "mcp_log_mcp_log_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/log": {
+   "get": {
+    "summary": "Ai Log",
+    "description": "The most recent model calls, newest first, from .sniff/model_calls.log: prompt and version, model, latency, tokens,\ncost and error.",
+    "operationId": "ai_log_ai_log_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/settings": {
+   "get": {
+    "summary": "Ai Get",
+    "operationId": "ai_get_ai_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Ai Put",
+    "operationId": "ai_put_ai_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiSettingsReq"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/test": {
+   "post": {
+    "summary": "Ai Test",
+    "description": "A one-token call to the saved provider: {\"ok\": true}, or {\"ok\": false, \"error\": a plain reason}.",
+    "operationId": "ai_test_ai_test_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/preview": {
+   "get": {
+    "summary": "Ai Preview",
+    "description": "Exactly what the saved provider would get for one document (its gap filling) or for a question, masked as sent.\nWhile AI is off nothing is sent, so it shows what a provider off this laptop would get.",
+    "operationId": "ai_preview_ai_preview_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "File Id"
+      }
+     },
+     {
+      "name": "question",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Question"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/eval": {
+   "get": {
+    "summary": "Eval Results",
+    "operationId": "eval_results_eval_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/setup": {
+   "get": {
+    "summary": "Setup",
+    "description": "servers: the embedding server answers, so Sniff can index and search. The chat server is not waited for: it is\noptional, and starts on the first model call.",
+    "operationId": "setup_setup_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/setup/download": {
+   "post": {
+    "summary": "Start Download",
+    "operationId": "start_download_setup_download_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/local": {
+   "get": {
+    "summary": "Local Model",
+    "description": "This laptop's chat model: its download progress, and ready once the file is on disk (Settings > AI then offers\nThis laptop).",
+    "operationId": "local_model_ai_local_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/local/download": {
+   "post": {
+    "summary": "Start Local Download",
+    "operationId": "start_local_download_ai_local_download_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AiSettingsReq": {
+    "properties": {
+     "provider": {
+      "type": "string",
+      "title": "Provider"
+     },
+     "base_url": {
+      "type": "string",
+      "title": "Base Url",
+      "default": ""
+     },
+     "model": {
+      "type": "string",
+      "title": "Model",
+      "default": ""
+     },
+     "allow": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Allow",
+      "default": []
+     },
+     "key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Key"
+     }
+    },
+    "type": "object",
+    "required": [
+     "provider"
+    ],
+    "title": "AiSettingsReq"
+   },
+   "Alternative": {
+    "properties": {
+     "source": {
+      "$ref": "#/components/schemas/Source"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "fact_id": {
+      "type": "integer",
+      "title": "Fact Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source",
+     "answer",
+     "key",
+     "fact_id"
+    ],
+    "title": "Alternative",
+    "description": "One side of a conflict the answer depends on: what the answer is if this copy is right, and how to choose it."
+   },
+   "Answer": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "route": {
+      "type": "string",
+      "enum": [
+       "facts",
+       "search",
+       "none"
+      ],
+      "title": "Route"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/Source"
+      },
+      "type": "array",
+      "title": "Sources",
+      "default": []
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/Fact"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     },
+     "query": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Query"
+     },
+     "counted": {
+      "items": {
+       "$ref": "#/components/schemas/Source"
+      },
+      "type": "array",
+      "title": "Counted",
+      "default": []
+     },
+     "skipped_duplicates": {
+      "items": {
+       "$ref": "#/components/schemas/Source"
+      },
+      "type": "array",
+      "title": "Skipped Duplicates",
+      "default": []
+     },
+     "unreviewed": {
+      "items": {
+       "$ref": "#/components/schemas/Fact"
+      },
+      "type": "array",
+      "title": "Unreviewed",
+      "default": []
+     },
+     "conflicts": {
+      "items": {
+       "$ref": "#/components/schemas/Conflict"
+      },
+      "type": "array",
+      "title": "Conflicts",
+      "default": []
+     },
+     "alternatives": {
+      "items": {
+       "$ref": "#/components/schemas/Alternative"
+      },
+      "type": "array",
+      "title": "Alternatives",
+      "default": []
+     },
+     "parser": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "rules",
+         "model"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parser"
+     },
+     "ungrounded_numbers": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ungrounded Numbers",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "answer",
+     "route"
+    ],
+    "title": "Answer"
+   },
+   "AskReq": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question"
+    ],
+    "title": "AskReq"
+   },
+   "Conflict": {
+    "properties": {
+     "doc_type": {
+      "type": "string",
+      "title": "Doc Type"
+     },
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "values": {
+      "items": {
+       "$ref": "#/components/schemas/ConflictValue"
+      },
+      "type": "array",
+      "title": "Values"
+     }
+    },
+    "type": "object",
+    "required": [
+     "doc_type",
+     "key",
+     "field",
+     "values"
+    ],
+    "title": "Conflict"
+   },
+   "ConflictValue": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "fact_id": {
+      "type": "integer",
+      "title": "Fact Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "verified",
+       "needs_review",
+       "corrected",
+       "approved",
+       "superseded"
+      ],
+      "title": "Status"
+     },
+     "source": {
+      "$ref": "#/components/schemas/Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "value",
+     "fact_id",
+     "status",
+     "source"
+    ],
+    "title": "ConflictValue"
+   },
+   "Document": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "doc_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Type"
+     },
+     "indexed_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Indexed At"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "facts": {
+      "items": {
+       "$ref": "#/components/schemas/Fact"
+      },
+      "type": "array",
+      "title": "Facts",
+      "default": []
+     },
+     "paths": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Paths",
+      "default": []
+     },
+     "near_duplicates": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Near Duplicates",
+      "default": []
+     },
+     "pages": {
+      "type": "integer",
+      "title": "Pages",
+      "default": 1
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "path",
+     "name",
+     "doc_type",
+     "indexed_at",
+     "status"
+    ],
+    "title": "Document"
+   },
+   "Fact": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "value_type": {
+      "type": "string",
+      "enum": [
+       "date",
+       "money",
+       "text",
+       "id"
+      ],
+      "title": "Value Type"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "verified": {
+      "type": "boolean",
+      "title": "Verified"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "verified",
+       "needs_review",
+       "corrected",
+       "approved",
+       "superseded"
+      ],
+      "title": "Status",
+      "default": "needs_review"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "source_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "file_id",
+     "field",
+     "value",
+     "value_type",
+     "page",
+     "verified"
+    ],
+    "title": "Fact"
+   },
+   "FactEdit": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "FactEdit"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Hit": {
+    "properties": {
+     "chunk_id": {
+      "type": "integer",
+      "title": "Chunk Id"
+     },
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "snippet": {
+      "type": "string",
+      "title": "Snippet"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "doc_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Type"
+     },
+     "reading": {
+      "type": "boolean",
+      "title": "Reading",
+      "default": false
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "match": {
+      "type": "string",
+      "enum": [
+       "fact",
+       "name",
+       "text",
+       "meaning"
+      ],
+      "title": "Match",
+      "default": "text"
+     },
+     "match_reason": {
+      "type": "string",
+      "title": "Match Reason",
+      "default": ""
+     },
+     "fact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Fact"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "chunk_id",
+     "file_id",
+     "path",
+     "name",
+     "page",
+     "snippet",
+     "score"
+    ],
+    "title": "Hit"
+   },
+   "IndexReq": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     },
+     "ai": {
+      "type": "boolean",
+      "title": "Ai",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder"
+    ],
+    "title": "IndexReq"
+   },
+   "McpSettings": {
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "title": "Enabled"
+     },
+     "allow": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Allow"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enabled",
+     "allow"
+    ],
+    "title": "McpSettings"
+   },
+   "MissingFields": {
+    "properties": {
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "doc_type": {
+      "type": "string",
+      "title": "Doc Type"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fields"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "name",
+     "doc_type",
+     "fields"
+    ],
+    "title": "MissingFields"
+   },
+   "OpenReq": {
+    "properties": {
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page",
+      "default": 1
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id"
+    ],
+    "title": "OpenReq"
+   },
+   "Overview": {
+    "properties": {
+     "total_files": {
+      "type": "integer",
+      "title": "Total Files"
+     },
+     "documents": {
+      "type": "integer",
+      "title": "Documents"
+     },
+     "by_type": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Type"
+     },
+     "exact_copies": {
+      "type": "integer",
+      "title": "Exact Copies"
+     },
+     "near_duplicates": {
+      "type": "integer",
+      "title": "Near Duplicates"
+     },
+     "expiring": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Expiring"
+     },
+     "missing_required": {
+      "items": {
+       "$ref": "#/components/schemas/MissingFields"
+      },
+      "type": "array",
+      "title": "Missing Required"
+     },
+     "needs_review": {
+      "type": "integer",
+      "title": "Needs Review"
+     },
+     "conflicts": {
+      "type": "integer",
+      "title": "Conflicts"
+     },
+     "errors": {
+      "type": "integer",
+      "title": "Errors"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total_files",
+     "documents",
+     "by_type",
+     "exact_copies",
+     "near_duplicates",
+     "expiring",
+     "missing_required",
+     "needs_review",
+     "conflicts",
+     "errors"
+    ],
+    "title": "Overview"
+   },
+   "PickReq": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "fact_id": {
+      "type": "integer",
+      "title": "Fact Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "fact_id"
+    ],
+    "title": "PickReq"
+   },
+   "PreviewReq": {
+    "properties": {
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "field"
+    ],
+    "title": "PreviewReq"
+   },
+   "ReminderReq": {
+    "properties": {
+     "fact_id": {
+      "type": "integer",
+      "title": "Fact Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fact_id"
+    ],
+    "title": "ReminderReq"
+   },
+   "ReviewItem": {
+    "properties": {
+     "fact": {
+      "$ref": "#/components/schemas/Fact"
+     },
+     "document": {
+      "type": "string",
+      "title": "Document"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "doc_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Type"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "fact",
+     "document",
+     "path",
+     "doc_type"
+    ],
+    "title": "ReviewItem"
+   },
+   "Source": {
+    "properties": {
+     "file_id": {
+      "type": "integer",
+      "title": "File Id"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "path",
+     "name",
+     "page"
+    ],
+    "title": "Source"
+   },
+   "UpcomingItem": {
+    "properties": {
+     "fact": {
+      "$ref": "#/components/schemas/Fact"
+     },
+     "document": {
+      "type": "string",
+      "title": "Document"
+     },
+     "path": {
+      "type": "string",
+      "title": "Path"
+     },
+     "doc_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Type"
+     },
+     "days_left": {
+      "type": "integer",
+      "title": "Days Left"
+     },
+     "reminder_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reminder Status"
+     },
+     "conflict": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Conflict"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "fact",
+     "document",
+     "path",
+     "doc_type",
+     "days_left"
+    ],
+    "title": "UpcomingItem"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WatchReq": {
+    "properties": {
+     "folder": {
+      "type": "string",
+      "title": "Folder"
+     }
+    },
+    "type": "object",
+    "required": [
+     "folder"
+    ],
+    "title": "WatchReq"
+   }
+  }
+ }
+}
