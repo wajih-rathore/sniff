@@ -22,7 +22,7 @@ A value is stored at all only if it is printed on the page and one of its field'
 1. The page layout comes from PyMuPDF word boxes (text PDFs) or OCR boxes (scans and photos). OCR boxes are turned back by the median tilt of the text first, so a label and its value on a tilted scan stay on one row. Word and text files have no layout, so their lines are used in order.
 2. Boxes are grouped into rows. The value is searched in each row, ignoring spaces and case. Dates and months are also searched in common written forms, in case the model tidied them. Amounts are matched as numbers, so "4,320" and "4320.00" both match 4320.
 3. For each place the value appears, the nearest label is found among the labels of every field of this document type, plus the labels that belong to no field (listed under each table). Nearest means: a label before the value on the same row first; then a label after it on the same row, or one on another row within 1.6 line heights up or down and 8 line heights sideways (rows below count as a little further away, and for a label below the value the smaller of the two line heights is used, so a big letterhead does not reach the small labels under it). When two labels are equally near, the longer one wins ("Sub Total" over "Total").
-4. The value passes if its own label is the nearest. If another field's label is nearer, it fails with "found next to 'X'". Organisation names (`provider`, `merchant`, `institution`) also pass when they are in the first 3 rows of the page, the letterhead.
+4. The value passes if its own label is the nearest. If another field's label is nearer, it fails with "found next to 'X'". Organisation names (`provider`, `merchant`, `institution`) also pass when they are in the first 3 rows of the page, the letterhead. A receipt's `merchant` passes only there: lower down, a shop word is part of a sentence ("... without this invoice") or an address, so it fails with "found below the top of the receipt, where the shop name is printed".
 5. Short labels (under 6 letters) must be whole words, so "Subtotal" does not contain "Total". OCR often drops spaces, so a change from lower to upper case also counts as a word break ("IssuedbyBrightpath"), and longer labels may run into the next word ("Warrantyvaliduntil").
 
 ## Rules for each kind of value
@@ -114,7 +114,7 @@ A label word inside the value itself counts for its own field ("University" in "
 
 | Field | Kind | Required | Stable | Meaning | Labels looked for near the value |
 |---|---|---|---|---|---|
-| `merchant` | text | yes |  | the shop or website | Receipt, Invoice, Cash Memo, Order Confirmation, Tel, Mart, Store, Pharmacy, Station, Restaurant, Grocers, Appliances (or the first 3 rows) |
+| `merchant` | text | yes |  | the shop or website | Receipt, Invoice, Cash Memo, Order Confirmation, Tel, Mart, Store, Pharmacy, Station, Restaurant, Grocers, Appliances, all only within the first 3 rows |
 | `date` | date | yes |  | the purchase date | Date, Placed on, Order Date, Purchase Date, Invoice Date, Dated |
 | `subtotal` | money |  |  | the amount before tax, if printed | Subtotal, Sub Total, Sub-total |
 | `tax` | money |  |  | the tax, if printed | Tax, GST, Sales Tax, Service Tax, VAT |
