@@ -1,5 +1,7 @@
 """MCP settings in the database: off by default, a refusal while off, validated PUT, read on every call, the log endpoint."""
 import json
+import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -77,6 +79,27 @@ def test_settings_include_each_types_field_list(client):
     fields = client.get("/mcp/settings").json()["fields"]
     assert fields["utility_bill"][:2] == ["provider", "account_number"] and fields["id_card"][0] == "name" and fields["other"] == []
     assert client.put("/mcp/settings", json={"enabled": False, "allow": {}}).json()["fields"] == fields
+
+
+def test_settings_say_how_to_connect_an_agent(client, monkeypatch):
+    """A source checkout: uv in its backend folder. The installed app: its own back end with --mcp, quoted for cmd and
+    PowerShell on Windows (a user name with a space) and for the shell elsewhere."""
+    c = client.get("/mcp/settings").json()["connect"]
+    assert c["command"] == "uv" and c["args"] == ["--directory", str(config.ROOT / "backend"), "run", "python", "-m", "sniff.mcp_server"]
+    assert (Path(c["args"][1]) / "sniff" / "mcp_server.py").exists() and c["config"]["mcpServers"]["sniff"] == {"command": "uv", "args": c["args"]}
+
+    exe = r"C:\Users\Ali Khan\AppData\Local\Sniff\backend\sniff-backend.exe"
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", exe)
+    monkeypatch.setattr(sys, "platform", "win32")
+    c = api._mcp_connect()
+    assert c["claude_code"] == r'claude mcp add --scope user sniff -- "C:\Users\Ali Khan\AppData\Local\Sniff\backend\sniff-backend.exe" --mcp'
+    assert json.dumps(c["config"]) == r'{"mcpServers": {"sniff": {"command": "C:\\Users\\Ali Khan\\AppData\\Local\\Sniff\\backend\\sniff-backend.exe", "args": ["--mcp"]}}}'
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(sys, "executable", "/Applications/Sniff.app/Contents/Resources/backend/sniff-backend")
+    assert api._mcp_connect()["claude_code"] == "claude mcp add --scope user sniff -- /Applications/Sniff.app/Contents/Resources/backend/sniff-backend --mcp"
+    monkeypatch.setattr(sys, "executable", "/opt/My Apps/sniff-backend")
+    assert api._mcp_connect()["claude_code"] == "claude mcp add --scope user sniff -- '/opt/My Apps/sniff-backend' --mcp"
 
 
 def test_log_rows_say_whether_the_call_was_refused(client, conn, add_doc):
