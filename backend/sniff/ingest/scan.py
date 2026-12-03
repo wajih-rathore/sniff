@@ -59,6 +59,7 @@ def _scan(conn, folder, ai, status) -> dict:
         if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
             continue
         todo.append(p)
+    todo.sort(key=readers.needs_ocr)  # files without OCR first: most of a new folder is searchable within minutes
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
     status.update(running=True, done=0, total=len(todo), current=None, errors=0)
