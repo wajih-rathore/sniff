@@ -35,6 +35,9 @@ MODELS = {
                    f"{OLLAMA}/all-minilm/blobs/sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662",
                    "797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662", 45949216),
     # models under comparison
+    "qwen3.5-0.8b": ("qwen3.5-0.8b-q8_0.gguf",  # the text model only; Ollama also ships a vision projector and a draft model
+                     f"{OLLAMA}/qwen3.5/blobs/sha256:889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+                     "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f", 811843520),
     "gemma3-1b": ("gemma3-1b-it-q4_k_m.gguf",
                   f"{OLLAMA}/gemma3/blobs/sha256:2f8c3d137f2496dcb4019e17a50f2974b89c1be1a742db3c80cc86f91cafeeef",
                   "2f8c3d137f2496dcb4019e17a50f2974b89c1be1a742db3c80cc86f91cafeeef", 806058400),
