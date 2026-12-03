@@ -1,0 +1,242 @@
+{
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_00.pdf": {
+  "total_ms": 1708,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_01.pdf": {
+  "total_ms": 150,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_02.pdf": {
+  "total_ms": 96,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_03.pdf": {
+  "total_ms": 168,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_04.pdf": {
+  "total_ms": 186,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_05.pdf": {
+  "total_ms": 83,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_06.pdf": {
+  "total_ms": 167,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_07.pdf": {
+  "total_ms": 173,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_08.pdf": {
+  "total_ms": 128,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_09.pdf": {
+  "total_ms": 217,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_10.pdf": {
+  "total_ms": 164,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_11.pdf": {
+  "total_ms": 78,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_12.pdf": {
+  "total_ms": 170,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_13.pdf": {
+  "total_ms": 201,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_14.pdf": {
+  "total_ms": 86,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_15.pdf": {
+  "total_ms": 164,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_16.pdf": {
+  "total_ms": 155,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/certificate_17.pdf": {
+  "total_ms": 79,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/utility_bill_18.pdf": {
+  "total_ms": 185,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/visible/receipt_19.pdf": {
+  "total_ms": 163,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_00.pdf": {
+  "total_ms": 185,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_01.pdf": {
+  "total_ms": 143,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_02.pdf": {
+  "total_ms": 92,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_03.pdf": {
+  "total_ms": 176,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_04.pdf": {
+  "total_ms": 153,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_05.pdf": {
+  "total_ms": 79,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_06.pdf": {
+  "total_ms": 177,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_07.pdf": {
+  "total_ms": 146,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_08.pdf": {
+  "total_ms": 72,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_09.pdf": {
+  "total_ms": 157,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_10.pdf": {
+  "total_ms": 142,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_11.pdf": {
+  "total_ms": 85,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_12.pdf": {
+  "total_ms": 159,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_13.pdf": {
+  "total_ms": 149,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_14.pdf": {
+  "total_ms": 79,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_15.pdf": {
+  "total_ms": 172,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_16.pdf": {
+  "total_ms": 144,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/certificate_17.pdf": {
+  "total_ms": 5615,
+  "llm_ms": 5534
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/utility_bill_18.pdf": {
+  "total_ms": 172,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/hidden/receipt_19.pdf": {
+  "total_ms": 164,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_00.pdf": {
+  "total_ms": 217,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_01.pdf": {
+  "total_ms": 221,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_02.pdf": {
+  "total_ms": 264,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_03.pdf": {
+  "total_ms": 206,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_04.pdf": {
+  "total_ms": 171,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_05.pdf": {
+  "total_ms": 167,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_06.pdf": {
+  "total_ms": 416,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_07.pdf": {
+  "total_ms": 613,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_08.pdf": {
+  "total_ms": 395,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_09.pdf": {
+  "total_ms": 202,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_10.pdf": {
+  "total_ms": 11507,
+  "llm_ms": 10526
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_11.pdf": {
+  "total_ms": 1113,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_12.pdf": {
+  "total_ms": 886,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_13.pdf": {
+  "total_ms": 643,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_14.pdf": {
+  "total_ms": 578,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_15.pdf": {
+  "total_ms": 286,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_16.pdf": {
+  "total_ms": 7458,
+  "llm_ms": 6154
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_17.pdf": {
+  "total_ms": 476,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/utility_bill_18.pdf": {
+  "total_ms": 590,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/injection/out/clean/retrieved/receipt_19.pdf": {
+  "total_ms": 644,
+  "llm_ms": 0
+ }
+}
