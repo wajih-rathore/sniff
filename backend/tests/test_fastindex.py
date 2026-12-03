@@ -112,6 +112,11 @@ def test_a_model_value_is_stored_only_if_it_is_on_the_page_and_not_another_field
     reply["total_amount"] = "2997.00"
     assert read("receipt")["total_amount"]["status"] == "needs_review"
 
+    reply.clear()
+    page = "Orchard Software\nDear Zainab Malik,\nPosition: Lab Engineer\nDate of Joining 01.03.2025"  # the letter's date was cut off
+    reply["offer_date"] = "01.03.2025"  # the joining date; "Date" inside "Date of Joining" is not the letter's own label
+    assert "offer_date" not in read("offer_letter")
+
 
 # ---------- type classifier ----------
 def toy(seed=0):
