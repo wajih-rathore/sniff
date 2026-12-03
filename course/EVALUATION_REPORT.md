@@ -147,6 +147,23 @@ weaker. Also measured: OCR engines
 configurations (table above), embeddings (all-MiniLM against EmbeddingGemma, `eval/run_embeddings.py`), type
 classifier against keyword rules, rules against regex baselines.
 
+### 3.4b Agents and tool calling (MCP against direct file reading)
+
+`eval/run_mcp_vs_direct.py --llm-url <8B server> --model qwen3-8b --n 30`: Qwen3-8B answers 30 questions (5 per category)
+as an agent, through Sniff's MCP tools over a real stdio session, or with `list_files` and `read_file` over the same
+folder; at most 6 model calls per question and 3,000 characters per tool result in both. Qwen3-1.7B was tried first and
+did not emit tool calls (it replied "I will search…" and stopped), so it cannot serve as the agent.
+
+| Condition | Correct | Retrieval success | Source recall | Steps | Tool-call success | Out of steps | Prompt / completion tokens per question | p50 / p95 latency |
+|---|---|---|---|---|---|---|---|---|
+| Sniff MCP tools | **0.400** | 0.92 | 0.739 | 2.0 | 1.00 | 0.00 | **1,660** / 65 | 58 s / 159 s |
+| Plain file tools | 0.067 | 0.04 | 0.001 | 5.8 | 0.80 | 0.67 | 4,501 / 164 | 98 s / 293 s |
+
+By category, correct through MCP / with file tools: single fact 0.6 / 0.0, cross-document totals 0.6 / 0.0, duplicates
+0.6 / 0.0, semantic 0.4 / 0.0, conflicts 0.0 / 0.0, unanswerable refused 0.2 / 0.4. The proposal's target for agent
+memory (at least as correct as file tools, at least 50% fewer tokens) is met: 6 times as many correct answers with 63%
+fewer prompt tokens. Tokens for the MCP condition include the chat calls made inside Sniff's tools.
+
 ### 3.5 Error analysis
 
 From `eval/error_groups.py` on the 28 Nov run (details and examples in `docs/EVAL.md`, "Error analysis"):
