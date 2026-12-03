@@ -473,6 +473,9 @@ def overview(conn=Depends(get_conn)):
                     expiring[n] += 0 <= left <= int(n)
     missing = [MissingFields(file_id=d.id, name=Path(d.path).name, doc_type=d.doc_type, fields=gaps) for d in res.kept
                if (gaps := [f for f, s in FIELDS[d.doc_type].items() if s.required and f not in d.facts])]
+    names = titles.for_files(conn, [m.file_id for m in missing])
+    for m in missing:
+        m.title = names.get(m.file_id, m.name)
     by_type = Counter(f["doc_type"] or "other" for f in docs)
     needs = conn.execute("SELECT count(*) FROM facts fa JOIN files f ON f.id=fa.file_id WHERE fa.status='needs_review' AND f.copy_of IS NULL").fetchone()[0]
     return Overview(total_files=sum(f["status"] == "indexed" for f in files), documents=len(docs), by_type=by_type,
