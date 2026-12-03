@@ -154,3 +154,13 @@ def test_index_and_watcher_scan_do_not_overlap(conn, tmp_path, monkeypatch):
         assert conn.execute("SELECT count(*) FROM actions WHERE kind='indexed'").fetchone()[0] == 3
     finally:
         w.stop()
+
+
+def test_suggested_folders_are_the_usual_places_not_watched_yet(tmp_path, monkeypatch):
+    for d in ("Documents", "Downloads", "OneDrive/Desktop"):
+        (tmp_path / d).mkdir(parents=True)
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.WATCHER, "folders", lambda: [str(tmp_path / "Downloads")])
+    got = TestClient(api.app).get("/folders/suggest").json()
+    assert got == [{"name": "Documents", "path": str(tmp_path / "Documents")},
+                   {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop")}]
