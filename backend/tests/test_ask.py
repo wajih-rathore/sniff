@@ -319,6 +319,8 @@ def cards(docs, add_doc):
          {"name": "Bilal Ahmed", "id_number": "KHI-21-725642", "expiry_date": "2026-12-14"})
     card("/x/bilal_cnic.pdf", "REPUBLIC OF EASTLAND NATIONAL IDENTITY CARD Name BILAL AHMED",
          {"name": "Bilal Ahmed", "id_number": "81004-5001148-1", "expiry_date": "2029-05-06"})
+    card("/x/omar_student.pdf", "Northfield College STUDENT CARD Name Omar Farooq Roll No. 22L-1001",
+         {"name": "Omar Farooq", "id_number": "22L-1001", "expiry_date": "2027-08-31"})
     return docs
 
 
@@ -344,6 +346,8 @@ def test_two_copies_of_a_persons_id_card_that_disagree_show_the_conflict(cards, 
     ("When does Bilal Ahmed's ID card expire?", "2029-05-06 (bilal_cnic.pdf)."),
     ("How many ID cards does Hina Raza have?", "2 documents."),  # every kind of card, her CNIC counted once
     ("How many driving licences do I have?", "1 documents."),
+    ("When does Omar Farooq's ID card expire?", "2027-08-31 (omar_student.pdf)."),  # his only card, not "no documents"
+    ("When does Omar Farooq's CNIC expire?", "No matching documents found."),  # asked for by name: no fallback
 ])
 def test_the_kind_of_card_asked_for_is_the_one_answered(cards, monkeypatch, question, answer):
     from sniff.ai import llm
