@@ -35,6 +35,9 @@ type SRow = { id: string; head?: string; icon?: LucideIcon; tile?: ReactNode; t:
 
 const EXPIRY = ['expiry_date', 'warranty_until', 'end_date']
 const ACTION_DATES = [...EXPIRY, 'due_date'] // ACTION_DATE_FIELDS in schemas.py: dates a reminder can be made for
+const PLATFORM = navigator.userAgent // names the system's own words: File Explorer, Finder; Windows, macOS
+const FILES = /Mac/.test(PLATFORM) ? 'Finder' : /Windows/.test(PLATFORM) ? 'File Explorer' : 'the file manager'
+const SIGN_IN = /Mac/.test(PLATFORM) ? 'Start with macOS' : /Windows/.test(PLATFORM) ? 'Start with Windows' : 'Start when you sign in'
 const msg = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
   ? "Sniff's background service is not answering. Quit Sniff from the tray and open it again" : (e as Error)?.message ?? String(e)
 const plain = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? money(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDay(v) : v) // a stored value as people read it
@@ -179,7 +182,7 @@ export default function Launcher() {
   const fail = (what: string) => (e: unknown) => setErr(`Could not ${what}: ${msg(e)}`)
   const attempt = (p: Promise<unknown>, done: string, icon: LucideIcon, what: string) => p.then(() => say(done, icon), fail(what))
   const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.name} at page ${s.page}`, ExternalLink, 'open the file')
-  const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in File Explorer`, Check, 'show it in File Explorer')
+  const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in ${FILES}`, Check, `show it in ${FILES}`)
   const copy = (text: string, done = `Copied ${text}`) => attempt(navigator.clipboard.writeText(text), done, Check, 'copy')
   const loadRecent = () => api.recent(3).then(setRecent, (e) => { setRecent([]); fail('reach Sniff')(e) })
 
@@ -415,7 +418,7 @@ export default function Launcher() {
   }
   const saveMcp = (enabled: boolean, allow: McpSettings['allow']) => api.saveMcp(enabled, allow).then(setMcp, fail('save'))
   const flipType = (t: string) => { if (!mcp) return; const allow = { ...mcp.allow }; if (allowed(t)) delete allow[t]; else allow[t] = mcp.fields[t]; saveMcp(mcp.enabled, allow) }
-  const toggleAutostart = () => { const on = !autostart; attempt(native.setAutostart(on).then(() => setAutostart(on)), on ? 'Sniff starts with Windows' : 'Sniff no longer starts with Windows', Check, 'change this') }
+  const toggleAutostart = () => { const on = !autostart; attempt(native.setAutostart(on).then(() => setAutostart(on)), on ? 'Sniff starts when you sign in' : 'Sniff no longer starts when you sign in', Check, 'change this') }
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
     if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">Reading {ix.done ?? 0} of {ix.total ?? 0}</St>
@@ -512,11 +515,11 @@ export default function Launcher() {
     { id: 'hotkey', icon: Keyboard, t: 'Hotkey', m: capturing ? 'Press the new shortcut, or Esc to keep this one' : hotkeyNote ?? 'Opens Sniff from any app',
       right: <span className="keys"><Keys k={hotkey.split('+')} /></span>, act: 'Change', run: () => setCapturing(true) },
     ...(watch?.folders ?? []).map((f, i): SRow => ({ id: `w${f}`, head: i ? undefined : 'Folders', icon: Folder, t: f,
-      m: watch?.counts?.[f] ? plural(watch.counts[f].files, 'file', 'files') : undefined, right: folderStatus(f), act: 'Show in File Explorer', run: () => reveal(f) })),
+      m: watch?.counts?.[f] ? plural(watch.counts[f].files, 'file', 'files') : undefined, right: folderStatus(f), act: `Show in ${FILES}`, run: () => reveal(f) })),
     { id: 'add', head: watch?.folders.length ? undefined : 'Folders', icon: Plus, t: 'Add folder…', add: true, act: 'Add', run: () => { setAdding(true); setQ('') } },
     { id: 'agent', head: 'More', icon: Bot, t: 'Agent access', m: mcp ? (mcp.enabled ? `On for ${plural(types.filter(allowed).length, 'document type', 'document types')}` : 'Off') : '', chev: true, act: 'Open', run: () => sub('agent') },
     { id: 'ai', icon: Sparkles, t: 'AI', m: ai ? (ai.provider === 'off' ? 'Off' : aiName(ai)) : '', chev: true, act: 'Open', run: () => sub('ai') },
-    { id: 'advanced', icon: Wrench, t: 'Advanced', m: `Start with Windows: ${autostart ? 'on' : 'off'}`, chev: true, act: 'Open', run: () => sub('advanced') },
+    { id: 'advanced', icon: Wrench, t: 'Advanced', m: `${SIGN_IN}: ${autostart ? 'on' : 'off'}`, chev: true, act: 'Open', run: () => sub('advanced') },
   ] : level === 'agent' ? [
     { id: 'mcpabout', icon: Info, t: 'Let AI assistants such as Claude Code search your documents. They only see the document types you allow below.', pl: true },
     { id: 'mcp', icon: Bot, t: 'Let AI agents read Sniff',
@@ -534,7 +537,7 @@ export default function Launcher() {
       on: allowed(t), toggle: () => flipType(t) })),
     { id: 'log', icon: History, t: 'Access log', m: log?.length ? `Last request ${ago(log[0].time)}` : 'No agent has asked anything yet', chev: true, act: 'Open', run: () => sub('log') },
   ] : level === 'advanced' ? [
-    { id: 'autostart', icon: Power, t: 'Start with Windows', m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
+    { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
   const listRows = screen === 'overview' ? oRows : screen === 'settings' ? sRows : []
@@ -554,7 +557,7 @@ export default function Launcher() {
   const goActs: PAct[] = COMMANDS.filter(([, , , s]) => s !== screen).map(([n, , icon, s]) => ({ icon, name: n, run: () => go(s) }))
   const fileActs = (s: Src): PAct[] => [
     { icon: ExternalLink, name: `Open at page ${s.page}`, keys: ['Enter'], run: () => open(s) },
-    { icon: FolderOpen, name: 'Show in File Explorer', keys: ['Ctrl', 'Enter'], run: () => reveal(s.path) },
+    { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Ctrl', 'Enter'], run: () => reveal(s.path) },
     { icon: Copy, name: 'Copy file path', keys: ['Ctrl', 'Shift', 'C'], run: () => copy(s.path) },
     ...(screen === 'search' ? [{ icon: Eye, name: 'Preview page', keys: ['Space'], run: () => setPreview(true) }] : []),
   ]
@@ -572,7 +575,7 @@ export default function Launcher() {
       { icon: X, name: 'Remove the key', run: () => { saveAi({ key: '' }, 'Removed the key') } },
     ] : []),
     ...(screen === 'settings' && level === 'top' && rCur?.id.startsWith('w') ? [
-      { icon: FolderOpen, name: 'Show in File Explorer', keys: ['Enter'], run: () => reveal(rCur.t) },
+      { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.t) },
       { icon: ListX, name: 'Stop watching this folder', run: () => attempt(api.unwatch(rCur.t).then(setWatch), `Stopped watching ${rCur.t}`, Check, 'stop watching') },
     ] : []),
   ]
