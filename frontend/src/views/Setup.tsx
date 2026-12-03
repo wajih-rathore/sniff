@@ -49,7 +49,7 @@ export default function SetupGate({ children }: { children: ReactNode }) {
       {s && !s.ready && (
         <>
           <p className="text-[13px] text-muted">
-            The first time, Sniff downloads its search model ({mb(total)} MB). It runs on this laptop, and your documents never leave
+            The first time, Sniff downloads its search and text-reading models ({mb(total)} MB). It runs on this laptop, and your documents never leave
             it. The model is saved in <span className="break-all">{s.folder}</span>.
           </p>
           {s.running || have > 0 ? (
