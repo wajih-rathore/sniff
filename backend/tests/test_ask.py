@@ -247,6 +247,60 @@ def test_when_reads_times_in_code():
     assert ask.when("may i see my receipts", today) == {}  # "may" is a month only next to a year
 
 
+def test_when_reads_one_day_as_that_day():
+    today = date(2026, 11, 30)
+    for q, day in [("the receipt dated 26 jan 2026", "26 jan 2026"), ("the receipt on 5 march 2026", "5 march 2026"),
+                   ("the receipt from 2026-01-26", "2026-01-26"), ("the receipt of january 26, 2026", "january 26, 2026"),
+                   ("the receipt dated 26/01/2026", "26/01/2026")]:
+        assert ask.when(q, today) == {"date_from": day, "date_to": day}, q
+    assert ask.when("bills before 26 jan 2026", today) == {"date_to": "26 jan 2026"}
+    assert ask.when("receipts since 5 march 2026", today) == {"date_from": "5 march 2026"}
+
+
+@pytest.fixture
+def receipts(docs, add_doc):
+    for day, total in [("2026-01-05", "12000.0"), ("2026-01-26", "45000.0"), ("2026-03-02", "8000.0")]:
+        add_doc(f"/x/technest_{day}.pdf", "receipt", {"merchant": "TechNest Electronics", "date": day, "total_amount": total})
+    add_doc("/x/mart_2026-01-26.pdf", "receipt", {"merchant": "Daily Needs Mart", "date": "2026-01-26", "total_amount": "900.0"})
+    return docs
+
+
+ONE_RECEIPT = "45,000 (technest_2026-01-26.pdf), from the newest document (2026-01-26)."
+
+
+@pytest.mark.parametrize("question", [
+    "What is the total on the TechNest Electronics receipt dated 26 Jan 2026?",
+    "How much was the TechNest receipt on 26 January 2026?",
+    "What was the total of the TechNest receipt from 2026-01-26?",
+    "Total on the TechNest receipt of January 26, 2026?",
+])
+def test_the_total_on_one_receipt_of_one_day_is_that_receipt(receipts, monkeypatch, question):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(receipts, question, today=TODAY)
+    assert a.answer == ONE_RECEIPT and a.query["op"] == "latest" and a.parser == "rules"
+
+
+def test_the_model_reading_one_day_as_its_year_is_corrected(receipts, monkeypatch):
+    from sniff.ai import llm
+    slip = Route(route="facts", doc_type="receipt", field="total_amount", op="sum", filters=Filters(provider="TechNest", year=2026))
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    a = ask.ask(receipts, "What is the total on the TechNest Electronics receipt dated 26 Jan 2026?", today=TODAY)
+    assert a.answer == ONE_RECEIPT and a.query["filters"]["year"] is None
+
+
+@pytest.mark.parametrize("question, answer", [  # totals over several receipts still add up
+    ("What did I spend at TechNest Electronics in January 2026?", "57,000 in total, from 2 documents."),
+    ("What is the total of my TechNest receipts in 2026?", "65,000 in total, from 3 documents."),
+    ("How much did I spend at TechNest in 2026?", "65,000 in total, from 3 documents."),
+])
+def test_totals_over_receipts_still_add_up(receipts, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    assert ask.ask(receipts, question, today=TODAY).answer == answer
+
+
 def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     from sniff.ai import llm
     slip = Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(year=2023, provider="NADRA"))
