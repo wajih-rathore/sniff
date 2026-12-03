@@ -1,7 +1,8 @@
 # Live demonstration script (about 8 minutes)
 
 Every member presents one part and must be able to answer questions on all of it. The expected answers below come from
-`data/eval/ask.jsonl` (synthetic documents, seed 7), so they are known before the demo.
+`data/eval/ask.jsonl` (synthetic documents, seed 7), and each question was answered correctly in the 3 Dec model-on run
+(`eval/results/ai-local/ask.json`), so they are known before the demo.
 
 ## Before the slot (the day before)
 
@@ -39,15 +40,16 @@ Press Tab to ask.
 
 | Question | Expected | What it shows |
 |---|---|---|
-| How much did we pay for electricity in 2026? | Rs. 98,766.32 | Computed by code from the 12 bills; the sources are listed; an exact copy in another folder is counted once |
+| How much did we pay for electricity in 2026? | Rs. 98,766.32 | Computed by code from the bills; the sources are listed |
+| How many electricity bills do we have for 2026? | 12 | A duplicate copy is counted once, and the answer says it left it out |
 | When does Ali's national identity card expire? | 2017-03-05 or 2027-02-10 | Two cards disagree: both are shown and the user picks |
-| What institution issued Sara's degree? | Lakeshore University | A written answer from the local model, citing the passage |
+| Where did I buy the laptop? | Metro Electronics Mart | A written answer from the local model, citing the passage |
 | **Failure case 2:** How much was our water bill? | No evidence found | There is no water bill: Sniff says so instead of guessing |
 
 - Upcoming: the next ID card to expire. Preview the reminder, then approve it (Google Calendar or a .ics file).
   Nothing is added without the click.
-- Claude Code: ask "How much did we pay for gas in 2026?" The agent calls Sniff's `ask` tool and gets the answer with
-  sources (Rs. 53,147.43). Ask about an ID card: it is refused, because ID cards are not allowed for agents.
+- Claude Code: ask "How much did we pay for internet in 2026?" The agent calls Sniff's `ask` tool and gets the answer
+  with sources (Rs. 42,439.81). Ask about an ID card: it is refused, because ID cards are not allowed for agents.
 
 ## 4. Evidence (any member, 1.5 min)
 
