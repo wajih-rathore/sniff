@@ -146,6 +146,16 @@ def index_status(conn=Depends(get_conn)):
     return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS)}
 
 
+@app.get("/folders/suggest")
+def suggest_folders():
+    """The usual places for documents that exist and are not watched yet, so Add folder works without typing a path."""
+    home, watched = Path.home(), {str(Path(f).resolve()) for f in WATCHER.folders()}
+    places = [home / n for n in ("Documents", "Downloads", "Desktop", "Pictures")] + \
+             [home / "OneDrive" / n for n in ("Documents", "Desktop", "Pictures")]  # Windows often keeps them in OneDrive
+    return [{"name": f"OneDrive {p.name}" if p.parent.name == "OneDrive" else p.name, "path": str(p)}
+            for p in places if p.is_dir() and str(p.resolve()) not in watched]
+
+
 @app.get("/watch")
 def watch_list():
     """counts: per folder, its documents, those still waiting for their facts, and those that could not be read."""
