@@ -47,6 +47,26 @@ def test_file_is_findable_before_its_facts_and_status_counts_the_queue(conn, tmp
     assert not api.search(conn, "electricity", mode="bm25")[0].reading
 
 
+def test_status_has_file_counts_and_time_left_for_a_progress_bar(conn, tmp_path, monkeypatch, drain):
+    for name in ("a.txt", "b.txt"):
+        (tmp_path / name).write_text(BILL + " " + name)
+    (tmp_path / "photo.png").write_bytes(b"not an image")  # read with OCR, last, and fails
+    monkeypatch.setattr(api, "STATUS", {"running": False, "seconds_left": None})
+    client, seen, real = TestClient(api.app), [], readers.read_layout
+    monkeypatch.setattr(readers, "read_layout", lambda p: seen.append(client.get("/index/status").json()) or real(p))
+    scan.scan(conn, tmp_path, status=api.STATUS)
+    guess = scan.GUESS
+    assert [s["files"] for s in seen] == [{"found": 3, "searchable": 0, "read": 0, "errors": 0},
+                                          {"found": 3, "searchable": 1, "read": 0, "errors": 0},
+                                          {"found": 3, "searchable": 2, "read": 0, "errors": 0}]
+    assert seen[0]["seconds_left"] == round(2 * guess[False] + guess[True])  # nothing timed yet: the first guesses
+    assert seen[1]["seconds_left"] < seen[0]["seconds_left"] and seen[2]["seconds_left"] == round(guess[True])
+    after = client.get("/index/status").json()
+    assert after["files"] == {"found": 3, "searchable": 2, "read": 0, "errors": 1} and after["seconds_left"] is None
+    drain()
+    assert client.get("/index/status").json()["files"]["read"] == 2
+
+
 def test_queue_resumes_after_restart(conn, tmp_path):
     for name in ("a.txt", "b.txt"):
         (tmp_path / name).write_text(BILL + " " + name)
