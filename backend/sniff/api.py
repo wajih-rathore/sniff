@@ -1,5 +1,7 @@
 import json
 import re
+import shlex
+import sys
 import threading
 from collections import Counter
 import webbrowser
@@ -578,9 +580,24 @@ def open_file(req: OpenReq, conn=Depends(get_conn)):
     return {"opened": r["path"], "page": req.page}
 
 
+def _mcp_connect() -> dict:
+    """How an agent starts the MCP server on this install: the installed app's back end with --mcp, or uv in a source
+    checkout (docs/DEVELOPMENT.md). claude_code is a line to paste into a terminal; config is the block Claude Desktop
+    and Cursor read."""
+    if getattr(sys, "frozen", False):
+        command, args = sys.executable, ["--mcp"]
+    else:
+        command, args = "uv", ["--directory", str(config.ROOT / "backend"), "run", "python", "-m", "sniff.mcp_server"]
+    # Windows: double quotes work in both cmd and PowerShell (a path holds no "); elsewhere the POSIX shell's quoting
+    quote = (lambda a: a if re.fullmatch(r"[\w.-]+", a) else f'"{a}"') if sys.platform == "win32" else shlex.quote
+    return {"command": command, "args": args,
+            "claude_code": "claude mcp add --scope user sniff -- " + " ".join(map(quote, [command, *args])),
+            "config": {"mcpServers": {"sniff": {"command": command, "args": args}}}}
+
+
 def _mcp_payload(settings: dict) -> dict:
-    """The settings plus every type's field names, so the UI does not keep its own copy."""
-    return {**settings, "fields": {t: list(FIELDS.get(t, {})) for t in DOC_TYPES}}
+    """The settings plus every type's field names, so the UI does not keep its own copy, and how to connect an agent."""
+    return {**settings, "fields": {t: list(FIELDS.get(t, {})) for t in DOC_TYPES}, "connect": _mcp_connect()}
 
 
 @app.get("/model")
