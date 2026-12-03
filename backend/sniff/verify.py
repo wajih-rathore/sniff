@@ -345,6 +345,15 @@ def check_anchor(doc_type: str, field: str, kind: str, raw: str, value, page_row
     return False, False, None, None, "value not found on the page"
 
 
+def on_page(doc_type: str, field: str, raw: str, value, page_rows: list[tuple[int, list[Row]]]) -> bool:
+    """May this value be stored at all? Only if it is printed on the page and so is one of its field's labels (near it
+    or anywhere else). Otherwise the model made it up, or took it for a field the page does not show (cut off, or not
+    on this document): it is dropped, not kept for review, because totals and reminders would still use it."""
+    found, anchored, *_ = check_anchor(doc_type, field, FIELDS[doc_type][field].kind, raw, value, page_rows)
+    return anchored or found and any(label_spans(label, pat, r.text) for f, label, pat in labels(doc_type) if f == field
+                                     for _, rows in page_rows for r in rows)
+
+
 def page_rows(pages: list[tuple[int, str]], boxes: dict[int, list[Box]]) -> list[tuple[int, list[Row]]]:
     return [(p, rows_from_boxes(boxes[p]) if boxes.get(p) else rows_from_text(t)) for p, t in pages]
 

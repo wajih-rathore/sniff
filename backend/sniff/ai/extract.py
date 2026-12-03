@@ -1,7 +1,8 @@
 """Extract a document's key fields. Rules come first: they read every field they can from the value printed next to
 its label (ai/rules.py). The model is asked only for required fields the rules left empty, and it sees only the
 lines near those fields' labels (rules.window). It copies each value exactly as printed; code then parses dates,
-months and amounts, and verify.check decides whether each value can be trusted, whoever read it. If AI is off or the
+months and amounts, and verify.check decides whether each value can be trusted, whoever read it. A value that is not on
+the page, or whose field has no label on the page, is not stored at all (verify.on_page). If AI is off or the
 provider fails, the rules' facts are kept. A provider off this laptop gets those lines only for the types the user lets
 leave it (ai_settings.may_send), and never the whole document, with ID numbers masked (llm.outgoing)."""
 from pydantic import ValidationError, create_model
@@ -73,10 +74,10 @@ def extract(doc_type: str, pages: list[tuple[int, str]], boxes: dict | None = No
     else:
         printed = ask_model(doc_type, list(spec), pages)
 
-    facts = []
+    facts, rows = [], verify.page_rows(pages, boxes)
     for field, raw in printed.items():
         value = verify.parse(spec[field].kind, raw)
-        if value is not None:
+        if value is not None and verify.on_page(doc_type, field, raw, value, rows):  # the rules' values always are
             facts.append({"field": field, "raw": raw, "value": value})
     verify.check(doc_type, facts, pages, boxes)
     return [{"field": f["field"], "value": verify.stored(f["value"]), "value_type": verify.VALUE_TYPES.get(spec[f["field"]].kind, "text"),
