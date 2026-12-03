@@ -213,6 +213,8 @@ def test_amount_due_is_money_and_due_alone_is_a_date(docs, question, field):
     ("What is the issue date of Sara's degree?", "issue_date"),
     ("Which ID card expires next?", "expiry_date"),
     ("When is the electricity bill for February 2026 due?", "due_date"),
+    ("Which bank statement shows the biggest balance?", "closing_balance"),  # a type after "which", not "which bank"
+    ("What monthly salary does the offer letter give?", "monthly_salary"),
 ])
 def test_the_noun_after_what_or_which_names_the_field(docs, question, field):
     assert ask.rules(docs, question, TODAY).field == field

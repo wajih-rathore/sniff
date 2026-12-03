@@ -345,13 +345,13 @@ def card_kind(conn: sqlite3.Connection, d: records.Doc) -> str | None:
 
 
 def asked_noun(q: str) -> list[tuple[str, str]]:
-    """The FIELD_WORDS that the noun after "what" or "which" names, nearest first. "What institution issued Sara's
-    degree?" asks for the institution, though "issued" comes earlier in FIELD_WORDS."""
-    m = re.search(r"\b(?:what|which) ([a-z]+)(?: [a-z]+)?", q)
-    if not m or m[1] in STOP:  # "what is the issue date": no noun right after "what"
+    """The FIELD_WORDS that the word right after "what" or "which" names. "What institution issued Sara's degree?" asks
+    for the institution, though "issued" comes earlier in FIELD_WORDS. A small word or a document type there ("what is",
+    "which bank statement") names no field."""
+    m = re.search(r"\b(?:what|which) ([a-z]+)", q)
+    if not m or m[1] in STOP or any(re.search(p, m[1]) for _, p in TYPE_WORDS):
         return []
-    hits = ((re.search(p, m[0]), i) for i, (p, _) in enumerate(FIELD_WORDS))
-    return [FIELD_WORDS[i] for _, i in sorted((x.start(), i) for x, i in hits if x)]
+    return [(p, f) for p, f in FIELD_WORDS if re.search(p, m[1])]
 
 
 def field_for(q: str, doc_type: str | None) -> str | None:
