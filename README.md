@@ -24,7 +24,7 @@ It runs on your computer. It works with AI switched off, and that is how it star
 
 **Get reminded** a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.
 
-**Let your AI assistant use it (optional).** Tools such as Claude Code can search your documents through MCP, limited to the document types you allow.
+**Let your AI assistant use it (optional).** Tools such as Claude Code can search your documents through MCP, limited to the document types you allow. Settings > Agent access copies the setup for Claude Code, Claude Desktop or Cursor ([how](docs/INSTALL.md#ai-assistants-claude-code-claude-desktop-cursor-optional)).
 
 The recordings use made-up documents.
 
