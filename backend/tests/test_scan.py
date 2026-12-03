@@ -1,7 +1,10 @@
 """Functional tests for F1: indexing and keeping the index in step with the disk."""
 import os
 
-from sniff.ingest import scan
+import pymupdf
+from PIL import Image
+
+from sniff.ingest import readers, scan
 from sniff.search import search
 
 
@@ -88,6 +91,21 @@ def test_bad_file_does_not_stop_scan(conn, tmp_path):
     counts = scan.scan(conn, tmp_path)
     assert counts["indexed"] == 1 and counts["errors"] == 1
     assert conn.execute("SELECT status FROM files WHERE path LIKE '%broken.pdf'").fetchone()[0] == "error"
+
+
+def test_files_without_ocr_are_read_first(conn, tmp_path, monkeypatch):
+    with pymupdf.open() as doc:
+        doc.new_page()  # no text layer: a scan
+        doc.save(tmp_path / "a_scan.pdf")
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((50, 50), "Electricity bill for March. Amount due 1200.")
+        doc.save(tmp_path / "b_text.pdf")
+    Image.new("RGB", (60, 40), "white").save(tmp_path / "c_photo.png")
+    (tmp_path / "d_notes.txt").write_text("Lecture notes on attention.")
+    order = []
+    monkeypatch.setattr(readers, "read_layout", lambda p: order.append(p.name) or ([(1, p.name)], {}))
+    assert scan.scan(conn, tmp_path)["indexed"] == 4
+    assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and set(order[2:]) == {"a_scan.pdf", "c_photo.png"}
 
 
 def test_scanning_one_folder_leaves_a_sibling_with_the_same_prefix_alone(conn, tmp_path):
