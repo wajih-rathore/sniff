@@ -155,5 +155,8 @@ through the router, which sends value questions to the facts route.
 
 **Hallucination in extraction**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away.
 
+**Agents over MCP** (Qwen3-8B as the agent, 30 questions): 0.400 correct with Sniff's tools against 0.067 with plain
+file tools, using 1,660 prompt tokens per question against 4,501.
+
 **Model calls**: 868 logged calls, 0 errors; p50 latency 9 to 16 s per call on a shared CPU; cost $0.
 
