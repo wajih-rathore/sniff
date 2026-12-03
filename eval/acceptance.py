@@ -103,6 +103,12 @@ def save(section: str, data: dict) -> None:
     print(f"[{section}] saved", flush=True)
 
 
+def private_bytes(p) -> int:
+    """Windows reports private bytes (commit); elsewhere the unique set size is the nearest match."""
+    m = p.memory_info()
+    return getattr(m, "private", None) or p.memory_full_info().uss
+
+
 def conditions() -> dict:
     """Mains power (Win32_Battery.BatteryStatus 2), builds running, CPU load and free commit, noted beside each timing."""
     ps = ("$b=(Get-CimInstance Win32_Battery).BatteryStatus;"
@@ -175,7 +181,7 @@ class Memory(threading.Thread):
             try:
                 ps = [psutil.Process(pid)] if pid else []
                 ps += ps[0].children(recursive=True) if ps else []
-                out[name] = sum(p.memory_info().private for p in ps) / 2**20
+                out[name] = sum(private_bytes(p) for p in ps) / 2**20
             except psutil.Error:
                 self.pids.pop(name, None)  # it restarted: look it up again next time
         return out
@@ -548,7 +554,8 @@ def step_index(c: Ctx):
     per_doc = split_by_calls(calls, [c.rel(p) for p in spans if p in main], c.truth)
     by_fmt = {}
     for d in per_doc:
-        by_fmt.setdefault(d["format"], []).append(d)
+        if "error" not in d:  # no per-file split without the call-logging proxy
+            by_fmt.setdefault(d["format"], []).append(d)
     per_format = {f: {k: stats([d[k] for d in ds]) for k in ("total_s", "read_s", "model_s")} for f, ds in by_fmt.items()}
     text = {}
     if c.home:  # does each format give text? word recall against the text the generator drew
