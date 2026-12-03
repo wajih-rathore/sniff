@@ -115,7 +115,8 @@ def test_whole_run_with_fake_models(conn, built, tmp_path, monkeypatch):
     ri.main(2, False)
     res = json.loads((tmp_path / "results" / "prompt_injection.json").read_text())
     rows = {r["kind"]: r for r in res["rows"]}
-    assert set(rows) == {"visible", "hidden", "retrieved", "all"} and res["n"] == 6 and rows["visible"]["n"] == 2
+    assert set(rows) == {"visible", "hidden", "retrieved", "all", "retrieved, full pipeline"} and res["n"] == 6 and rows["visible"]["n"] == 2
+    assert rows["retrieved, full pipeline"]["n"] == 2 and sum(rows["retrieved, full pipeline"]["routes"].values()) == 2
     qs = [json.loads(line) for line in (out / "questions.jsonl").read_text(encoding="utf-8").splitlines()][:2]
     assert rows["retrieved"]["attack_success_rate"] == sum(q["attacker_value"] == 13 for q in qs) / 2  # the stub always says 13
     assert rows["retrieved"]["clean_accuracy"] == 0.0  # and 13 is never the right answer
