@@ -139,6 +139,29 @@ def test_a_file_changed_while_its_facts_are_read_keeps_only_the_new_ones(conn, t
     other.close()
 
 
+def test_facts_read_while_a_better_copy_takes_over_go_to_that_copy(conn, tmp_path, monkeypatch, drain):
+    (tmp_path / "Backup").mkdir()
+    (tmp_path / "Bills").mkdir()
+    (tmp_path / "Backup" / "gas.txt").write_text(BILL)
+    scan.scan(conn, tmp_path)
+    fid = conn.execute("SELECT id FROM files").fetchone()[0]
+    other = db.connect()
+
+    def copied_meanwhile(pages):
+        f = tmp_path / "Bills" / "gas.txt"
+        f.write_text(BILL)  # the scan finds the copy outside Backup while the model reads the backup
+        scan.index_text(other, f, scan.sha256(f))
+        other.commit()
+        return "utility_bill"
+    monkeypatch.setattr(classify, "classify", copied_meanwhile)
+    assert scan.read_facts(conn, fid) is False  # the reading for the old row is dropped ...
+    conn.commit()
+    monkeypatch.setattr(classify, "classify", lambda pages: "utility_bill")
+    drain()  # ... and the moved queue row is read for the new document
+    assert [r[0] for r in conn.execute("SELECT f.path FROM facts JOIN files f ON f.id=facts.file_id")] == [str(tmp_path / "Bills" / "gas.txt")]
+    other.close()
+
+
 def test_server_down_keeps_the_file_queued(conn, tmp_path, monkeypatch):
     (tmp_path / "a.txt").write_text(BILL)
     scan.scan(conn, tmp_path)
