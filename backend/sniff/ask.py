@@ -315,8 +315,18 @@ def counts_documents(q: str) -> bool:
     return any(re.fullmatch(DOC_NOUN, w) for w in islice(noun, 3))
 
 
+def asked_noun(q: str) -> list[tuple[str, str]]:
+    """The FIELD_WORDS that the noun after "what" or "which" names, nearest first. "What institution issued Sara's
+    degree?" asks for the institution, though "issued" comes earlier in FIELD_WORDS."""
+    m = re.search(r"\b(?:what|which) ([a-z]+)(?: [a-z]+)?", q)
+    if not m or m[1] in STOP:  # "what is the issue date": no noun right after "what"
+        return []
+    hits = ((re.search(p, m[0]), i) for i, (p, _) in enumerate(FIELD_WORDS))
+    return [FIELD_WORDS[i] for _, i in sorted((x.start(), i) for x, i in hits if x)]
+
+
 def field_for(q: str, doc_type: str | None) -> str | None:
-    for pattern, field in FIELD_WORDS:
+    for pattern, field in asked_noun(q) + FIELD_WORDS:
         if not re.search(pattern, q):
             continue
         if field == "who":
