@@ -5,7 +5,12 @@ chat_stream and chat_json and never see which provider answers. The saved settin
 - openai: any OpenAI-compatible endpoint; anthropic: Claude through the official SDK
 For the last two, ID numbers are masked in everything sent (outgoing), requests time out after TIMEOUT seconds,
 and any failure becomes Unavailable with a plain reason, never the SDK's text: an error can quote part of the key."""
+import hashlib
+import json
 import re
+import threading
+import time
+from datetime import datetime
 from functools import lru_cache
 from typing import TypeVar
 from urllib.parse import urlsplit
@@ -32,13 +37,17 @@ def client() -> OpenAI:
     return OpenAI(base_url=config.LLM_URL, api_key="local", timeout=180)
 
 
-class Local:
-    remote = False
+def _tokens(usage, sent: str, got: str) -> tuple | None:
+    return (getattr(usage, sent, None), getattr(usage, got, None)) if usage else None
 
-    def chat(self, messages: list[dict], **kw) -> str:
+
+class Local:
+    remote, name, model = False, "local", config.LLM_MODEL
+
+    def chat(self, messages: list[dict], **kw) -> tuple[str, tuple | None]:
         with server.using():  # starts the chat server if it is not running
             r = client().chat.completions.create(model=config.LLM_MODEL, messages=messages, temperature=0, **kw)
-        return r.choices[0].message.content or ""
+        return r.choices[0].message.content or "", _tokens(r.usage, "prompt_tokens", "completion_tokens")
 
     def stream(self, messages: list[dict], **kw):
         with server.using():
@@ -54,11 +63,12 @@ class OpenAICompatible:
     def __init__(self, base_url: str, model: str, key: str | None):
         self.client, self.model = OpenAI(base_url=base_url, api_key=key or "none", timeout=TIMEOUT, max_retries=1), model
         self.groq = urlsplit(base_url).hostname == "api.groq.com"  # its free plan answers 429 once a limit is used up
+        self.name = "groq" if self.groq else "openai"
 
-    def chat(self, messages: list[dict], response_format=None, **_) -> str:
+    def chat(self, messages: list[dict], response_format=None, **_) -> tuple[str, tuple | None]:
         fmt = {"response_format": response_format} if response_format else {}
         r = self.client.chat.completions.create(model=self.model, messages=messages, **fmt)
-        return r.choices[0].message.content or ""
+        return r.choices[0].message.content or "", _tokens(r.usage, "prompt_tokens", "completion_tokens")
 
     def stream(self, messages: list[dict], **_):
         for chunk in self.client.chat.completions.create(model=self.model, messages=messages, stream=True):
@@ -69,7 +79,7 @@ class OpenAICompatible:
 class Claude:
     """Anthropic's Messages API. The system message goes in `system`; a JSON reply is held to the schema by structured
     outputs. No temperature: current models reject it."""
-    remote = True
+    remote, name = True, "anthropic"
 
     def __init__(self, model: str, key: str):
         self.client, self.model = anthropic.Anthropic(api_key=key, timeout=TIMEOUT, max_retries=1), model
@@ -84,9 +94,9 @@ class Claude:
                      "max_tokens": max(max_tokens, 1024)}  # thinking counts toward max_tokens; the caps are for the local model
         return args
 
-    def chat(self, messages: list[dict], **kw) -> str:
+    def chat(self, messages: list[dict], **kw) -> tuple[str, tuple | None]:
         r = self.client.messages.create(**self._args(messages, **kw))
-        return "".join(b.text for b in r.content if b.type == "text")
+        return "".join(b.text for b in r.content if b.type == "text"), _tokens(r.usage, "input_tokens", "output_tokens")
 
     def stream(self, messages: list[dict], **kw):
         with self.client.messages.stream(**self._args(messages, **kw)) as s:
@@ -157,28 +167,66 @@ def plain(e: Exception, p=None) -> str:
     return "The provider's reply could not be read."
 
 
+PROMPTS: dict[str, str] = {}  # name: template. Each prompt's module adds its own, so the log names prompt and version.
+LOG = "model_calls.log"
+_log_lock = threading.Lock()
+
+
+def prompt_id(messages: list[dict]) -> str:
+    """name@version of the registered prompt these messages use; the version is the template's hash, so any edit changes it."""
+    text = "\n".join(m["content"] for m in messages)
+    for name, t in PROMPTS.items():
+        if t.split("{", 1)[0][:80] in text:
+            return f"{name}@{hashlib.sha256(t.encode()).hexdigest()[:8]}"
+    return "other"
+
+
+def record(p, messages: list[dict], t0: float, tokens: tuple | None = None, error: str | None = None) -> None:
+    """One line per model call in .sniff/model_calls.log. Holds no message text and only plain() errors, never the SDK's."""
+    sent, got = tokens or (None, None)
+    row = {"time": datetime.now().isoformat(timespec="seconds"), "prompt": prompt_id(messages), "provider": p.name,
+           "model": p.model, "ms": round((time.perf_counter() - t0) * 1000), "tokens_in": sent, "tokens_out": got,
+           "cost_usd": None if p.remote else 0.0,  # None: billed by the provider per token, at its own price
+           "error": error}
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    with _log_lock, open(config.DATA_DIR / LOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+
+
 def chat(messages: list[dict], p=None, **kw) -> str:
     p = p or provider()
-    if not p.remote:
-        return clean(p.chat(messages, **kw))
+    if isinstance(p, Unusable):
+        p.chat()  # raises Unavailable: nothing is sent, so nothing is logged
+    t0 = time.perf_counter()
     try:
-        return clean(p.chat(outgoing(messages, True), **kw))
+        text, tokens = p.chat(outgoing(messages, p.remote), **kw)
     except Exception as e:
         why = plain(e, p)
+        record(p, messages, t0, error=why)
+        if not p.remote:
+            raise  # this laptop's server: its errors pass through as before
+    else:
+        record(p, messages, t0, tokens)
+        return clean(text)
     raise Unavailable(why)  # raised outside the except: the provider's error, which can quote the key, is not chained to it
 
 
 def chat_stream(messages: list[dict], p=None, **kw):
-    """The same reply as chat(), as pieces of text while the model writes them."""
+    """The same reply as chat(), as pieces of text while the model writes them. Tokens are not counted for a stream."""
     p = p or provider()
-    if not p.remote:
-        yield from p.stream(messages, **kw)
-        return
+    if isinstance(p, Unusable):
+        p.stream()
+    t0 = time.perf_counter()
     try:
-        yield from p.stream(outgoing(messages, True), **kw)
-        return
+        yield from p.stream(outgoing(messages, p.remote), **kw)
     except Exception as e:
         why = plain(e, p)
+        record(p, messages, t0, error=why)
+        if not p.remote:
+            raise
+    else:
+        record(p, messages, t0)
+        return
     raise Unavailable(why)
 
 

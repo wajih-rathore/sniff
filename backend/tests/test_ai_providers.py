@@ -266,8 +266,8 @@ def test_a_retry_never_goes_to_a_provider_the_privacy_check_did_not_see(conn, se
         calls.append(messages)
         if len(calls) == 1:
             local_then_cloud()  # the user switches to the cloud while the local model's first reply is read
-            return "{"  # cut off by the token cap: chat_json asks again
-        return '{"id_number": null}'
+            return "{", None  # cut off by the token cap: chat_json asks again
+        return '{"id_number": null}', None
     monkeypatch.setattr(llm.Local, "chat", local_chat)
     REAL_EXTRACT("id_card", [(1, "IDENTITY CARD\nName: Ayesha Fictional\nIdentity Number: see back\nExpiry: 01/01/2030")])
     assert len(calls) == 2 and sent == []  # the retry went to the same local model; the cloud got nothing
@@ -280,7 +280,7 @@ def test_a_written_answer_goes_to_the_provider_its_passages_were_chosen_for(conn
         local_then_cloud()  # the user switches while the passages are being chosen
         return hits("passport")[:k]
     monkeypatch.setattr(ask, "search", search_then_switch)
-    monkeypatch.setattr(llm.Local, "chat", lambda self, messages, **kw: "It expires in 2031 [1].")
+    monkeypatch.setattr(llm.Local, "chat", lambda self, messages, **kw: ("It expires in 2031 [1].", None))
     ask.answer_from_search(conn, "when does it expire?")
     assert sent == []  # the passport passage, chosen for the local model, never reached the cloud
 
