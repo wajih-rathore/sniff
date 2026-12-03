@@ -11,7 +11,7 @@ Limits:
 - ID numbers are masked (last 4 characters kept), staff-style ones like EMP-27986 too.
 - A refused call says why ("agent access is off", "this type is hidden"), so the agent can tell the user.
 - Every call is appended to .sniff/mcp_access.log: time, tool, arguments and the ids of the documents returned.
-Run: uv run python -m sniff.mcp_server
+Run: uv run python -m sniff.mcp_server, or in the installed app `sniff-backend --mcp` (desktop.py)
 """
 import json
 from contextlib import closing
