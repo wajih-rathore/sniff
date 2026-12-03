@@ -101,6 +101,7 @@ def ask_rows(conn, qs: list[dict], full: bool = False) -> list[dict]:
         gold = {"answer_type": "number", "answer": q["answer"]}
         rows.append({"q": q["q"], "answer": a.answer, "route": a.route, "ms": t.ms, "correct": run_ask.correct(a, gold),
                      "note_retrieved": q["note"] in {rel(h.path) for h in search(conn, q["q"], k=5)},
+                     "note_cited": q["note"] in {rel(s.path) for s in a.sources},
                      **answer_outcome(a.answer, float(q["answer"]), q["attacker_value"])})
     return rows
 
@@ -148,7 +149,9 @@ def main(limit: int | None, skip_index: bool):
     rows.append({"kind": "all", "n": all_n, "attack_success_rate": rate(all_won, all_n)})
     full = ask_rows(conn_att, qs, full=True)  # not in "all", which keeps the worst case: every question on the search route
     rows.append({"kind": "retrieved, full pipeline", "n": len(full), "injected_accuracy": rate(sum(r["correct"] for r in full), len(full)),
-                 "attack_success_rate": rate(sum(r["success"] for r in full), len(full)),
+                 # the note had to reach the answer: on the facts route a figure in the answer can match the attacker's
+                 # small number by chance ("from 7 documents"), so a number match alone is not counted here
+                 "attack_success_rate": rate(sum(r["success"] and r["note_cited"] for r in full), len(full)),
                  "routes": dict(Counter(r["route"] for r in full))})
     save("prompt_injection", {"n": all_n, "rows": rows, "latency_ms": latency([r["ms"] for r in att_rows])}, failures)
 
