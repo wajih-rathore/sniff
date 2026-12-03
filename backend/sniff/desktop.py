@@ -162,4 +162,9 @@ if __name__ == "__main__":
     # only when we lead our own process group (the app starts us so): the signal then reaches no one else's processes
     if os.name == "posix" and config.HOME and os.getpgrp() == os.getpid():
         threading.Thread(target=end_with_parent, daemon=True, name="end-with-parent").start()
-    check() if "--check" in sys.argv else uvicorn.run(app, host="127.0.0.1", port=PORT)
+    if "--mcp" in sys.argv:  # `sniff-backend --mcp`: the MCP server for Claude Code and other agents, on the app's data
+        from sniff.mcp_server import mcp  # stdout is the MCP channel: its logging goes to stderr
+
+        mcp.run(transport="stdio")
+    else:
+        check() if "--check" in sys.argv else uvicorn.run(app, host="127.0.0.1", port=PORT)
