@@ -150,6 +150,8 @@ def repair(question: str, r: Route) -> Route:
     if r.doc_type == "utility_bill" and r.field in ("amount_due", "current_charges") and r.op in ("sum", "list", None) and not timed \
             and not TOTAL_WORDS & words:
         r.op, r.field = "latest", "amount_due"
+    if r.op == "sum" and re.search(ONE_TOTAL, q):
+        r.op = "latest"
     return r
 
 
@@ -215,6 +217,7 @@ UNSUPPORTED = (r"\baverage\b|\bmean\b|\bdifference\b|\bdiffer\b|\b(?:go|goes|gon
 OWE = r"\bowe\b|outstanding|unpaid|still (?:have to |need to )?pay|need to pay"
 NEXT = r"\bnext\b(?!\s+(?:\d|few|couple|day|week|month|year))|\bsoonest\b"
 SUM = r"\btotals?\b|\bsum\b|add(?:ed)? up|altogether|all together|\bin all\b|combined|\bspen[dt]\b|spending|paid into|went out|paid out"
+ONE_TOTAL = r"\btotal (?:on|of|for) (?:the|this|that|my|our) (?:[\w'-]+ ){0,3}(?:receipt|bill|invoice|voucher|challan)\b"  # one document's own total
 PAID = r"how much (?:did|have|do) (?:i|we) (?:pay|paid)|how much (?:were|was|are|is) (?:my|our)\b"  # "How much were my bills in November?"
 LATEST = r"\blatest\b|\bnewest\b|most recent|\bcurrent(?:ly)?\b|\bnow\b|\blast (?!\d|few|day|week|month|year)"
 LIST = r"^\s*(?:list|show)\b|\blist\b|\bshow\b|\bwhich\b|\bwhat are\b|\bwhat \w+ (?:do|does|did|has|have) \w+ (?:have|got|been)\b"
@@ -259,9 +262,11 @@ def when(q: str, today: date) -> dict:
             a = f"{a} {y[0]}"  # "from January to March 2025"
         if read_day(a) and read_day(b, end=True):
             return {"date_from": a, "date_to": b}
-    day = rf"(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{4}})?|\d{{4}}"
+    day = rf"{DATES}|(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{4}})?|\d{{4}}"
     if m := re.search(rf"\b(before|until|till|by|after|since)\s+({day})\b", q):
         return {"date_to" if m[1] in ("before", "until", "till", "by") else "date_from": m[2]}
+    if (m := re.search(DATES, q)) and verify.parse_date(m[0].replace(",", " ")):
+        return {"date_from": m[0], "date_to": m[0]}  # one day ("dated 26 Jan 2026"), not its month or year
     if m := re.search(rf"\b({MONTHS})(?:\s+(\d{{4}}))?\b", q):
         if m[2]:
             return {"month": f"{m[1]} {m[2]}"}
@@ -370,6 +375,8 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         op, field = "list", hint
     elif hint == "due_date":
         op, field = "latest", hint
+    elif re.search(ONE_TOTAL, q):  # "the total on the TechNest receipt": that receipt's total, not a sum of receipts
+        op, field = "latest", MAIN_FIELD.get(doc_type)
     elif re.search(SUM, q) or (re.search(PAID, q) and (period or not is_bill)):
         op, field = "sum", hint or SPENT.get(doc_type) or MAIN_FIELD.get(doc_type)
     elif re.search(LATEST, q):
@@ -425,8 +432,11 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
     if r.route == "facts" and (found := names(conn, question)):
         f = r.filters
         f.holder, f.provider = f.holder or found.get("holder"), f.provider or found.get("provider")
-        if not (f.year or f.month or f.date_from or f.date_to or f.period):
-            for k, v in when(question.lower(), today).items():
+        t = when(question.lower(), today)
+        one_day = "date_from" in t and t["date_from"] == t.get("date_to")  # "dated 26 Jan 2026" beats the model's 2026
+        if one_day or not (f.year or f.month or f.date_from or f.date_to or f.period):
+            f.year = f.month = f.period = None
+            for k, v in t.items():
                 setattr(f, k, v)
     return r, "model"
 
