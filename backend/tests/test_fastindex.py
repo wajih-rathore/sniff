@@ -80,11 +80,25 @@ def test_the_model_is_asked_only_for_missing_required_fields(monkeypatch):
     page = CARD.replace("Valid Until: 06 May 2029", "Footer text\n06 May 2029")  # the expiry has lost its label
     facts = {f["field"]: f for f in extract.extract("id_card", [(1, page)])}
     assert [a[0] for a in asked] == [["expiry_date"]]  # one call, for the one required field the rules missed
-    assert facts["name"]["status"] == "verified" and facts["expiry_date"]["status"] == "needs_review"  # no label next to it
+    assert facts["name"]["status"] == "verified" and "expiry_date" not in facts  # no expiry label on the page: not stored
 
     asked.clear()
     extract.extract("id_card", [(1, CARD)])
     assert asked == []  # the rules found every required field: no model call
+
+
+def test_a_model_value_is_stored_only_if_it_and_its_label_are_on_the_page(monkeypatch):
+    reply = {}
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model, **kw: model(**reply))
+    page = CARD.replace("Valid Until: 06 May 2029", "06 May 2029\nnotes\nnotes\nnotes\nValid Until: see the date above")
+    read = lambda: {f["field"]: f for f in extract.extract("id_card", [(1, page)])}
+    reply["expiry_date"] = "06 May 2029"  # printed, and its label is on the page but not next to it: kept for review
+    assert read()["expiry_date"]["reason"] == "found next to 'Issued', not a 'Date of Expiry' label"
+    reply["expiry_date"] = "06 May 2031"  # printed nowhere: made up
+    assert "expiry_date" not in read()
+    page = page.replace("Valid Until: see the date above", "")  # the part with its label was cut off
+    reply["expiry_date"] = "06 May 2029"
+    assert "expiry_date" not in read() and read()["name"]["status"] == "verified"
 
 
 # ---------- type classifier ----------
