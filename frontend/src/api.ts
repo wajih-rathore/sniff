@@ -46,6 +46,7 @@ export type Answer = {
   conflicts: Conflict[]
   alternatives?: { source: Source; answer: string; key: string; fact_id: number }[] // the answer for each side of a conflict; POST /conflicts/pick {key, fact_id}
   parser?: 'rules' | 'model' | null // who read the question: code's rules or the model router
+  reading?: string // facts answers: how the question was read, e.g. "the amount due on the latest gas utility bill"
   ungrounded_numbers?: string[] // numbers in a written answer that are not in its passages
 }
 export type Document = {
