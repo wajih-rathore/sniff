@@ -10,11 +10,12 @@ Requirements: Python 3.11 with [uv](https://docs.astral.sh/uv/), Node 22, and ab
 # 1. llama.cpp (CPU build b12628): unzip it into models/llama/
 #    https://github.com/ggml-org/llama.cpp/releases/download/b12628/llama-b12628-bin-win-cpu-x64.zip
 
-# 2. back end and the embedding model (all-MiniLM-L6-v2, 46 MB; sha256 checked). Add qwen3-1.7b
+# 2. back end, the embedding model (all-MiniLM-L6-v2, 46 MB) and the OCR text reader (PP-OCRv5 English, 8 MB);
+#    sha256 checked. Add qwen3-1.7b
 #    (Qwen3-1.7B Q4_K_M, 1.4 GB) only to run AI on this laptop (Settings > AI > This laptop)
 cd backend
 uv sync
-uv run python ../eval/fetch_models.py all-minilm
+uv run python ../eval/fetch_models.py all-minilm ocr-en ocr-en-dict
 
 # 3. front end
 cd ../frontend

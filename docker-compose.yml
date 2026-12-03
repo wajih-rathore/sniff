@@ -1,4 +1,4 @@
-# The launcher (http://localhost:4173), the back end and the two model servers. Models are not in the image: put the .gguf files in ./models first
+# The launcher (http://localhost:4173), the back end and the two model servers. Models are not in the image: put the model files in ./models first
 # (the same files scripts/dev.ps1 uses). Start with:  docker compose up
 # Index a folder by mounting it at /docs (SNIFF_DOCS) and calling POST /index {"folder": "/docs"}.
 services:
@@ -20,8 +20,10 @@ services:
       SNIFF_LLM_URL: http://chat:8080/v1
       SNIFF_EMBED_URL: http://embed:8081/v1
       SNIFF_READ_ONLY: ${SNIFF_READ_ONLY:-0}  # 1 for a public demo: search and ask only
+      SNIFF_MODELS: /models  # the OCR text reader (ingest/ocr.py); without it OCR uses the older bundled one
     volumes:
       - sniff-data:/data
+      - ./models:/models:ro
       - ${SNIFF_DOCS:-./data/own}:/docs:ro
     depends_on:
       - chat
