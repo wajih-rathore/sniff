@@ -291,6 +291,7 @@ class Answer(BaseModel):
     conflicts: list[Conflict] = []
     alternatives: list[Alternative] = []  # set when copies of one record disagree in a way that changes the answer
     parser: Literal["rules", "model"] | None = None  # who turned the question into a query: code's rules or the LLM router
+    reading: str = ""  # facts answers: how the question was read, in plain words, e.g. "the amount due on the latest gas utility bill"
     ungrounded_numbers: list[str] = []  # numbers in a written answer that are not in the passages it was given
 
 
