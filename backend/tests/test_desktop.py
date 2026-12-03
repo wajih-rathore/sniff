@@ -2,9 +2,14 @@
 connection and checks sha256; This laptop's chat model is a separate, optional download."""
 import hashlib
 import io
+import json
 import os
 import socket
+import subprocess
+import sys
+import threading
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -129,3 +134,28 @@ def test_progress_is_right_while_the_part_file_is_renamed(registry, monkeypatch)
 
     monkeypatch.setattr(type(dest), "exists", exists)
     assert desktop.progress(desktop.CHAT)["have"] == desktop.MODELS[desktop.CHAT][2]
+
+
+def test_mcp_mode_uses_the_apps_data_and_writes_only_json_rpc_to_stdout(tmp_path):
+    """`sniff-backend --mcp` as an agent starts it: frozen, without SNIFF_HOME. The MCP server runs over stdio on the
+    app's data folder (config.app_home). Stdout is the MCP channel, so the refusal (MCP is off) is logged to stderr only."""
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_documents", "arguments": {}}}]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SNIFF_")} \
+        | {"HOME": str(tmp_path), "LOCALAPPDATA": str(tmp_path), "XDG_DATA_HOME": str(tmp_path)}
+    frozen = "import runpy, sys; sys.frozen = True; runpy.run_module('sniff.desktop', run_name='__main__')"
+    p = subprocess.Popen([sys.executable, "-c", frozen, "--mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True, env=env, cwd=Path(desktop.__file__).parents[1])
+    timer = threading.Timer(60, p.kill)  # a hung server fails the test instead of blocking it
+    timer.daemon = True
+    timer.start()
+    p.stdin.write("".join(json.dumps(m) + "\n" for m in msgs))
+    p.stdin.flush()
+    replies = [json.loads(p.stdout.readline()) for _ in range(2)]  # read before closing stdin: EOF ends the server
+    p.stdin.close()
+    assert p.wait(30) == 0 and p.stdout.read() == ""
+    assert [r["id"] for r in replies] == [1, 2] and "turned off" in replies[1]["result"]["content"][0]["text"]
+    assert "turned off" in p.stderr.read()
+    assert (config.app_home(env=env) / "data" / "mcp_access.log").exists()
