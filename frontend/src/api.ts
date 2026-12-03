@@ -172,6 +172,7 @@ export const api = {
   recent: (n: number) => call<Document[]>('GET', `/documents?recent=${n}`),
   indexStatus: () => call<{ queued: number; running: boolean }>('GET', '/index/status'),
   model: () => call<{ ready: boolean; starting: boolean }>('GET', '/model'), // starting: the chat model is loading (a cold start)
+  warm: () => call<{ warming: boolean }>('POST', '/model/warm'), // load this laptop's model now, so the first answer does not wait
   // A PNG strip of the page around a fact (or the query's words); the top of the page without either.
   cropUrl: (file_id: number, o: { fact_id?: number; page?: number; q?: string; ar?: number }) => // ar: height / width of the strip
     MOCK ? mockPage(o.fact_id != null, o.ar)
