@@ -47,7 +47,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://tauri.localhost", "htt
 # A DNS-rebinding page reaches 127.0.0.1 under its own host name; refuse every host but this machine's.
 # "testserver" is the host FastAPI's TestClient uses.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-DEMO_WRITES = {"/ask", "/ask/stream", "/reminders/preview"}  # the POSTs that change nothing
+DEMO_WRITES = {"/ask", "/ask/stream", "/reminders/preview", "/model/warm"}  # the POSTs that change nothing
 
 
 @app.middleware("http")
@@ -589,6 +589,15 @@ def model_status():
     seconds on a cold start). The launcher shows it while an answer waits for the model."""
     ready = server.ready()
     return {"ready": ready, "starting": server.running() and not ready}
+
+
+@app.post("/model/warm")
+def model_warm():
+    """The launcher opened: load this laptop's chat model now if it is the one in use, in the background."""
+    if ai_settings.current()["provider"] != "local" or not server.can_start():
+        return {"warming": False}
+    threading.Thread(target=server.warm, daemon=True, name="chat-warm").start()
+    return {"warming": True}
 
 
 @app.get("/calendar/status")
