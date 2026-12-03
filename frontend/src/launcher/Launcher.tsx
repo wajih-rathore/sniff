@@ -160,6 +160,7 @@ export default function Launcher() {
   const [hotkeyNote, setHotkeyNote] = useState<string | null>(null)
   const [autostart, setAutostart] = useState(false)
   const [adding, setAdding] = useState(false) // typing a folder path in Settings
+  const [suggest, setSuggest] = useState<{ name: string; path: string }[]>([]) // usual folders, offered while adding
   const [google, setGoogle] = useState(false) // Google Calendar connected
   const [confirm, setConfirm] = useState<{ p: ReminderPreview; f: Fact } | null>(null) // what Google would receive, shown before sending
 
@@ -249,6 +250,7 @@ export default function Launcher() {
     return () => { alive = false; clearTimeout(t) }
   }, [])
   useEffect(() => { if (screen === 'settings') api.watched().then(setWatch, () => {}) }, [ix?.done, ix?.queued]) // folder counts follow the reading
+  useEffect(() => { if (adding) { setSel(0); api.suggestFolders().then(setSuggest, () => setSuggest([])) } }, [adding])
   useEffect(() => { if (ix && !ix.running) loadRecent() }, [ix?.running])
 
   /* ---------- screens ---------- */
@@ -540,7 +542,10 @@ export default function Launcher() {
     { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
-  const listRows = screen === 'overview' ? oRows : screen === 'settings' ? sRows : []
+  const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${f}`, Check, 'watch this folder')
+  const suggestRows = (): SRow[] => query ? [] : suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name, m: f.path,
+    act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))
+  const listRows = screen === 'overview' ? oRows : screen === 'settings' ? (adding ? suggestRows() : sRows) : []
   const filtered = (screen === 'overview' || (screen === 'settings' && level === 'top')) && query && !adding
     ? listRows.filter((r) => `${r.t} ${r.m ?? ''}`.toLowerCase().includes(query.toLowerCase())).map((r) => ({ ...r, head: undefined }))
     : listRows
@@ -679,7 +684,8 @@ export default function Launcher() {
       else if (k === 'Enter' && reviewSrc) { e.preventDefault(); open(reviewSrc) }
     } else {
       if (adding) {
-        if (k === 'Enter' && query) { e.preventDefault(); attempt(api.watch(query).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${query}`, Check, 'watch this folder') }
+        if (move(e, filtered.length, rAt, setSel)) return
+        if (k === 'Enter') { e.preventDefault(); if (query) addFolder(query); else rCur?.run?.() }
         return
       }
       if (editing) {
@@ -703,7 +709,7 @@ export default function Launcher() {
       : [SlidersHorizontal, 'Settings'])
     : null
   const placeholder = screen === 'search' ? 'Search files or ask a question…' : screen === 'overview' ? 'Filter…'
-    : screen === 'settings' && adding ? 'Type a folder path, then press Enter' : screen === 'settings' && level === 'top' ? 'Filter settings…'
+    : screen === 'settings' && adding ? 'Pick a folder below, or type its path' : screen === 'settings' && level === 'top' ? 'Filter settings…'
     : editing === 'key' ? 'Paste the key, then press Enter' : editing ? `Type the ${FIELD[editing].toLowerCase()}, then press Enter`
     : level === 'aipreview' && screen === 'settings' ? 'Type a question, then press Enter' : ''
   const loading = (screen === 'search' && busy) || (screen === 'answer' && asking) || (screen === 'settings' && level === 'aipreview' && !!aiPv && !aiPv.r)
@@ -944,7 +950,7 @@ export default function Launcher() {
             </div>
           </Fragment>
         ))}
-        {!filtered.length && <div className="note">{(orow ? ov : true) ? (query ? 'Nothing matches.' : level === 'log' ? 'No agent has asked anything yet.' : 'Loading…') : 'Loading…'}</div>}
+        {!filtered.length && !adding && <div className="note">{(orow ? ov : true) ? (query ? 'Nothing matches.' : level === 'log' ? 'No agent has asked anything yet.' : 'Loading…') : 'Loading…'}</div>}
       </div>
     )
     const where = aiPv?.r?.provider === 'off' ? 'AI is off, so nothing is sent. This is what a cloud provider would get'
@@ -956,7 +962,7 @@ export default function Launcher() {
       : level === 'aipreview' ? pvCtx : rCur?.ctx
       ?? (level === 'top' ? 'Changes save as you make them' : level === 'log' ? 'The last 50 agent requests. Backspace goes back' : 'Backspace goes back to Settings')
     foot = errFoot(ctx, <>
-      {adding ? <Act k={['Enter']} run={() => query && attempt(api.watch(query).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${query}`, Check, 'watch this folder')}>Add</Act>
+      {adding ? <Act k={['Enter']} run={() => (query ? addFolder(query) : rCur?.run?.())}>Add</Act>
         : editing ? <Act k={['Enter']} run={saveEdit}>Save</Act>
         : level === 'aipreview' && query && aiPv?.of !== query ? <Act k={['Enter']} run={() => loadPv({ question: query }, query)}>Preview</Act>
         : rCur?.toggle ? <Act k={['Space']} run={rCur.toggle}>Turn {rCur.on ? 'off' : 'on'}</Act>
