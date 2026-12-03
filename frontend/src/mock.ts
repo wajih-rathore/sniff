@@ -143,8 +143,11 @@ const FIELDS: Record<string, string[]> = {
   fee_voucher: ['student_name', 'registration_number', 'institution', 'semester', 'amount', 'issue_date', 'due_date'],
   other: [],
 }
+const EXE = 'C:\\Users\\Ali Khan\\AppData\\Local\\Sniff\\backend\\sniff-backend.exe'
 let mcp: McpSettings = { enabled: true, env_override: false, fields: FIELDS,
-  allow: { utility_bill: FIELDS.utility_bill.filter((f) => f !== 'account_number'), receipt: FIELDS.receipt } }
+  allow: { utility_bill: FIELDS.utility_bill.filter((f) => f !== 'account_number'), receipt: FIELDS.receipt },
+  connect: { command: EXE, args: ['--mcp'], claude_code: `claude mcp add --scope user sniff -- "${EXE}" --mcp`,
+    config: { mcpServers: { sniff: { command: EXE, args: ['--mcp'] } } } } }
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString().slice(0, 19)
 const mcpLog: McpLogEntry[] = [
   { time: ago(2), tool: 'search_documents', args: { query: 'gas bill november' }, ids: [1] },

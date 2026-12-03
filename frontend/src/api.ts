@@ -94,6 +94,8 @@ export type McpSettings = {
   allow: Record<string, string[]> // document type -> fields; ["*"] is every field plus the page text; a missing type is hidden
   env_override: boolean // SNIFF_MCP_ALLOW is set, so the app's switches do nothing
   fields: Record<string, string[]> // every type and its fields
+  // how an agent starts Sniff's MCP server on this install: a line for Claude Code, the block for Claude Desktop and Cursor
+  connect: { command: string; args: string[]; claude_code: string; config: { mcpServers: Record<string, { command: string; args: string[] }> } }
 }
 // GET/PUT /ai/settings. AI is off until a provider is picked; the key is write-only and never comes back.
 export type AiProvider = 'off' | 'anthropic' | 'openai' | 'local'
