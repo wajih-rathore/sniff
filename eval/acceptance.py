@@ -1220,11 +1220,16 @@ def step_badinput(c: Ctx):
     cond = conditions()
     t0 = time.time()
     (bad / "locked.pdf").write_bytes(files["locked.pdf"])
-    k32 = ctypes.windll.kernel32
-    k32.CreateFileW.restype = ctypes.c_void_p
-    k32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
-    handle = k32.CreateFileW(str(bad / "locked.pdf"), 0x80000000, 0, None, 3, 0x80, None)  # GENERIC_READ, no sharing, OPEN_EXISTING
-    assert handle not in (None, ctypes.c_void_p(-1).value), "could not lock the file"
+    if os.name == "nt":
+        k32 = ctypes.windll.kernel32
+        k32.CreateFileW.restype = ctypes.c_void_p
+        k32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+        handle = k32.CreateFileW(str(bad / "locked.pdf"), 0x80000000, 0, None, 3, 0x80, None)  # GENERIC_READ, no sharing, OPEN_EXISTING
+        assert handle not in (None, ctypes.c_void_p(-1).value), "could not lock the file"
+        unlock = lambda: k32.CloseHandle(ctypes.c_void_p(handle))  # noqa: E731
+    else:  # no mandatory locks here: a file nobody may read fails the same way (PermissionError)
+        os.chmod(bad / "locked.pdf", 0)
+        unlock = lambda: os.chmod(bad / "locked.pdf", 0o644)  # noqa: E731
     for name, data in files.items():
         if name != "locked.pdf":
             (bad / name).write_bytes(data)
@@ -1249,7 +1254,7 @@ def step_badinput(c: Ctx):
         rows = {c.rel(r["path"]): dict(r) for r in conn.execute("SELECT path, status, error, doc_type FROM files WHERE path LIKE ?", (str(bad) + "%",))}
     watch = c.get("/watch")
     result = {n: {"in_index": rel(n) in docs, "status": (rows.get(rel(n)) or {}).get("status"), "error": (rows.get(rel(n)) or {}).get("error")} for n in files}
-    k32.CloseHandle(ctypes.c_void_p(handle))
+    unlock()
     later = c.wait(lambda: (c.documents().get("Bad/locked.pdf") or {}).get("status") == "indexed", timeout=30, every=1)
     os.utime(bad / "locked.pdf")  # a change event, as when the other program saves and closes it
     after_touch = c.wait(lambda: (c.documents().get("Bad/locked.pdf") or {}).get("status") == "indexed", timeout=300, every=1)
