@@ -482,7 +482,8 @@ remain the speed reference. Results are in `eval/results/ai-local/` (`SNIFF_EVAL
 
 The `hard` set has 135 documents on Linux, not 155: its handwriting variant uses Windows fonts
 (`data/hard/make_hard.py`), and without them the other variants also draw different source documents. The AI-off
-comparison on these same 135 documents is in `eval/results/ai-off-vm/`.
+comparison on these same 135 documents is in `eval/results/ai-off-vm/`. On them, AI off gives type accuracy 0.615 (macro-F1 0.666), field
+accuracy 0.334 and verified precision 0.916, against 0.926, 0.539 and 0.895 with the model on.
 
 | Component | Metric | test | hard (135) | real |
 |---|---|---|---|---|
