@@ -227,7 +227,7 @@ def run(split: str, mode: str, name: str, limit: int | None = None, synth: Path 
     conn = db.connect(path)
     calls: list[dict] = []
 
-    def counted_chat(messages, **kw):
+    def counted_chat(messages, p=None, **kw):  # p: the provider llm.chat is given; this run always uses config.LLM_URL
         t0 = time.perf_counter()
         with server.using():
             r = llm.client().chat.completions.create(model=config.LLM_MODEL, messages=messages, temperature=0, **kw)
