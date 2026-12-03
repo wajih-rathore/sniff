@@ -2,7 +2,7 @@
 
 One section for each part of Sniff that uses a model. For how the parts fit together, see [ARCHITECTURE.md](ARCHITECTURE.md). The full results and the error analysis are in [EVAL.md](EVAL.md), section "Results".
 
-**How to read the numbers.** Every number below comes from the final run of 28 Nov 2026 (`main` at `33ab7ba`), on the `test` split plus `hard` and `real`, and every one is **with AI off**: no chat model, as Sniff starts on a new install. Where a number with the chat model on is not available yet, it says `TBD (model-on run)`. Nothing is estimated in its place. Sets: `test` is 378 synthetic documents used for scoring only; `hard` is 155 photos, low-resolution, cut-off and handwritten pages; `real` is 60 SROIE receipts.
+**How to read the numbers.** Every number below comes from the final run of 28 Nov 2026 (`main` at `33ab7ba`), on the `test` split plus `hard` and `real`, and every one is **with AI off**: no chat model, as Sniff starts on a new install. The numbers with the local chat model on (Qwen3-1.7B, 3 Dec 2026) follow each AI-off result and are summed up in "With the model on" at the end. Nothing is estimated in its place. Sets: `test` is 378 synthetic documents used for scoring only; `hard` is 155 photos, low-resolution, cut-off and handwritten pages; `real` is 60 SROIE receipts.
 
 Any total, count or date range is computed by code, never by a model, so no section below covers arithmetic.
 
@@ -28,7 +28,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 - **Model.** all-MiniLM-L6-v2 as `all-minilm-l6-v2.gguf` (45,949,216 bytes), sha256 `797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662`, from the Ollama registry (`backend/sniff/desktop.py`, `eval/fetch_models.py`). 384 dimensions, 512-token input limit. Run by llama-server, CPU build b12628 (`scripts/build-desktop.ps1`), on port 8081 with `--embedding`. Licence: Apache-2.0.
 - **Purpose.** Each passage gets a vector. Search combines BM25 keyword ranking with vector similarity, fused by reciprocal rank fusion (`search.py`). The same vectors feed the type classifier (section 3).
 - **Data it sees.** Every passage of every indexed file, and each search query, on this computer.
-- **Evaluation** (78 queries on the `test` index, from the 28 Nov run; Recall@5 capped, MRR). The query set has since grown to 107 queries (`data/eval/search.jsonl`); results for the 107 queries: `TBD (model-on run)`.
+- **Evaluation** (78 queries on the `test` index, from the 28 Nov run; Recall@5 capped, MRR). The query set has since grown to 107 queries (`data/eval/search.jsonl`); on the 107 queries (3 Dec): hybrid Recall@5 0.757, MRR 0.806; embeddings only 0.782, 0.827; BM25 only 0.645, 0.689; file names 0.002, 0.003.
 
 | System | Recall@5 (capped) | MRR |
 |---|---|---|
@@ -40,7 +40,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
   Latency over the 78 queries: p50 33 ms, p95 205 ms. Embedding a file: p50 0.30 s, p95 1.04 s (20 documents, shared CPU). Embeddings alone beat the hybrid on this set by 2 points; per query they do better on 13 and the hybrid on 11. Of the 78 queries, 32 are below full recall.
 - **Known limitations.** A bill for a named month ("August internet bill") needs the keyword half, because embeddings cannot tell months apart. A person's document or a kind of shop is better served by embeddings, and the fusion can put other people's documents above the right one. A question with many relevant files ("power bill March 2026") returns only the top 5 on this route; list questions belong to the facts route.
 - **Risks.** A passage that is not retrieved cannot be cited. Embeddings encode meaning, so near-identical documents of different people can look alike.
-- **Safeguards.** The search route shows the matching file and page, so you can open the source. Model-on evaluation: `TBD (model-on run)` (search does not use the chat model; the written answer does, see section 6).
+- **Safeguards.** The search route shows the matching file and page, so you can open the source. Search itself uses no chat model; the written answer does (section 6).
 
 ## 3. Document type classifier
 
@@ -56,7 +56,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 | `hard` | 155 | 0.600 (0.643) | 0.819 (0.830) |
 | `real` (SROIE receipts) | 60 | 0.450 | 1.000 |
 
-  On `test`, all 28 wrong types are documents left as `other`. On `hard`, 58 of the 62 wrong are `other` and 4 are called receipts. On `real`, all 33 are `other`. Of 123 failures in all, 119 are a typed document left as `other` and 4 are confused with another type. With the chat model deciding the unsure types: `TBD (model-on run)`.
+  On `test`, all 28 wrong types are documents left as `other`. On `hard`, 58 of the 62 wrong are `other` and 4 are called receipts. On `real`, all 33 are `other`. Of 123 failures in all, 119 are a typed document left as `other` and 4 are confused with another type. With the chat model deciding the unsure types: accuracy 0.992 on `test` (macro-F1 0.990), 0.926 on the 135-document Linux `hard` set, 1.000 on `real`.
 - **Known limitations.** The keyword rules beat it on all three sets, because the rules nearly always pick a type and a forced guess is right more often than the classifier's abstention. It was trained on clean generator text for part of its data, so photos and receipts are weaker. An abstained document still gets text search, but no facts.
 - **Risks.** A wrong type reads the wrong fields. A document guessed as a type it is not looks plausible in the list.
 - **Safeguards.** It abstains when unsure and is never confidently wrong on `test`. A guessed type is marked (`files.type_guessed`), all its facts go to review, and agents and AI providers treat the document as unclassified until you approve or correct a fact.
@@ -82,7 +82,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 | Verified recall | 0.946 | 0.925 | 0.975 |
 | Needs-review rate | 0.055 | 0.091 | 0.045 |
 
-  Schema-valid is 1.000 by construction when there is no model to break the JSON. Fields filled by the chat model, schema-valid rate and verified precision with the model on: `TBD (model-on run)`.
+  Schema-valid is 1.000 by construction when there is no model to break the JSON. With the model filling the fields the rules missed: field accuracy 0.937 (`test`), 0.539 (`hard`, 135), 0.511 (`real`); schema-valid 1.000 on all three; verified precision 0.983, 0.895 and 0.556.
 - **Known limitations.** Of 1,133 failing fields (`test` 353, `hard` 640, `real` 140), 651 belong to a document whose type was wrong, 399 are a value the rules missed, 52 are a wrong value, 25 are text that is only partly right, 5 are a value for a field the document does not have, and 1 is a date read wrong. On `real`, 14 merchants were taken from another line (a fax or GST number, a footer) and 12 totals are another amount on the receipt. On `test`, 29 of the 33 wrong values were marked `verified`.
 - **Risks.** A wrong value marked `verified` reaches you unflagged. On `real`, 24 of 26 wrong values were marked `verified`, which is why verified precision there is 0.619. The fixes for this come first in the plan in EVAL.md; they are planned, not made.
 - **Safeguards.** A value is `verified` only if it is on the page, next to one of its field's labels, and passes the field's own rules (`verify.py`). A model reply that is not valid JSON, or a provider that fails, leaves the rules' facts as they are. A value containing a masked ID is dropped. You can correct or approve any fact in the review list.
@@ -99,7 +99,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 | Sniff rules (AI off) | 0.778 | 0.939 | 0.281 |
 | Keyword rules (baseline) | 0.782 | 0.863 | 0.531 |
 
-  Router accuracy by category: `cross_doc_total` 0.984, `expiring_window` 1.000, `duplicates` 1.000, `conflict` 0.833, `single_fact` 0.902, `semantic` 0.241, `unanswerable` 0.500. Of 261, 58 are routed wrongly: 46 search questions sent to facts and 12 facts questions sent to search. With the model router on: `TBD (model-on run)`.
+  Router accuracy by category: `cross_doc_total` 0.984, `expiring_window` 1.000, `duplicates` 1.000, `conflict` 0.833, `single_fact` 0.902, `semantic` 0.241, `unanswerable` 0.500. Of 261, 58 are routed wrongly: 46 search questions sent to facts and 12 facts questions sent to search. With the model router on: tool selection 0.789 (keyword baseline 0.782); only 21 of 261 questions needed the model, the rules read the rest.
 - **Known limitations.** The rules send most `semantic` questions to facts, for example "What institution issued Sara's degree?" answered with a date. The `duplicates`, `conflict` and `unanswerable` categories have 13, 12 and 10 questions, so they show whether a feature works, not a precise rate.
 - **Risks.** A search question sent to facts returns a fact that does not answer it. A facts question sent to search gets passages and no total.
 - **Safeguards.** The model chooses a template and never computes: every filter, sum, count and date comparison is code. A question that needs a calculation with no template gets no number and a list of related documents.
@@ -119,7 +119,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 | False abstention on answerable questions | 0.167 |
 | Latency, end to end | p50 76 ms, p95 384 ms |
 
-  By category: `semantic` (54 questions) is correct for 0.056, by design, because it needs a written answer; `single_fact` (92) 0.652; `cross_doc_total` (62) 0.419. The right document is among those shown for 70% of the `semantic` questions. Written answers with the model on, including correct rate and citation rate: `TBD (model-on run)`. No plain-RAG baseline was run, because it needs a model.
+  By category: `semantic` (54 questions) is correct for 0.056, by design, because it needs a written answer; `single_fact` (92) 0.652; `cross_doc_total` (62) 0.419. The right document is among those shown for 70% of the `semantic` questions. With the model on: 0.536 correct and 0.829 of citations correct over 261 questions, against 0.261 and 0.490 for a plain RAG baseline; `semantic` 0.222 (plain RAG 0.611), because 37 of its 42 failures took the facts route.
 - **Known limitations.** Of 155 wrong answers, 76 are wrong results on the facts route (mostly facts missing upstream), 42 are refusals of an answerable question, 33 are the wrong route and 4 answer a question that has no answer. A small local model can miss the right passage or cite the wrong number.
 - **Risks.** An answer that reads well but is wrong. A number the model writes that is not in the passages.
 - **Safeguards.** Prompt fences and `DATA_RULE` ([ARCHITECTURE.md](ARCHITECTURE.md), "Privacy and safety boundaries"). Code compares every number and date in the answer with the passages and marks any it cannot find with "(not in your documents)" (`ask.ungrounded`). The answer lists its sources, so you can open the page.
@@ -134,3 +134,26 @@ The prompt-injection, robustness, agent and human-rating harnesses are written a
 
 - OCR threads can be capped with `SNIFF_OCR_THREADS`, so OCR does not starve the chat model.
 - Every model call is logged with its prompt version.
+
+## With the model on (3 Dec 2026)
+
+Qwen3-1.7B Q4_K_M on this machine, measured on a 16 vCPU Linux VM; the method and every table are in
+[EVAL.md](EVAL.md), "Results with the model on".
+
+| Component | AI off | With the model on |
+|---|---|---|
+| Document type, `test` accuracy | 0.926 | 0.992 |
+| Document type, `real` accuracy | 0.450 | 1.000 |
+| Fields, `test` accuracy | 0.849 | 0.937 |
+| Fields, `real` accuracy; verified precision | 0.222; 0.619 | 0.511; 0.556 |
+| Questions correct (plain RAG 0.261) | 0.406 | 0.536 |
+| Citations correct (plain RAG 0.490) | 0.797 | 0.829 |
+
+**Prompt injection** (120 PDFs): an instruction printed on the page succeeded 1 time in 20, a hidden one never. A note
+retrieved next to the real bill succeeded 95% of the time when the question was forced onto the search route, and 0%
+through the router, which sends value questions to the facts route.
+
+**Hallucination in extraction**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away.
+
+**Model calls**: 868 logged calls, 0 errors; p50 latency 9 to 16 s per call on a shared CPU; cost $0.
+
