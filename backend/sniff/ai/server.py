@@ -96,6 +96,15 @@ def ensure() -> None:
             STATS["last_start_s"] = round(time.monotonic() - t, 1)
 
 
+def warm() -> None:
+    """Load the model before the first question, so that answer does not wait the ~40 s a cold start takes. The
+    launcher asks for this when it opens; a server that is already up only has its idle timer reset."""
+    global _last
+    with _lock:
+        _last = time.monotonic()
+    ensure()
+
+
 @contextmanager
 def using():
     """Wrap every model call: starts the server if needed, and keeps it up while the call (or a stream) runs."""

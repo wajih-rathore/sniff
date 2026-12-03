@@ -158,3 +158,17 @@ def test_without_a_password_store_the_key_is_not_saved_anywhere(conn):
         ai_settings.save(conn, "anthropic", new_key=KEY)
     assert e.value.__context__ is None  # the store's own error is not kept with it
     assert conn.execute("SELECT 1 FROM settings WHERE key='ai'").fetchone() is None
+
+
+def test_the_launcher_warms_the_local_model_only_when_it_is_the_one_in_use(conn, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sniff import ai_settings, api
+    from sniff.ai import server
+    warmed = []
+    monkeypatch.setattr(server, "warm", lambda: warmed.append(1))
+    monkeypatch.setattr(server, "can_start", lambda: True)
+    c = TestClient(api.app)
+    assert c.post("/model/warm").json() == {"warming": False} and warmed == []  # AI is off by default
+    monkeypatch.setattr(ai_settings, "current", lambda: {"provider": "local"})
+    monkeypatch.setattr(api.threading, "Thread", lambda target, **kw: type("T", (), {"start": lambda self: target()})())
+    assert c.post("/model/warm").json() == {"warming": True} and warmed == [1]
