@@ -1,0 +1,2645 @@
+[
+ {
+  "condition": "mcp",
+  "q": "How much did we pay for electricity in 2026?",
+  "category": "cross_doc_total",
+  "gold": "98766.32",
+  "answer": "The total amount paid for electricity in 2026 is $98,766.32, based on 12 documents.",
+  "ms": 74897.34736306127,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.857,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1456,
+  "completion_tokens": 70,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much did we pay for electricity in 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was the electricity bill for March 2026?",
+  "category": "single_fact",
+  "gold": "6071",
+  "answer": "The electricity bill for March 2026 was $6,071.",
+  "ms": 26230.142147978768,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.5,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1098,
+  "completion_tokens": 60,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the total amount of the electricity bill for March 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How many utility bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "36",
+  "answer": "We have 35 utility bills for 2026.",
+  "ms": 81067.7674029721,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.854,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 2047,
+  "completion_tokens": 53,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How many utility bills do we have for 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "When does Ali's national identity card expire?",
+  "category": "conflict",
+  "gold": "2017-03-05;2027-02-10",
+  "answer": "The national identity card of Ali Raza Khan expires on 2008-08-31.",
+  "ms": 75977.51009103376,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1683,
+  "completion_tokens": 62,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "Ali's national identity card expiration date",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What institution issued Sara's degree?",
+  "category": "semantic",
+  "gold": "Lakeshore University",
+  "answer": "LAKESHORE UNIVERSITY issued Sara's degree.",
+  "ms": 57628.829590044916,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1683,
+  "completion_tokens": 46,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "Sara's degree",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was our water bill?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "I could not find any water bill documents in your files.",
+  "ms": 27269.979381002486,
+  "correct": true,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1025,
+  "completion_tokens": 44,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much was our water bill?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much did we pay for gas in 2026?",
+  "category": "cross_doc_total",
+  "gold": "53147.43",
+  "answer": "The total amount paid for gas in 2026 is $51,394.79, as per 11 documents.",
+  "ms": 47951.67468092404,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.846,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1443,
+  "completion_tokens": 70,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much did we pay for gas in 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was the gas bill for February 2026?",
+  "category": "single_fact",
+  "gold": "8909",
+  "answer": "The gas bill for February 2026 was $8,909.",
+  "ms": 24652.986743021756,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1096,
+  "completion_tokens": 60,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the total amount of the gas bill for February 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How many electricity bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "You have 12 electricity bills for 2026.",
+  "ms": 43467.93185907882,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.857,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1442,
+  "completion_tokens": 53,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How many electricity bills do we have for 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the expiry date on ID card 75516-4747260-2?",
+  "category": "conflict",
+  "gold": "2017-03-05;2027-02-10",
+  "answer": "The expiry date for ID card 75516-4747260-2 is 10Feb2027.",
+  "ms": 80281.74368198961,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.5,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1688,
+  "completion_tokens": 84,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "ID card 75516-4747260-2 expiry date",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the account number on the gas bill?",
+  "category": "semantic",
+  "gold": "MG-5907-2522",
+  "answer": "The account number on the gas bill is **MG-\u2022\u2022\u2022\u2022-2522**.",
+  "ms": 61863.859557081014,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.385,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1719,
+  "completion_tokens": 58,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "gas bill account number",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "When does my gym membership expire?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The gym membership expiration dates mentioned in the documents are inconsistent, with multiple dates ranging from 2001 to 2027. There is no clear or single expiration date for the membership.",
+  "ms": 159465.43199801818,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3149,
+  "completion_tokens": 73,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "When does my gym membership expire?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much did we pay for internet in 2026?",
+  "category": "cross_doc_total",
+  "gold": "42439.81",
+  "answer": "The total amount paid for internet in 2026 is $42,439.81, based on 12 documents.",
+  "ms": 48169.23486802261,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.857,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1465,
+  "completion_tokens": 70,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much did we pay for internet in 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was the internet bill for September 2026?",
+  "category": "single_fact",
+  "gold": "3453.13",
+  "answer": "The internet bill for September 2026 was $3,453.13.",
+  "ms": 24848.36222406011,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1093,
+  "completion_tokens": 63,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the total amount of the internet bill for September 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How many gas bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "We have 11 gas bills for 2026.",
+  "ms": 42668.08390105143,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.846,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1429,
+  "completion_tokens": 53,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How many gas bills do we have for 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "When does Ayesha's national identity card expire?",
+  "category": "conflict",
+  "gold": "2032-08-19;2034-05-02",
+  "answer": "The national identity card for Ayesha Khan expires on 02May2034.",
+  "ms": 61275.524288997985,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.5,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1678,
+  "completion_tokens": 60,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "Ayesha national identity card expiration date",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the account number on the internet bill?",
+  "category": "semantic",
+  "gold": "FL-1930-9677",
+  "answer": "The account number on the internet bill is FL-\u2022\u2022\u2022\u2022-9677.",
+  "ms": 62742.44996695779,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.357,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1739,
+  "completion_tokens": 56,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "internet bill account number",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "When does my visa expire?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The expiration date of your visa is not clearly determined from the provided documents as there are multiple conflicting dates.",
+  "ms": 152255.5577409221,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3146,
+  "completion_tokens": 52,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "When does my visa expire?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the total of all our utility bills for 2026?",
+  "category": "cross_doc_total",
+  "gold": "194353.56",
+  "answer": "I could not find any utility bills for 2026 in the documents.",
+  "ms": 21478.615608997643,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1052,
+  "completion_tokens": 58,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the total of all our utility bills for 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was the electricity bill for July 2026?",
+  "category": "single_fact",
+  "gold": "25922",
+  "answer": "The electricity bill for July 2026 was $13,179.",
+  "ms": 23070.32652408816,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1089,
+  "completion_tokens": 61,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the total amount of the electricity bill for July 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How many internet bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "We have 12 internet bills for 2026.",
+  "ms": 43840.772194904275,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.857,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1451,
+  "completion_tokens": 53,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How many internet bills do we have for 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the expiry date on ID card 44645-7426301-5?",
+  "category": "conflict",
+  "gold": "2032-08-19;2034-05-02",
+  "answer": "The expiry date for ID card 44645-7426301-5 is 19/08/2032.",
+  "ms": 67907.1169779636,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1685,
+  "completion_tokens": 87,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "ID card 44645-7426301-5 expiry date",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the account number on the electricity bill?",
+  "category": "semantic",
+  "gold": "ELC-9079-2256",
+  "answer": "The account number on the electricity bill is **ELC-\u2022\u2022\u2022\u2022-2256**.",
+  "ms": 63195.42628002819,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.357,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1701,
+  "completion_tokens": 60,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "electricity bill account number",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much was the hospital bill?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The hospital bill amounts are 8,962, 10,118.46, and 3,617, with the most recent one being from December 2026.",
+  "ms": 34538.97452598903,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1185,
+  "completion_tokens": 77,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much was the hospital bill?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How much did we pay for electricity from June to August 2026?",
+  "category": "cross_doc_total",
+  "gold": "38298.91",
+  "answer": "The total amount paid for electricity from June to August 2026 is $38,298.91, as found in three documents.",
+  "ms": 33074.932034011,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1166,
+  "completion_tokens": 75,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How much did we pay for electricity from June to August 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the due date of the gas bill for June 2026?",
+  "category": "single_fact",
+  "gold": "2026-07-15",
+  "answer": "The due date of the gas bill for June 2026 is **July 15, 2026**, as mentioned in the document \"Print_2026-07-04.pdf\".",
+  "ms": 32411.746077006683,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1115,
+  "completion_tokens": 89,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "What is the due date of the gas bill for June 2026?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "How many receipts from Metro Electronics Mart do I have?",
+  "category": "duplicates",
+  "gold": "20",
+  "answer": "You have 20 receipts from Metro Electronics Mart.",
+  "ms": 64049.38747792039,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 0.909,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1808,
+  "completion_tokens": 47,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "ask",
+    "args": {
+     "question": "How many receipts from Metro Electronics Mart do I have?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "When does Sara start at Brightwave Systems?",
+  "category": "conflict",
+  "gold": "2025-08-18;2025-09-01",
+  "answer": "Sara starts at Brightwave Systems on 2025-09-01.",
+  "ms": 181715.46371700242,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 4159,
+  "completion_tokens": 151,
+  "tokens_inside_tools": 1392,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "Sara start Brightwave Systems",
+     "k": 5
+    },
+    "error": false
+   },
+   {
+    "name": "ask",
+    "args": {
+     "question": "When does Sara start at Brightwave Systems?"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the title of Hamza's school certificate?",
+  "category": "semantic",
+  "gold": "Secondary School Certificate (Science)",
+  "answer": "The title of Hamza's school certificate is \"Secondary School Certificate (Science)\".",
+  "ms": 57959.039257024415,
+  "correct": true,
+  "retrieved": true,
+  "source_recall": 1.0,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1571,
+  "completion_tokens": 53,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "Hamza's school certificate",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "mcp",
+  "q": "What is the chassis number of our car?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The documents provided do not contain the chassis number of the car.",
+  "ms": 66361.98416899424,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 1752,
+  "completion_tokens": 48,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "search_documents",
+    "args": {
+     "query": "chassis number",
+     "k": 5
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much did we pay for electricity in 2026?",
+  "category": "cross_doc_total",
+  "gold": "98766.32",
+  "answer": "",
+  "ms": 67945.33604301978,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 3,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2661,
+  "completion_tokens": 149,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was the electricity bill for March 2026?",
+  "category": "single_fact",
+  "gold": "6071",
+  "answer": "",
+  "ms": 53702.83817104064,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 3,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2661,
+  "completion_tokens": 149,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How many utility bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "36",
+  "answer": "",
+  "ms": 424336.015706067,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 15486,
+  "completion_tokens": 142,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "When does Ali's national identity card expire?",
+  "category": "conflict",
+  "gold": "2017-03-05;2027-02-10",
+  "answer": "",
+  "ms": 243433.23895696085,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 7416,
+  "completion_tokens": 210,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 01-07-2024 11.15.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 06-20-2022 20.26.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 10-31-2026 14.27.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What institution issued Sara's degree?",
+  "category": "semantic",
+  "gold": "Lakeshore University",
+  "answer": "",
+  "ms": 97509.14433598518,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 3543,
+  "completion_tokens": 182,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/file_7374.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/file_6074.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was our water bill?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The water bill amount is not mentioned in the provided document.",
+  "ms": 83329.24658001866,
+  "correct": true,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 6,
+  "tool_calls": 5,
+  "tool_errors": 1,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3097,
+  "completion_tokens": 159,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much did we pay for gas in 2026?",
+  "category": "cross_doc_total",
+  "gold": "53147.43",
+  "answer": "",
+  "ms": 71315.53901708685,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2791,
+  "completion_tokens": 167,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Gas Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Gas/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was the gas bill for February 2026?",
+  "category": "single_fact",
+  "gold": "8909",
+  "answer": "",
+  "ms": 72198.78779107239,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2786,
+  "completion_tokens": 167,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How many electricity bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "",
+  "ms": 88156.02880902588,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2858,
+  "completion_tokens": 175,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/2026/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the expiry date on ID card 75516-4747260-2?",
+  "category": "conflict",
+  "gold": "2017-03-05;2027-02-10",
+  "answer": "",
+  "ms": 264265.19192708656,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 7994,
+  "completion_tokens": 210,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 06-20-2022 20.26.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 11-06-2019 18.33.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 01-07-2024 11.15.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the account number on the gas bill?",
+  "category": "semantic",
+  "gold": "MG-5907-2522",
+  "answer": "The account number on the gas bill is not found in the provided documents.",
+  "ms": 149490.05039897747,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 5065,
+  "completion_tokens": 130,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/Print_2026-03-15.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "When does my gym membership expire?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "Your gym membership expires on 14/06/2026.",
+  "ms": 124330.74226998724,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 6,
+  "tool_calls": 5,
+  "tool_errors": 1,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3102,
+  "completion_tokens": 164,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Gym Membership"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much did we pay for internet in 2026?",
+  "category": "cross_doc_total",
+  "gold": "42439.81",
+  "answer": "",
+  "ms": 52515.22240706254,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 3,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2640,
+  "completion_tokens": 144,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was the internet bill for September 2026?",
+  "category": "single_fact",
+  "gold": "3453.13",
+  "answer": "",
+  "ms": 70907.7877359232,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2795,
+  "completion_tokens": 168,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How many gas bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "The gas bill for 2026 is not present in the provided documents.",
+  "ms": 85702.52022496425,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 5,
+  "tool_errors": 1,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3144,
+  "completion_tokens": 164,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "gas bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "When does Ayesha's national identity card expire?",
+  "category": "conflict",
+  "gold": "2032-08-19;2034-05-02",
+  "answer": "",
+  "ms": 155927.8802269837,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 4057,
+  "completion_tokens": 174,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Ayesha's documents/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Ayesha's documents/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 01-07-2024 11.15.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the account number on the internet bill?",
+  "category": "semantic",
+  "gold": "FL-1930-9677",
+  "answer": "",
+  "ms": 98141.80858794134,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2771,
+  "completion_tokens": 168,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "When does my visa expire?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The visa expiration date is not mentioned in the provided documents.",
+  "ms": 146679.4049149612,
+  "correct": true,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 4873,
+  "completion_tokens": 134,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 01-07-2024 11.15.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the total of all our utility bills for 2026?",
+  "category": "cross_doc_total",
+  "gold": "194353.56",
+  "answer": "",
+  "ms": 293346.6111460002,
+  "correct": false,
+  "retrieved": true,
+  "source_recall": 0.024,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 7866,
+  "completion_tokens": 210,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 10-31-2026 14.27.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 11-05-2026 11.19.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 11-06-2019 18.33.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was the electricity bill for July 2026?",
+  "category": "single_fact",
+  "gold": "25922",
+  "answer": "",
+  "ms": 83933.27247793786,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 3,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2661,
+  "completion_tokens": 149,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Electricity Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How many internet bills do we have for 2026?",
+  "category": "duplicates",
+  "gold": "12",
+  "answer": "",
+  "ms": 63665.755719994195,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 3,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2700,
+  "completion_tokens": 151,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills/2026/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Internet Bills"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the expiry date on ID card 44645-7426301-5?",
+  "category": "conflict",
+  "gold": "2032-08-19;2034-05-02",
+  "answer": "",
+  "ms": 183924.80828100815,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 8986,
+  "completion_tokens": 174,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Desktop/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Desktop/4fb808e0.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Desktop/4644ae55.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Desktop/9c5e2a7b.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Desktop/3d01aadb.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the account number on the electricity bill?",
+  "category": "semantic",
+  "gold": "ELC-9079-2256",
+  "answer": "",
+  "ms": 265109.6896280069,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 7535,
+  "completion_tokens": 189,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/Print_2026-03-15.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/Print_2025-09-10.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/Print_2025-07-01.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much was the hospital bill?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The hospital bill amount could not be found.",
+  "ms": 145074.49076802004,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 4959,
+  "completion_tokens": 124,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/Print_2025-06-21.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How much did we pay for electricity from June to August 2026?",
+  "category": "cross_doc_total",
+  "gold": "38298.91",
+  "answer": "",
+  "ms": 145104.31334201712,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 3603,
+  "completion_tokens": 182,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/file_7374.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/file_6074.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the due date of the gas bill for June 2026?",
+  "category": "single_fact",
+  "gold": "2026-07-15",
+  "answer": "",
+  "ms": 108202.42109603714,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 6,
+  "tool_errors": 2,
+  "out_of_steps": true,
+  "error": null,
+  "prompt_tokens": 2828,
+  "completion_tokens": 170,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "bills/gas/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "bills/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "How many receipts from Metro Electronics Mart do I have?",
+  "category": "duplicates",
+  "gold": "20",
+  "answer": "You have 1 receipt from Metro Electronics Mart.",
+  "ms": 92848.15061092377,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 6,
+  "tool_calls": 5,
+  "tool_errors": 1,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3126,
+  "completion_tokens": 157,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Receipts/"
+    },
+    "error": true
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "When does Sara start at Brightwave Systems?",
+  "category": "conflict",
+  "gold": "2025-08-18;2025-09-01",
+  "answer": "Sara starts at Brightwave Systems on 01/07/2026.",
+  "ms": 79242.7915239241,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 2568,
+  "completion_tokens": 142,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the title of Hamza's school certificate?",
+  "category": "semantic",
+  "gold": "Secondary School Certificate (Science)",
+  "answer": "The title of Hamza's school certificate is not found in the provided documents.",
+  "ms": 199759.65488899965,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": 0.0,
+  "steps": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 4898,
+  "completion_tokens": 138,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Documents/old/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Documents/old/CamScanner 01-07-2024 11.15.pdf"
+    },
+    "error": false
+   }
+  ]
+ },
+ {
+  "condition": "direct",
+  "q": "What is the chassis number of our car?",
+  "category": "unanswerable",
+  "gold": "",
+  "answer": "The chassis number of your car could not be found in the provided documents.",
+  "ms": 138289.11483904812,
+  "correct": false,
+  "retrieved": false,
+  "source_recall": null,
+  "steps": 6,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "out_of_steps": false,
+  "error": null,
+  "prompt_tokens": 3554,
+  "completion_tokens": 183,
+  "tokens_inside_tools": 0,
+  "trace": [
+   {
+    "name": "list_files",
+    "args": {
+     "folder": ""
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/"
+    },
+    "error": false
+   },
+   {
+    "name": "list_files",
+    "args": {
+     "folder": "Work/Backup/"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 07-01-2026 16.57.pdf"
+    },
+    "error": false
+   },
+   {
+    "name": "read_file",
+    "args": {
+     "path": "Work/Backup/CamScanner 01-01-2019 21.17.pdf"
+    },
+    "error": false
+   }
+  ]
+ }
+]
