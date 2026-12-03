@@ -15,12 +15,14 @@ The model only copies each value as it is printed ("21.03.2003", "Rs. 4,320/-").
 
 Calculations, Upcoming and reminders use the value in the facts table, so corrected and approved values are the ones used.
 
+A value is stored at all only if it is printed on the page. When none of its field's labels is on the page either (a label of 6 or more letters may differ by one misread letter, of 10 or more by two; a label inside another field's longer label, like "Date" in "Date of Joining", does not count), it is also dropped if it is an amount (without its label a total cannot be told from a line item) or if it is printed next to another field's label (the model took that field's value, typically for a field cut off the page). Other values without any label of their own are kept for review, because OCR often loses the small labels on a photo of a card. Dropped values are not stored for review, since calculations would still use them. The rules only take values next to their label, so this drops only values the model gave.
+
 ## How "next to its label" is checked
 
 1. The page layout comes from PyMuPDF word boxes (text PDFs) or OCR boxes (scans and photos). OCR boxes are turned back by the median tilt of the text first, so a label and its value on a tilted scan stay on one row. Word and text files have no layout, so their lines are used in order.
 2. Boxes are grouped into rows. The value is searched in each row, ignoring spaces and case. Dates and months are also searched in common written forms, in case the model tidied them. Amounts are matched as numbers, so "4,320" and "4320.00" both match 4320.
 3. For each place the value appears, the nearest label is found among the labels of every field of this document type, plus the labels that belong to no field (listed under each table). Nearest means: a label before the value on the same row first; then a label after it on the same row, or one on another row within 1.6 line heights up or down and 8 line heights sideways (rows below count as a little further away, and for a label below the value the smaller of the two line heights is used, so a big letterhead does not reach the small labels under it). When two labels are equally near, the longer one wins ("Sub Total" over "Total").
-4. The value passes if its own label is the nearest. If another field's label is nearer, it fails with "found next to 'X'". Organisation names (`provider`, `merchant`, `institution`) also pass when they are in the first 3 rows of the page, the letterhead.
+4. The value passes if its own label is the nearest. If another field's label is nearer, it fails with "found next to 'X'". Organisation names (`provider`, `merchant`, `institution`) also pass when they are in the first 3 rows of the page, the letterhead. A receipt's `merchant` passes only there: lower down, a shop word is part of a sentence ("... without this invoice") or an address, so it fails with "found below the top of the receipt, where the shop name is printed".
 5. Short labels (under 6 letters) must be whole words, so "Subtotal" does not contain "Total". OCR often drops spaces, so a change from lower to upper case also counts as a word break ("IssuedbyBrightpath"), and longer labels may run into the next word ("Warrantyvaliduntil").
 
 ## Rules for each kind of value
@@ -36,6 +38,7 @@ Calculations, Upcoming and reminders use the value in the facts table, so correc
 | serial | 4 to 30 letters, digits or dashes, with at least one digit |
 | gpa | a number above 0 and at most 4, with at most 2 decimals (the first number printed, so "3.52 / 4.00" reads as 3.52) |
 | text | 2 to 120 characters with at least one letter |
+| text, organisation name (`provider`, `merchant`, `institution`, `bank`, `brand`, `employer`, `insurer`) | Also: no run of 4 digits (a phone number, postcode, receipt or registration number), no Tel, Fax or GST, and not a house number followed by a comma ("21 Block C Commercial, Lakeshore City"). Reason shown: "looks like an address, phone or reference number, not a name" |
 
 ## Cross-field rules
 
@@ -112,14 +115,14 @@ A label word inside the value itself counts for its own field ("University" in "
 
 | Field | Kind | Required | Stable | Meaning | Labels looked for near the value |
 |---|---|---|---|---|---|
-| `merchant` | text | yes |  | the shop or website | Receipt, Invoice, Cash Memo, Order Confirmation, Tel, Mart, Store, Pharmacy, Station, Restaurant, Grocers, Appliances (or the first 3 rows) |
+| `merchant` | text | yes |  | the shop or website | Receipt, Invoice, Cash Memo, Order Confirmation, Tel, Mart, Store, Pharmacy, Station, Restaurant, Grocers, Appliances, all only within the first 3 rows |
 | `date` | date | yes |  | the purchase date | Date, Placed on, Order Date, Purchase Date, Invoice Date, Dated |
 | `subtotal` | money |  |  | the amount before tax, if printed | Subtotal, Sub Total, Sub-total |
 | `tax` | money |  |  | the tax, if printed | Tax, GST, Sales Tax, Service Tax, VAT |
 | `total_amount` | money | yes |  | the total paid | Total, Grand Total, Amount Paid, Net Payable, Amount Due, Net Total, Order Total, Total Paid, Total Amount |
 | `warranty_until` | date |  |  | the date the warranty ends, if any | Warranty, Guarantee, Valid until, Warranty till, expires |
 
-Near-duplicate key: `merchant` + `date` + `total_amount`. Labels of no field: Cash tendered, Change, Receipt #, Receipt No, Order No, Unit Price, Qty, Time.
+Near-duplicate key: `merchant` + `date` + `total_amount`. Labels of no field: Cash tendered, Change, Receipt #, Receipt No, Order No, Unit Price, Qty, Time, Cash, Tendered, Rounding, Balance. The last four mark amounts printed near the total that are not the total (the cash handed over, a rounding adjustment, the change), so such an amount gets "found next to 'Cash', not a 'Total' label".
 
 ## passport
 

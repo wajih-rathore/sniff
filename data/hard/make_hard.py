@@ -2,9 +2,12 @@
 
     cd backend && uv run python ../data/hard/make_hard.py            # seed 7, ~155 documents
     cd backend && uv run python ../data/hard/make_hard.py --limit 8  # quick check
+    cd backend && uv run python ../data/hard/make_hard.py --split dev --variants cutoff photo  # from dev, for tuning
 
 Reads data/synth/out/labels.jsonl (split "test") and writes data/hard/out/hard/<variant>/... plus
-data/hard/out/labels.jsonl with rows {file, type, fields, split: "hard", source, variant, effects, text}.
+data/hard/out/labels.jsonl with rows {file, type, fields, split: "hard", source, variant, effects, text}; cut-off rows
+also list the fields that were cut away ("cut"). With --split dev it reads the dev split and writes split "hard-dev" to
+data/hard/out-dev/, so the held-out hard set is never touched while checks are tuned.
 Each source document is used at most once, so hard copies are never near-duplicates of each other. Sources are taken
 from the document types in turn, so all 12 types (and "other") get hard copies.
 
@@ -227,27 +230,29 @@ def _rows(words) -> list[list]:
 
 
 # ---------------------------------------------------------------- main
-def main(seed: int, limit: int | None) -> None:
+def main(seed: int, limit: int | None, split: str = "test", variants=tuple(COUNTS)) -> None:
+    out_dir = OUT if split == "test" else OUT.with_name(f"out-{split}")
     rows = [json.loads(l) for l in (SRC / "labels.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    pool = [r for r in rows if r["split"] == "test" and (SRC / r["file"]).exists()]
+    pool = [r for r in rows if r["split"] == split and (SRC / r["file"]).exists()]
     rng = random.Random(seed)
     rng.shuffle(pool)
     turn = Counter()
     pool.sort(key=lambda r: turn.update([r["type"]]) or turn[r["type"]])  # one of each type, then the next of each type, ...
-    shutil.rmtree(OUT / "hard", ignore_errors=True)
+    shutil.rmtree(out_dir / "hard", ignore_errors=True)
     used, out = set(), []
     counts = {k: (min(v, limit) if limit else v) for k, v in COUNTS.items()}
 
     def emit(src, variant, data: bytes, ext, fields, effects, text, fmt):
-        rel = Path(src["file"]).relative_to("test").with_suffix(ext).as_posix()
-        dest = OUT / "hard" / variant / rel
+        rel = Path(src["file"]).relative_to(split).with_suffix(ext).as_posix()
+        dest = out_dir / "hard" / variant / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         used.add(src["file"])
-        out.append({"file": f"hard/{variant}/{rel}", "type": src["type"], "fields": fields, "split": "hard",
-                    "source": src["file"], "variant": variant, "effects": effects, "format": fmt, "text": text})
+        cut = {"cut": [f for f, v in src["fields"].items() if v is not None and fields[f] is None]} if variant == "cutoff" else {}
+        out.append({"file": f"hard/{variant}/{rel}", "type": src["type"], "fields": fields, "split": "hard" if split == "test" else f"hard-{split}",
+                    "source": src["file"], "variant": variant, "effects": effects, "format": fmt, "text": text, **cut})
 
-    for variant in ("cutoff", "handwriting", "lowres", "photo"):
+    for variant in [v for v in COUNTS if v in variants]:  # always in this order: a cut-off copy needs a text PDF first
         n = 0
         for src in pool:
             if n >= counts[variant] or src["file"] in used:
@@ -281,8 +286,8 @@ def main(seed: int, limit: int | None) -> None:
                     emit(src, variant, data, ".jpg", src["fields"], effects, src["text"], "image")
             n += 1
         print(f"{variant}: {n}", dict(sorted(Counter(r["type"] for r in out if r["variant"] == variant).items())))
-    (OUT / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
-    print(f"{len(out)} hard documents -> {OUT / 'labels.jsonl'}")
+    (out_dir / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
+    print(f"{len(out)} hard documents -> {out_dir / 'labels.jsonl'}")
 
 
 if __name__ == "__main__":
@@ -291,5 +296,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--limit", type=int, help="at most this many per variant (for a quick check)")
+    ap.add_argument("--split", default="test", choices=["test", "dev"], help="dev: build from the dev split into out-dev/")
+    ap.add_argument("--variants", nargs="+", default=list(COUNTS), choices=list(COUNTS))
     a = ap.parse_args()
-    main(a.seed, a.limit)
+    main(a.seed, a.limit, a.split, a.variants)

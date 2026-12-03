@@ -80,11 +80,42 @@ def test_the_model_is_asked_only_for_missing_required_fields(monkeypatch):
     page = CARD.replace("Valid Until: 06 May 2029", "Footer text\n06 May 2029")  # the expiry has lost its label
     facts = {f["field"]: f for f in extract.extract("id_card", [(1, page)])}
     assert [a[0] for a in asked] == [["expiry_date"]]  # one call, for the one required field the rules missed
-    assert facts["name"]["status"] == "verified" and facts["expiry_date"]["status"] == "needs_review"  # no label next to it
+    assert facts["name"]["status"] == "verified" and "expiry_date" not in facts  # no expiry label, next to "Issued"
 
     asked.clear()
     extract.extract("id_card", [(1, CARD)])
     assert asked == []  # the rules found every required field: no model call
+
+
+def test_a_model_value_is_stored_only_if_it_is_on_the_page_and_not_another_fields(monkeypatch):
+    reply = {}
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model, **kw: model(**reply))
+    page = CARD.replace("Valid Until: 06 May 2029", "06 May 2029\nnotes\nnotes\nnotes\nValid Until: see the date above")
+    read = lambda doc_type="id_card": {f["field"]: f for f in extract.extract(doc_type, [(1, page)])}
+    reply["expiry_date"] = "06 May 2029"  # printed, and its label is on the page but not next to it: kept for review
+    assert read()["expiry_date"]["reason"] == "found next to 'Issued', not a 'Date of Expiry' label"
+    reply["expiry_date"] = "06 May 2031"  # printed nowhere: made up
+    assert "expiry_date" not in read()
+    page = page.replace("Valid Until: see the date above", "")  # the part with its label was cut off
+    reply["expiry_date"] = "06 May 2029"
+    assert "expiry_date" not in read() and read()["name"]["status"] == "verified"  # next to "Issued": the issue date's
+
+    page = "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nZAINAB MALIK\n99830-6729096-9\n03Mar2028"  # a photo: OCR lost the labels
+    reply.update(name="ZAINAB MALIK", id_number="99830-6729096-9", expiry_date="03Mar2028")
+    assert {f: g["status"] for f, g in read().items()} == dict.fromkeys(reply, "needs_review")
+
+    reply.clear()
+    page = "Daily Needs Mart\nDate: 02/01/2025\n1 x Flour 10kg PKR 1848.00\n3 x Eggs PKR 1149.00"  # the total line was cut off
+    reply["total_amount"] = "1848.00"
+    assert "total_amount" not in read("receipt")  # an amount with no label of its own: a line item, not the total
+    page += "\nTotl Amount PKR 2997.00"  # its label misread by OCR
+    reply["total_amount"] = "2997.00"
+    assert read("receipt")["total_amount"]["status"] == "needs_review"
+
+    reply.clear()
+    page = "Orchard Software\nDear Zainab Malik,\nPosition: Lab Engineer\nDate of Joining 01.03.2025"  # the letter's date was cut off
+    reply["offer_date"] = "01.03.2025"  # the joining date; "Date" inside "Date of Joining" is not the letter's own label
+    assert "offer_date" not in read("offer_letter")
 
 
 # ---------- type classifier ----------
