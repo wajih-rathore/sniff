@@ -90,6 +90,7 @@ Qwen3-1.7B on the same machine. Results in `eval/results/ai-local/`; commands in
 | Component | Metric | test | hard (135) | real |
 |---|---|---|---|---|
 | Document type | accuracy (keyword baseline) | 0.992 (0.955) | 0.926 (0.800) | 1.000 (1.000) |
+| Same hard documents, AI off | type accuracy; field accuracy; verified precision | | 0.615; 0.334; 0.916 | |
 | Document type | macro-F1 | 0.990 | 0.931 | 1.000 |
 | Fact extraction | field accuracy (regex baseline) | 0.937 (0.311) | 0.539 (0.201) | 0.511 (0.222) |
 | Fact extraction | precision / recall of verified values | 0.983 / 0.943 | 0.895 / 0.721 | 0.556 / 0.815 |
