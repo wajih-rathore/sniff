@@ -563,6 +563,16 @@ are the receipts named by day ("the receipt dated 26 Jan 2026"), which the rules
 On cut-off pages Sniff stored a value for 46.7% of the fields that were cut away (`cut_fields_filled`): values taken
 from elsewhere on the page or made up. These are the extraction's hallucinations.
 
+**Agents: MCP against direct file reading (`eval/run_mcp_vs_direct.py --n 30`, Qwen3-8B as the agent on its own server;
+Sniff's tools use the shipped 1.7B).** Qwen3-1.7B did not emit tool calls, so it could not be the agent.
+
+| Condition | Correct | Retrieval | Steps | Out of steps | Prompt tokens / question | p50 |
+|---|---|---|---|---|---|---|
+| Sniff MCP tools | 0.400 | 0.92 | 2.0 | 0.00 | 1,660 | 58 s |
+| `list_files` + `read_file` | 0.067 | 0.04 | 5.8 | 0.67 | 4,501 | 98 s |
+
+63% fewer prompt tokens and 6 times as many correct answers. Conflicts: 0 of 5 in both.
+
 **Model calls (`.sniff/model_calls.log`, 868 calls).** 0 errors. Prompt versions: `classify@9d9d01e8`,
 `extract@ae2395a6`, `router@61c2f442`, `answer@5ddcf8ba`. Only 21 of 261 questions needed the model to route them; the
 rules read the rest. Cost: $0 per request (local).
