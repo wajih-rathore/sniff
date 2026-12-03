@@ -1,8 +1,8 @@
 """Entry point of the desktop build (frozen with PyInstaller): the API on 127.0.0.1, plus the model downloads.
 
 The desktop app (desktop/src-tauri) starts this with SNIFF_HOME set, and starts the embedding llama-server once its
-model file is on disk. The first run downloads only that file: search, types and facts need nothing else (the OCR
-models ship inside the back end). The download screen (frontend/src/views/Setup.tsx) reads GET /setup and starts
+model file is on disk. The first run downloads that file and the OCR text reader (8 MB): search, types and facts need
+nothing else (the other OCR models ship inside the back end). The download screen (frontend/src/views/Setup.tsx) reads GET /setup and starts
 POST /setup/download. The chat model for Settings > AI > This laptop is optional: GET /ai/local reports it and
 POST /ai/local/download fetches it. The chat model server is started by this back end only when a model call needs
 it (ai/server.py). Imports are absolute so PyInstaller can run this file as the main script.
@@ -25,14 +25,21 @@ from sniff.api import app
 
 PORT = 8765  # same as desktop/src-tauri/src/main.rs and frontend/src/api.ts
 OLLAMA = "https://registry.ollama.ai/v2/library"
+RAPIDOCR = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0"  # where RapidOCR itself fetches its models
 # file name in MODELS_DIR: (url, sha256, size). The two models the app can run, from the same source as eval/fetch_models.py.
 MODELS = {
     "all-minilm-l6-v2.gguf": (f"{OLLAMA}/all-minilm/blobs/sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662",
                               "797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662", 45949216),
     "qwen3-1.7b-q4_k_m.gguf": (f"{OLLAMA}/qwen3/blobs/sha256:3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6",
                                "3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6", 1359279776),
+    # PP-OCRv5's English text reader (ingest/ocr.py): keeps the spaces between words that the bundled one drops
+    "en_PP-OCRv5_rec_mobile.onnx": (f"{RAPIDOCR}/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx",
+                                    "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8", 7872351),
+    "ppocrv5_en_dict.txt": (f"{RAPIDOCR}/paddle/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile/ppocrv5_en_dict.txt",
+                            "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6", 1416),
 }
-SETUP = ["all-minilm-l6-v2.gguf"]  # the first run: the embedding model search needs
+# the first run: the embedding model search needs, and the OCR text reader (without it OCR uses the bundled older one)
+SETUP = ["all-minilm-l6-v2.gguf", "en_PP-OCRv5_rec_mobile.onnx", "ppocrv5_en_dict.txt"]
 CHAT = "qwen3-1.7b-q4_k_m.gguf"  # optional: This laptop's chat model (server.MODEL_FILE)
 CHUNK = 1 << 20
 STATE = {"running": False, "error": None}  # the first-run download

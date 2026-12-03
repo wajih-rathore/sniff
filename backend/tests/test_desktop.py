@@ -92,14 +92,15 @@ def test_setup_reports_missing_models_and_no_servers(model, monkeypatch):
     assert s["models"] == [{"name": "m.gguf", "size": len(model), "have": 0}]
 
 
-def test_first_run_fetches_only_the_embedding_model(registry, monkeypatch):
+def test_first_run_fetches_the_embedding_model_and_ocr_reader_only(registry, monkeypatch):
     c = TestClient(desktop.app)
-    assert [m["name"] for m in c.get("/setup").json()["models"]] == ["all-minilm-l6-v2.gguf"]
+    first = ["all-minilm-l6-v2.gguf", "en_PP-OCRv5_rec_mobile.onnx", "ppocrv5_en_dict.txt"]
+    assert [m["name"] for m in c.get("/setup").json()["models"]] == first
     with socket.create_server(("127.0.0.1", 0)) as embed_server:  # the embedding server answers; no chat server does
         monkeypatch.setattr(config, "EMBED_URL", f"http://127.0.0.1:{embed_server.getsockname()[1]}/v1")
         c.post("/setup/download")
         s = finished(c, "/setup")
-    assert registry == ["all-minilm-l6-v2.gguf"]
+    assert registry == first
     assert (s["ready"], s["servers"], s["error"]) == (True, True, None)  # the app opens without the chat model
     assert not (config.MODELS_DIR / desktop.CHAT).exists()
 
