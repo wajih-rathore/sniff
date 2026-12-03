@@ -351,6 +351,12 @@ def test_the_kind_of_card_asked_for_is_the_one_answered(cards, monkeypatch, ques
     assert ask.ask(cards, question, today=TODAY).answer == answer
 
 
+def test_the_kind_of_card_is_read_from_whole_words():
+    assert ask.card_asked("when does hina raza's work id card expire?", "hina raza") == "staff card"
+    assert ask.card_asked("hina raza's id card from the network office?", "hina raza") == "national identity card"
+    assert ask.card_asked("which id card expires next?", None) is None
+
+
 def test_the_router_cannot_choose_the_kind_of_card():
     assert "card" not in Route.model_json_schema()["$defs"]["Filters"]["properties"]  # code reads it from the question
 
