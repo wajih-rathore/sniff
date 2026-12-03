@@ -735,7 +735,8 @@ export default function Launcher() {
   if (screen === 'search') {
     const empty = !query
     const strongN = strong.length
-    const progress = ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}. Files already read can be searched.`
+    const left = ix?.seconds_left == null ? '' : ix.seconds_left < 60 ? ', under a minute left' : `, about ${plural(Math.round(ix.seconds_left / 60), 'minute', 'minutes')} left`
+    const progress = ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
       : ix?.queued ? `Sorting ${plural(ix.queued, 'document', 'documents')}: finding their names, dates and amounts. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
