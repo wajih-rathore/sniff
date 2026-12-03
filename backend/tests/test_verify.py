@@ -86,6 +86,16 @@ def test_label_words_inside_values():
     assert all(g["verified"] for g in got.values()), {f: g["reason"] for f, g in got.items()}
 
 
+def test_cash_tendered_rounding_and_balance_amounts_are_not_the_total():
+    head = "Daily Needs Mart\nCASH MEMO No. 2569837\nDate: 02/01/2025 Payment: Cash\n"
+    got = check("receipt", [(1, head + "Total 9.00\nCash 10.00\nChange 1.00")], {}, merchant="Daily Needs Mart",
+                date="02/01/2025", total_amount="9.00")
+    assert all(g["verified"] for g in got.values()), {f: g["reason"] for f, g in got.items()}
+    for word in ("Cash", "Tendered", "Rounding", "Balance"):  # an amount printed just under the total's label
+        got = check("receipt", [(1, head + f"Total\n{word} 10.00\nThank you")], {}, total_amount="10.00")
+        assert got["total_amount"]["reason"] == f"found next to '{word}', not a 'Total' label"
+
+
 def test_label_edges():
     total = verify.labels("receipt")
     pat = next(p for f, a, p in total if a == "Total")
