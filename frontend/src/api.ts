@@ -78,7 +78,7 @@ export type Overview = {
   exact_copies: number
   near_duplicates: number
   expiring: Record<'30' | '60' | '90', number>
-  missing_required: { file_id: number; name: string; doc_type: string; fields: string[] }[]
+  missing_required: { file_id: number; name: string; title?: string; doc_type: string; fields: string[] }[]
   needs_review: number
   conflicts: number
   errors: number
