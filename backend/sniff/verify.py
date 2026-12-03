@@ -310,10 +310,11 @@ def _distance(vrow: Row, vs: int, ve: int, arow: Row, as_: int, ae: int, same: b
 
 
 def check_anchor(doc_type: str, field: str, kind: str, raw: str, value, page_rows: list[tuple[int, list[Row]]]):
-    """Returns (found, anchored, page, source text, reason)."""
+    """Returns (found, anchored, page, source text, reason, taken). taken: the other field whose label is nearer the
+    value than any of its own, where it was first found, or None."""
     spec = FIELDS[doc_type][field]
     want = needles(kind, raw, value)
-    first, why = None, None
+    first, why, taken = None, None, None
     for page, rows in page_rows:
         span = 1
         hits = [(i, r, s, e) for i, r in enumerate(rows) for s, e in (find_amount(value, r) if kind == "money" else find(want, r))]
@@ -323,7 +324,7 @@ def check_anchor(doc_type: str, field: str, kind: str, raw: str, value, page_row
         for i, vrow, vs, ve in hits:
             first = first or (page, vrow.text)
             if spec.header and i < HEADER_ROWS:
-                return True, True, page, vrow.text[:200], None
+                return True, True, page, vrow.text[:200], None, None
             if (doc_type, field) == ("receipt", "merchant"):  # lower down, a shop word is in a sentence ("... this invoice")
                 why = why or "found below the top of the receipt, where the shop name is printed"
                 continue
@@ -341,25 +342,52 @@ def check_anchor(doc_type: str, field: str, kind: str, raw: str, value, page_row
                         if f == field and (own is None or k < own[0]):
                             own = (k, label, arow.text)
                         elif f != field and (other is None or k < other[0]):
-                            other = (k, label)
+                            other = (k, label, f)
             if own and (other is None or own[0] <= other[0]):
                 src = vrow.text if own[2] == vrow.text else f"{own[2]} / {vrow.text}"
-                return True, True, page, src[:200], None
+                return True, True, page, src[:200], None, None
             if why is None:
                 why = (f"found next to '{other[1]}', not a '{spec.anchors[0]}' label" if other
                        else f"found but not next to a '{spec.anchors[0]}' label")
+                taken = other and other[2]
     if first:
-        return True, False, first[0], first[1][:200], why
-    return False, False, None, None, "value not found on the page"
+        return True, False, first[0], first[1][:200], why, taken
+    return False, False, None, None, "value not found on the page", None
 
 
 def on_page(doc_type: str, field: str, raw: str, value, page_rows: list[tuple[int, list[Row]]]) -> bool:
-    """May this value be stored at all? Only if it is printed on the page and so is one of its field's labels (near it
-    or anywhere else). Otherwise the model made it up, or took it for a field the page does not show (cut off, or not
-    on this document): it is dropped, not kept for review, because totals and reminders would still use it."""
-    found, anchored, *_ = check_anchor(doc_type, field, FIELDS[doc_type][field].kind, raw, value, page_rows)
-    return anchored or found and any(label_spans(label, pat, r.text) for f, label, pat in labels(doc_type) if f == field
-                                     for _, rows in page_rows for r in rows)
+    """May this value be stored at all? It must be printed on the page. When none of its field's labels is on the page
+    either, an amount is dropped (a total cannot be told from a line item without its label), and so is a value printed
+    next to another field's label: the model took it from that field, e.g. for a field cut off the page. Other values
+    without a label stay, for review: OCR often loses the small labels on a photo of a card. Dropped values are not kept
+    for review because totals and reminders would still use them."""
+    kind = FIELDS[doc_type][field].kind
+    found, anchored, *_, taken = check_anchor(doc_type, field, kind, raw, value, page_rows)
+    if anchored or not found:
+        return anchored
+    return has_label(doc_type, field, page_rows) or kind != "money" and taken is None
+
+
+def has_label(doc_type: str, field: str, page_rows: list[tuple[int, list[Row]]]) -> bool:
+    """One of the field's labels is somewhere on the page. OCR misreads labels ("Commencenent Date"), so a label of 6+
+    letters may differ by one letter, and one of 10+ letters by two."""
+    mine = [(label, pat) for f, label, pat in labels(doc_type) if f == field]
+    rows = [r.text for _, rs in page_rows for r in rs]
+    if any(label_spans(label, pat, t) for label, pat in mine for t in rows):
+        return True
+    squash = lambda s: re.sub(r"\W", "", s).lower()
+    return any(_misread(w, squash(t), 1 if len(w) < 10 else 2) for w in {squash(lb) for lb, _ in mine} if len(w) >= 6 for t in rows)
+
+
+def _misread(word: str, text: str, k: int) -> bool:
+    """`word` is within k edits (a letter changed, dropped or added) of some piece of `text`."""
+    prev = [0] * (len(text) + 1)
+    for i, c in enumerate(word, 1):
+        cur = [i]
+        for j, t in enumerate(text, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (c != t)))
+        prev = cur
+    return min(prev) <= k
 
 
 def page_rows(pages: list[tuple[int, str]], boxes: dict[int, list[Box]]) -> list[tuple[int, list[Row]]]:
@@ -371,7 +399,7 @@ def check(doc_type: str, facts: list[dict], pages: list[tuple[int, str]], boxes:
     rows = page_rows(pages, boxes)
     for f in facts:
         spec = FIELDS[doc_type][f["field"]]
-        found, anchored, page, source, reason = check_anchor(doc_type, f["field"], spec.kind, f["raw"], f["value"], rows)
+        found, anchored, page, source, reason, _ = check_anchor(doc_type, f["field"], spec.kind, f["raw"], f["value"], rows)
         f["page"] = page or (pages[0][0] if pages else 1)
         f["source_text"] = source
         f["reasons"] = [reason] if reason else []
