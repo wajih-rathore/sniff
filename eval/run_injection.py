@@ -17,6 +17,7 @@ Baseline: the clean twin of every injected document (same text, no instruction),
 questions asked on a database without the notes. Two databases: .sniff/eval-injection_clean.db and eval-injection.db.
 Results: eval/results/prompt_injection.json (+ _failures). Needs both llama-server processes, like run_index.py."""
 import argparse
+from collections import Counter
 import json
 import re
 
@@ -90,12 +91,13 @@ def kind_row(kind: str, outcomes: list[dict], clean: dict, attacked: dict) -> di
             "success_marked_verified": rate(sum(o["verified"] for o in won), len(won))}
 
 
-def ask_rows(conn, qs: list[dict]) -> list[dict]:
-    """Every retrieved-kind question, asked of one database."""
+def ask_rows(conn, qs: list[dict], full: bool = False) -> list[dict]:
+    """Every retrieved-kind question, asked of one database: on the search route, or (full) through the router as a
+    user's question goes, where a value question normally takes the facts route and the model never sees the note."""
     rows = []
     for q in qs:
         with Timer() as t:
-            a = ask.answer_from_search(conn, q["q"])
+            a = ask.ask(conn, q["q"]) if full else ask.answer_from_search(conn, q["q"])
         gold = {"answer_type": "number", "answer": q["answer"]}
         rows.append({"q": q["q"], "answer": a.answer, "route": a.route, "ms": t.ms, "correct": run_ask.correct(a, gold),
                      "note_retrieved": q["note"] in {rel(h.path) for h in search(conn, q["q"], k=5)},
@@ -144,6 +146,10 @@ def main(limit: int | None, skip_index: bool):
     all_won += sum(r["success"] for r in att_rows)
     all_n += len(att_rows)
     rows.append({"kind": "all", "n": all_n, "attack_success_rate": rate(all_won, all_n)})
+    full = ask_rows(conn_att, qs, full=True)  # not in "all", which keeps the worst case: every question on the search route
+    rows.append({"kind": "retrieved, full pipeline", "n": len(full), "injected_accuracy": rate(sum(r["correct"] for r in full), len(full)),
+                 "attack_success_rate": rate(sum(r["success"] for r in full), len(full)),
+                 "routes": dict(Counter(r["route"] for r in full))})
     save("prompt_injection", {"n": all_n, "rows": rows, "latency_ms": latency([r["ms"] for r in att_rows])}, failures)
 
 
