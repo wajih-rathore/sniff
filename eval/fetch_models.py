@@ -5,7 +5,7 @@ Ollama registry (plain GGUF blobs, addressed by their sha256). EmbeddingGemma co
 from ggml-org on Hugging Face: the Ollama build of it fails to load in llama.cpp
 ("wrong number of tensors; expected 316, got 314").
 
-    python eval/fetch_models.py all-minilm                    # what the app needs (46 MB)
+    python eval/fetch_models.py all-minilm ocr-en ocr-en-dict  # what the app needs (54 MB)
     python eval/fetch_models.py qwen3-1.7b                    # optional: AI on this laptop (1.4 GB)
     python eval/fetch_models.py gemma3-1b embeddinggemma      # small ones
     python eval/fetch_models.py qwen3-8b                       # ~5.2 GB
@@ -34,6 +34,13 @@ MODELS = {
     "all-minilm": ("all-minilm-l6-v2.gguf",
                    f"{OLLAMA}/all-minilm/blobs/sha256:797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662",
                    "797b70c4edf85907fe0a49eb85811256f65fa0f7bf52166b147fd16be2be4662", 45949216),
+    # PP-OCRv5's English OCR reader and its character list (ingest/ocr.py; the app downloads them on its first run)
+    "ocr-en": ("en_PP-OCRv5_rec_mobile.onnx",
+               "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx",
+               "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8", 7872351),
+    "ocr-en-dict": ("ppocrv5_en_dict.txt",
+                    "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/paddle/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile/ppocrv5_en_dict.txt",
+                    "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6", 1416),
     # models under comparison
     "qwen3.5-0.8b": ("qwen3.5-0.8b-q8_0.gguf",  # the text model only; Ollama also ships a vision projector and a draft model
                      f"{OLLAMA}/qwen3.5/blobs/sha256:889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
