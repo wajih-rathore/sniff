@@ -102,7 +102,30 @@ Your index, the extracted details and the models stay in Sniff's own folder on y
 | Answer | Questions about totals, dates and counts run as database queries in code, counting exact copies once and showing conflicts ([docs/CALCULATIONS.md](docs/CALCULATIONS.md)). Other questions get the best matching passages, and with AI on, a written answer that cites them |
 | Stay fresh | Sniff watches your folders and re-reads only what changed. Renamed files keep their details; deleted files are removed |
 
-How well each part works, measured on test documents, is in [docs/EVAL.md](docs/EVAL.md).
+How well each part works, measured on test documents, is in [docs/EVAL.md](docs/EVAL.md). The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), each AI part's models, results and limits in [docs/AI_CARD.md](docs/AI_CARD.md), and the API in [docs/openapi.json](docs/openapi.json) (or at `/docs` on a running back end).
+
+## Run it with Docker
+
+For a server or a quick look without installing anything. Put the two model files in `./models` first (`python eval/fetch_models.py all-minilm qwen3-1.7b`), then:
+
+```
+docker compose up --build
+```
+
+Open http://localhost:4173. The compose file starts the launcher, the back end and the two model servers; the folder in `SNIFF_DOCS` (default `./data/own`) is mounted read-only at `/docs`. `SNIFF_READ_ONLY=1` makes it a public demo that can search and answer but not change anything. Details and every setting: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
+## Run the tests
+
+```
+cd backend && uv sync --python-preference only-managed && uv run pytest -q
+cd frontend && npm ci && npm run build
+```
+
+The tests use fake models, so no model server is needed. GitHub Actions runs both on every push and pull request. The evaluation (accuracy, speed, safety) has its own scripts: [docs/EVAL.md](docs/EVAL.md).
+
+## Status
+
+Version 0.1.0. Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
 
 ## Help and feedback
 
