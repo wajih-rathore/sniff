@@ -1,7 +1,11 @@
 """Functional tests for F1: indexing and keeping the index in step with the disk."""
 import os
 
-from sniff.ingest import scan
+import pymupdf
+from PIL import Image, ImageDraw, ImageFont
+
+from sniff import db
+from sniff.ingest import ocr, readers, scan
 from sniff.search import search
 
 
@@ -88,6 +92,54 @@ def test_bad_file_does_not_stop_scan(conn, tmp_path):
     counts = scan.scan(conn, tmp_path)
     assert counts["indexed"] == 1 and counts["errors"] == 1
     assert conn.execute("SELECT status FROM files WHERE path LIKE '%broken.pdf'").fetchone()[0] == "error"
+
+
+def test_files_without_ocr_are_read_first(conn, tmp_path, monkeypatch):
+    with pymupdf.open() as doc:
+        doc.new_page()  # no text layer: a scan
+        doc.save(tmp_path / "a_scan.pdf")
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((50, 50), "Electricity bill for March. Amount due 1200.")
+        doc.save(tmp_path / "b_text.pdf")
+    Image.new("RGB", (60, 40), "white").save(tmp_path / "c_photo.png")
+    (tmp_path / "d_notes.txt").write_text("Lecture notes on attention.")
+    order = []
+    monkeypatch.setattr(readers, "read_layout", lambda p: order.append(p.name) or ([(1, p.name)], {}))
+    assert scan.scan(conn, tmp_path)["indexed"] == 4
+    assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and set(order[2:]) == {"a_scan.pdf", "c_photo.png"}
+
+
+def test_a_photo_without_text_is_not_read_in_full(conn, tmp_path, monkeypatch):
+    """The real detector decides; recognition is faked, so the test shows which images reach it."""
+    Image.new("RGB", (1600, 1200), (90, 140, 70)).save(tmp_path / "garden.jpg")
+    note = Image.new("RGB", (1600, 1200), "white")
+    ImageDraw.Draw(note).text((80, 500), "Electricity bill, amount due 1200", fill="black", font=ImageFont.load_default(size=60))
+    note.save(tmp_path / "note.png")
+    full = []
+    monkeypatch.setattr(ocr, "read", lambda data: full.append(data) or ("Electricity bill, amount due 1200", []))
+    assert scan.scan(conn, tmp_path)["indexed"] == 2
+    assert len(full) == 1 and search(conn, "electricity", mode="bm25")[0].name == "note.png"
+    assert conn.execute("SELECT status FROM files WHERE path LIKE '%garden.jpg'").fetchone()[0] == "indexed"
+
+
+def test_identical_files_cite_the_one_in_a_normal_folder(conn, tmp_path, drain):
+    bill = "Metro Gas bill for September. Amount due 1200."
+    for folder in ("Backup", "Bills", "Docs"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "Backup" / "Metro Gas Sep 2026.txt").write_text(bill)
+    scan.scan(conn, tmp_path / "Backup")  # the backup is indexed first
+    (tmp_path / "Bills" / "Metro Gas Sep 2026.txt").write_text(bill)
+    (tmp_path / "Docs" / "Metro Gas Sep 2026 bill.txt").write_text(bill)
+    scan.scan(conn, tmp_path)
+    drain()
+    hit = search(conn, "metro gas", mode="bm25")[0]
+    assert hit.path.endswith(os.path.join("Bills", "Metro Gas Sep 2026.txt")) and hit.doc_type == "utility_bill"
+    assert count(conn, "facts") == 1 and conn.execute("SELECT count(*) FROM files WHERE copy_of=?", (hit.file_id,)).fetchone()[0] == 2
+    (tmp_path / "Bills" / "Metro Gas Sep 2026.txt").unlink()
+    scan.scan(conn, tmp_path)  # the main copy is deleted: the other one outside Backup takes over, though it is longer
+    assert search(conn, "metro gas", mode="bm25")[0].path.endswith(os.path.join("Docs", "Metro Gas Sep 2026 bill.txt"))
+    assert count(conn, "facts") == 1
+    assert db.main_key("/d/Gold/a.pdf") < db.main_key("/d/Old Bills/a.pdf") and db.main_key("/d/backup_2024/a.pdf")[0]
 
 
 def test_scanning_one_folder_leaves_a_sibling_with_the_same_prefix_alone(conn, tmp_path):
