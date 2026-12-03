@@ -801,6 +801,7 @@ export default function Launcher() {
               </div>
             )}
             {!failed && <p className={`sent${streaming ? ' streaming lead' : ''}${h && !h.value && !h.alts ? ' lead' : ''}`}>{ans ? h?.sentence : stream}</p>}
+            {ans?.reading && <p className="reading">Sniff looked for {ans.reading}.</p>}
             {sources.length > 0 && (
               <div className="cites">
                 {sources.slice(0, 4).map((s, i) => (
