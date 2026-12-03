@@ -28,6 +28,7 @@ SECRETS_DIR = Path(HOME, "secrets") if HOME else ROOT / "backend" / ".secrets"
 
 # any OpenAI-compatible server: llama.cpp llama-server (default), Ollama, or the team server
 LLM_URL = os.environ.get("SNIFF_LLM_URL", "http://127.0.0.1:8080/v1")
+READ_ONLY = os.environ.get("SNIFF_READ_ONLY") == "1"  # a public demo: search and ask only, see api.read_only
 LLM_MODEL = os.environ.get("SNIFF_LLM_MODEL", "qwen3-1.7b")
 
 # a second llama-server started with --embedding. all-MiniLM-L6-v2 (384) by default; nomic-embed-text (768) is the

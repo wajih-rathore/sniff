@@ -47,6 +47,16 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://tauri.localhost", "htt
 # A DNS-rebinding page reaches 127.0.0.1 under its own host name; refuse every host but this machine's.
 # "testserver" is the host FastAPI's TestClient uses.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+DEMO_WRITES = {"/ask", "/ask/stream", "/reminders/preview"}  # the POSTs that change nothing
+
+
+@app.middleware("http")
+async def read_only(request: Request, call_next):
+    """SNIFF_READ_ONLY=1, for a public demo: visitors can search, ask and look, but cannot index a folder, open a file,
+    change a value or a setting, add a reminder or download a model."""
+    if config.READ_ONLY and request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path not in DEMO_WRITES:
+        return JSONResponse({"detail": "This is a read-only demo."}, 403)
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)
