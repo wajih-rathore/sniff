@@ -50,7 +50,7 @@ The Windows build is the one we use every day. The macOS and Linux builds are ne
 
 ## Getting started
 
-1. Start Sniff. The first time, it downloads its search model (46 MB). Nothing else is needed.
+1. Start Sniff. The first time, it downloads its search and text-reading models (54 MB). Nothing else is needed.
 2. Press **Alt+Shift+Space** (Option+Shift+Space on a Mac) to open Sniff from any app. You can change the shortcut in Settings.
 3. Choose **Add a folder…** and pick a folder with your documents. Sniff reads it and keeps it up to date as files are added, changed, renamed or deleted.
 4. Type to search. Press **Tab** to ask a question instead. **Review** lists the values Sniff is unsure of.
@@ -106,7 +106,7 @@ How well each part works, measured on test documents, is in [docs/EVAL.md](docs/
 
 ## Run it with Docker
 
-For a server or a quick look without installing anything. Put the two model files in `./models` first (`python eval/fetch_models.py all-minilm qwen3-1.7b`), then:
+For a server or a quick look without installing anything. Put the two model files in `./models` first (`python eval/fetch_models.py all-minilm ocr-en ocr-en-dict qwen3-1.7b`), then:
 
 ```
 docker compose up --build
