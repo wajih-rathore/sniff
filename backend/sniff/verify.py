@@ -17,6 +17,9 @@ Box = tuple[float, float, float, float, str]  # x0, y0, x1, y1, text
 TOLERANCE = 1.0  # money cross-checks allow rounding by up to 1 unit
 CNIC = re.compile(r"\d{5}-\d{7}-\d")
 HEADER_ROWS = 3
+# an organisation's name holds no phone, postcode, receipt or registration number, no Tel/Fax/GST tag, and does not
+# start like a street address ("21 Block C Commercial, Lakeshore City")
+NOT_A_NAME = re.compile(r"\d{4}|\b(?:tel|fax|gst)\b|^\W*(?:no\.?\s*)?\d+\b.*,", re.I)
 # day-first, as on the documents we target; ISO first so already-normalised values pass
 DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %b %Y", "%d %B %Y", "%d-%b-%Y", "%d-%B-%Y",
                 "%b %d %Y", "%B %d %Y", "%d/%m/%y")
@@ -73,8 +76,8 @@ def typed(kind: str, text: str):
 
 
 # ---------- rules on one value ----------
-def field_problem(kind: str, value, required: bool = False) -> str | None:
-    """Why a parsed value breaks its field's rules, or None if it is fine."""
+def field_problem(kind: str, value, required: bool = False, header: bool = False) -> str | None:
+    """Why a parsed value breaks its field's rules, or None if it is fine. header: the field is an organisation's name."""
     if kind == "date":
         return None if 1900 <= value.year <= 2100 else "date is not plausible"
     if kind == "month":
@@ -101,6 +104,8 @@ def field_problem(kind: str, value, required: bool = False) -> str | None:
         return None if ok else "not a serial number (4 to 30 letters and digits)"
     if kind == "gpa":
         return None if 0 < value <= 4 and abs(value * 100 - round(value * 100)) < 1e-6 else "CGPA is not between 0 and 4"
+    if header and NOT_A_NAME.search(value):
+        return "looks like an address, phone or reference number, not a name"
     return None if 2 <= len(value) <= 120 and re.search(r"[A-Za-z]", value) else "text is empty or too long"
 
 
@@ -370,7 +375,7 @@ def check(doc_type: str, facts: list[dict], pages: list[tuple[int, str]], boxes:
         f["page"] = page or (pages[0][0] if pages else 1)
         f["source_text"] = source
         f["reasons"] = [reason] if reason else []
-        if problem := field_problem(spec.kind, f["value"], spec.required):
+        if problem := field_problem(spec.kind, f["value"], spec.required, spec.header):
             f["reasons"].append(problem)
     by_field = {f["field"]: f for f in facts}
     for fields, reason in cross_problems(doc_type, {k: f["value"] for k, f in by_field.items()}):
