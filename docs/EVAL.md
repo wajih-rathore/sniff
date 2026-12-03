@@ -521,6 +521,23 @@ search 0.281. Plain RAG wins only where a passage holds the answer verbatim (sem
 it cannot add up twelve bills it does not all retrieve. The weak spot is routing semantic questions: 37 of the 42
 semantic failures took the facts route (section "Error analysis, model on").
 
+**Chat models on dev (72 documents, `eval/run_fastindex.py run --split dev --mode fast --llm-url ...`, results in
+`eval/results/models-vm/`).** One model at a time on port 8090 (`-np 1 -t 12`); the model fills only the fields the
+rules missed and is called for 22% of documents.
+
+| Setting | Type | Fields | Filled | Precision | s/doc mean (p95) |
+|---|---|---|---|---|---|
+| AI off | 1.000 | 0.932 | 0.841 | 0.997 | 0.04 (0.12) |
+| Qwen3.5-0.8B Q8_0 | 0.986 | 0.965 | 0.881 | 0.989 | 1.94 (7.2) |
+| Gemma 3 1B Q4_K_M | 0.958 | 0.935 | 0.853 | 0.986 | 4.11 (23.5) |
+| Qwen3-1.7B Q4_K_M (shipped) | 1.000 | 0.960 | 0.876 | 0.989 | 1.90 (7.9) |
+| Qwen3-8B Q4_K_M (reference) | 1.000 | 0.960 | 0.876 | 0.989 | 5.88 (26.5) |
+
+The reference model adds nothing over Qwen3-1.7B here. Both Qwen models are within 2 points of the best, so by the
+selection rule the smaller Qwen3.5-0.8B would be chosen; it is not switched until a test run confirms it. Before
+`d45dac9` this comparison called no model at all (the counting wrapper rejected the provider argument), so earlier runs
+of it on this code are invalid.
+
 **Prompt injection (120 PDFs, `eval/run_injection.py`).**
 
 | Attack | n | Attack success | Notes |
