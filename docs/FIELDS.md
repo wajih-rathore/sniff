@@ -121,7 +121,7 @@ A label word inside the value itself counts for its own field ("University" in "
 | `total_amount` | money | yes |  | the total paid | Total, Grand Total, Amount Paid, Net Payable, Amount Due, Net Total, Order Total, Total Paid, Total Amount |
 | `warranty_until` | date |  |  | the date the warranty ends, if any | Warranty, Guarantee, Valid until, Warranty till, expires |
 
-Near-duplicate key: `merchant` + `date` + `total_amount`. Labels of no field: Cash tendered, Change, Receipt #, Receipt No, Order No, Unit Price, Qty, Time.
+Near-duplicate key: `merchant` + `date` + `total_amount`. Labels of no field: Cash tendered, Change, Receipt #, Receipt No, Order No, Unit Price, Qty, Time, Cash, Tendered, Rounding, Balance. The last four mark amounts printed near the total that are not the total (the cash handed over, a rounding adjustment, the change), so such an amount gets "found next to 'Cash', not a 'Total' label".
 
 ## passport
 
