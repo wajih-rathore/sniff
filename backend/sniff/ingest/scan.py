@@ -15,6 +15,7 @@ import openai
 from .. import config, db
 from ..ai import classify, embed, extract, typer
 from ..schemas import FACT_MODELS
+from ..titles import type_name
 from . import readers
 
 
@@ -202,7 +203,7 @@ def read_facts(conn: sqlite3.Connection, file_id: int) -> bool:
             facts = extract.extract(doc_type, pages, boxes, fill_gaps=not guessed)
         if guessed:  # no model could sort it: the classifier's guess. Every fact waits for the user, and agents and AI
             # providers treat the document as unclassified until the user approves or corrects one (files.type_guessed)
-            facts = [f | {"status": "needs_review", "reason": "; ".join(filter(None, ("type guessed", f.get("reason"))))} for f in facts]
+            facts = [f | {"status": "needs_review", "reason": "; ".join(filter(None, (f"the document type ({type_name(doc_type)}) is a guess", f.get("reason"))))} for f in facts]
     except openai.APIConnectionError:
         raise
     except Exception as e:  # model output stayed invalid after retries: keep the file searchable, record why
