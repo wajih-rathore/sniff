@@ -434,6 +434,23 @@ missing. So 0.207 overstates what search and the rules lose. On `hard`, cut-off 
 page's text, so the part that was cut away counts as errors too. RapidOCR per page: p50 6.4 s, p95 16.5 s on `test`,
 p50 6.3 s, p95 13.5 s on `hard`, both with the CPU shared.
 
+These are the PP-OCRv4 reader RapidOCR ships with. On 3 Dec the OCR settings were compared on `dev` (44 scans and
+photos, 4 OCR threads, VM shared with other jobs), and fields were read with AI off from each setting's text:
+
+| Setting | CER | Seconds per file | Fields, AI off |
+|---|---|---|---|
+| Shipped: PP-OCRv4 detector, angle classifier, PP-OCRv4 reader | 0.181 | 2.48 | 0.932 |
+| Angle classifier off | 0.174 | 2.42 to 2.54 | 0.935 |
+| Angle classifier off, scans rendered at 150 dpi | 0.174 | 2.35 | 0.932 (one value became wrong) |
+| PP-OCRv5 detector and English reader | 0.175 | 2.43 | not run |
+| PP-OCRv5 detector and multilingual reader | 0.152 | 2.73 | not run |
+| **PP-OCRv4 detector, PP-OCRv5 English reader** | **0.140** | 2.45 | **0.979** |
+
+Sniff now uses the last row with the angle classifier off (`ingest/ocr.py`). The English reader keeps the spaces the
+v4 reader drops ("BILAL AHMED", not "BILALAHMED"); it is downloaded on the first run (8 MB). Scanned pages also go to
+OCR as pixels instead of a PNG, which saved about 1.25 s per page with identical text on 16 of 16 `dev` scans. The
+test-set numbers after these changes are in [After the usability fixes](#after-the-usability-fixes-3-dec).
+
 ### Latency, memory and cost
 
 System benchmark (`scripts/benchmark.py`, AI off, attached to the running embedding server, mains): 20 `test`
