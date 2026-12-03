@@ -19,8 +19,8 @@ type Level = 'top' | 'agent' | 'advanced' | 'log' | 'ai' | 'provider' | 'aiprevi
 const PARENT: Record<Level, Level> = { top: 'top', agent: 'top', advanced: 'top', log: 'agent', ai: 'top', provider: 'ai', aipreview: 'ai' }
 type AiField = 'base_url' | 'model' | 'key'
 const PROVIDERS: Record<AiProvider, [name: string, note: string]> = {
-  off: ['Off', 'Rules and code only'], anthropic: ['Anthropic', 'Claude, with your API key'],
-  openai: ['OpenAI-compatible', 'OpenAI, Gemini, Ollama and others'], local: ['This laptop', 'The bundled model. Nothing leaves this laptop'],
+  off: ['Off', 'Search, facts and totals still work'], local: ['This laptop', 'Free and private. Nothing leaves this laptop'],
+  anthropic: ['Anthropic', 'Claude, with your API key'], openai: ['OpenAI-compatible', 'OpenAI, Gemini, Ollama and others'],
 }
 // A preset of the OpenAI-compatible route (console.groq.com/docs/openai). The model is on Groq's free plan and gives JSON
 // (docs/structured-outputs). Each person pastes their own free key; Sniff ships none.
