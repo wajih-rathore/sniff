@@ -259,7 +259,39 @@ def test_averages_and_differences_are_refused_without_any_model_call(docs, monke
 
 def test_reading_a_count_off_a_page_is_not_a_calculation():
     assert not ask.needs_calc("How many eggs go into the brownies?")
+    assert not ask.needs_calc("How many kWh of electricity did we use in January 2026?")
     assert ask.needs_calc("How many receipts do I have?") and ask.needs_calc("What did I spend on fuel?")
+
+
+@pytest.mark.parametrize("question", [
+    "How many kWh of electricity did we use in January 2026?",
+    "How many units of gas did we use?",
+    "How many hours of internet did the bill allow?",
+    "How many litres of water did we use last month?",
+    "How many items are on my electricity bill?",
+    "How many days until Sara's ID card expires?",
+])
+def test_how_many_of_a_unit_is_not_a_count_of_documents(docs, monkeypatch, question):
+    from sniff.ai import llm
+    slip = Route(route="facts", doc_type="utility_bill", field="amount_due", op="count")  # what the router answered for kWh
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    monkeypatch.setattr(ask, "answer_from_search", lambda conn, q: Answer(question=q, answer="searched", route="search"))
+    a = ask.ask(docs, question, today=TODAY)
+    assert "documents." not in a.answer and (a.query or {}).get("op") != "count"
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("How many ID cards do I have?", "3 documents."),
+    ("How many electricity bills do we have?", "3 documents."),
+    ("How many of my bills are from 2026?", "3 documents."),
+    ("Number of gas bills?", "1 documents."),
+    ("How many ID cards belong to Sara Khan?", "1 documents."),
+])
+def test_how_many_documents_is_still_a_count(docs, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.answer == answer and a.query["op"] == "count" and a.parser == "rules"
 
 
 def test_numbers_the_passages_do_not_have_are_flagged(conn, monkeypatch):
