@@ -301,6 +301,58 @@ def test_totals_over_receipts_still_add_up(receipts, monkeypatch, question, answ
     assert ask.ask(receipts, question, today=TODAY).answer == answer
 
 
+# ---------- a person's ID card is their national identity card, not their student card or licence ----------
+@pytest.fixture
+def cards(docs, add_doc):
+    def card(path, text, facts):
+        fid = add_doc(path, "id_card", facts)
+        docs.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 1, ?)", (fid, text))
+        docs.commit()
+    hina = {"name": "Hina Raza", "id_number": "44444-4444444-4", "date_of_birth": "1999-12-09"}
+    card("/x/hina_cnic.pdf", "REPUBLIC OF EASTLAND NATIONAL IDENTITY CARD Name HINA RAZA", hina | {"issue_date": "2017-01-20", "expiry_date": "2027-01-20"})
+    card("/x/hina_cnic_photo.jpg", "REPUBLIC OF EASTLAND NATIONALIDENTITY CARD Name HINA RAZA", hina | {"issue_date": "2018-03-03", "expiry_date": "2028-03-03"})
+    card("/x/hina_student.pdf", "Northfield College STUDENT CARD Name Hina Raza Roll No. 23L-3075",
+         {"name": "Hina Raza", "id_number": "23L-3075", "issue_date": "2023-09-01", "expiry_date": "2027-06-30"})
+    card("/x/bilal_licence.png", "DRIVING LICENCE Eastland Transport Authority Licence No. KHI-21-725642",
+         {"name": "Bilal Ahmed", "id_number": "KHI-21-725642", "expiry_date": "2026-12-14"})
+    card("/x/bilal_cnic.pdf", "REPUBLIC OF EASTLAND NATIONAL IDENTITY CARD Name BILAL AHMED",
+         {"name": "Bilal Ahmed", "id_number": "81004-5001148-1", "expiry_date": "2029-05-06"})
+    return docs
+
+
+@pytest.mark.parametrize("question", [
+    "When does Hina Raza's ID card expire?",
+    "What is the expiry date on Hina Raza's national identity card?",
+    "When was Hina Raza's identity card issued?",
+    "Until when is Hina Raza's CNIC valid?",
+    "Hina Raza ID card expiry date?",
+])
+def test_two_copies_of_a_persons_id_card_that_disagree_show_the_conflict(cards, monkeypatch, question):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(cards, question, today=TODAY)
+    assert a.conflicts and len(a.alternatives) == 2 and "Pick the right copy" in a.answer
+    assert {s.name for s in a.sources} == {"hina_cnic.pdf", "hina_cnic_photo.jpg"}  # not her student card
+    assert a.query["filters"]["card"] == "national identity card"
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("When does Hina Raza's student card expire?", "2027-06-30 (hina_student.pdf)."),
+    ("When does Bilal Ahmed's driving licence expire?", "2026-12-14 (bilal_licence.png)."),
+    ("When does Bilal Ahmed's ID card expire?", "2029-05-06 (bilal_cnic.pdf)."),
+    ("How many ID cards does Hina Raza have?", "2 documents."),  # every kind of card, her CNIC counted once
+    ("How many driving licences do I have?", "1 documents."),
+])
+def test_the_kind_of_card_asked_for_is_the_one_answered(cards, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    assert ask.ask(cards, question, today=TODAY).answer == answer
+
+
+def test_the_router_cannot_choose_the_kind_of_card():
+    assert "card" not in Route.model_json_schema()["$defs"]["Filters"]["properties"]  # code reads it from the question
+
+
 def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     from sniff.ai import llm
     slip = Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(year=2023, provider="NADRA"))
