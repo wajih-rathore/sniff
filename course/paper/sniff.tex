@@ -307,8 +307,12 @@ route, where code answers from stored values, and the note was never used (0\%).
 while document types stay within 0.10. On cut-off pages Sniff still stored a value for 46.7\% of the fields that were
 cut away, which is the extraction's form of hallucination.
 
-\textbf{Agents.} \tbd{} The same model answers 60 questions as a tool-using agent, once through Sniff's MCP tools and
-once with \code{list\_files} and \code{read\_file} over the same folder, with the same step and size limits.
+\textbf{Agents.} Qwen3-8B answered 30 questions as a tool-using agent, once through Sniff's MCP tools and once
+with \code{list\_files} and \code{read\_file} over the same folder, with at most six steps and 3,000 characters per tool
+result. (Qwen3-1.7B did not call tools reliably enough to act as the agent.) Through Sniff it answered 40\% correctly
+against 6.7\%, found a relevant source for 92\% of questions against 4\%, took 2.0 steps against 5.8 (two thirds of
+the file-reading runs ran out of steps), and used 1,660 prompt tokens per question against 4,501, 63\% fewer, counting
+the model calls inside Sniff's own tools. Conflicts failed in both conditions.
 
 \textbf{Human evaluation.} \tbd{} Three team members rated 60 written answers independently for correctness (0--2),
 groundedness (0/1) and usefulness (1--5); we report Cohen's kappa for each pair~\cite{cohen1960}.
