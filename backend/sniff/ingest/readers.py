@@ -23,6 +23,21 @@ def read_layout(path: Path) -> tuple[list[tuple[int, str]], dict[int, list[tuple
     return _plain(path, ext), {}
 
 
+def needs_ocr(path: Path) -> bool:
+    """True for images and for PDFs whose first page has no text layer: the slow files, which a scan reads last.
+    Only the first page is looked at, as this only decides the order."""
+    ext = path.suffix.lower()
+    if ext != ".pdf":
+        return ext in IMAGES
+    import pymupdf
+
+    try:
+        with pymupdf.open(str(path)) as doc:
+            return len(doc[0].get_text().strip()) < MIN_TEXT
+    except Exception:  # damaged, empty or held open: reading it will fail quickly wherever it comes
+        return False
+
+
 def _plain(path: Path, ext: str) -> list[tuple[int, str]]:
     if ext == ".docx":
         import docx
