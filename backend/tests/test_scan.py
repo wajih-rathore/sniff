@@ -2,9 +2,9 @@
 import os
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
-from sniff.ingest import readers, scan
+from sniff.ingest import ocr, readers, scan
 from sniff.search import search
 
 
@@ -106,6 +106,19 @@ def test_files_without_ocr_are_read_first(conn, tmp_path, monkeypatch):
     monkeypatch.setattr(readers, "read_layout", lambda p: order.append(p.name) or ([(1, p.name)], {}))
     assert scan.scan(conn, tmp_path)["indexed"] == 4
     assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and set(order[2:]) == {"a_scan.pdf", "c_photo.png"}
+
+
+def test_a_photo_without_text_is_not_read_in_full(conn, tmp_path, monkeypatch):
+    """The real detector decides; recognition is faked, so the test shows which images reach it."""
+    Image.new("RGB", (1600, 1200), (90, 140, 70)).save(tmp_path / "garden.jpg")
+    note = Image.new("RGB", (1600, 1200), "white")
+    ImageDraw.Draw(note).text((80, 500), "Electricity bill, amount due 1200", fill="black", font=ImageFont.load_default(size=60))
+    note.save(tmp_path / "note.png")
+    full = []
+    monkeypatch.setattr(ocr, "read", lambda data: full.append(data) or ("Electricity bill, amount due 1200", []))
+    assert scan.scan(conn, tmp_path)["indexed"] == 2
+    assert len(full) == 1 and search(conn, "electricity", mode="bm25")[0].name == "note.png"
+    assert conn.execute("SELECT status FROM files WHERE path LIKE '%garden.jpg'").fetchone()[0] == "indexed"
 
 
 def test_scanning_one_folder_leaves_a_sibling_with_the_same_prefix_alone(conn, tmp_path):
