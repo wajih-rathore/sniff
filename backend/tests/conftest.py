@@ -33,6 +33,7 @@ def own_database(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "data" / "test.db")
     monkeypatch.setattr(config, "MODELS_DIR", tmp_path / "models")
     monkeypatch.delenv("SNIFF_AI", raising=False)
+    monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)  # a developer's gateway would redirect the SDK's requests
 
 
 @pytest.fixture
