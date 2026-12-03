@@ -8,7 +8,7 @@ Any total, count or date range is computed by code, never by a model, so no sect
 
 ## 1. OCR
 
-- **Model.** RapidOCR (`rapidocr-onnxruntime` 1.4.4, `backend/uv.lock`) running the PP-OCR models it ships with: `ch_PP-OCRv4_det_infer.onnx`, `ch_ppocr_mobile_v2.0_cls_infer.onnx` and `ch_PP-OCRv4_rec_infer.onnx` (read from the installed package; `rapidocr-onnxruntime` is not pinned in `backend/pyproject.toml`, the lock file pins it). Runtime: `onnxruntime` 1.32.0 on every platform except Intel macOS, where `pyproject.toml` caps it below 1.24 and the lock file has 1.23.2. Licence: Apache-2.0.
+- **Model.** RapidOCR (`rapidocr-onnxruntime` 1.4.4, `backend/uv.lock`) with the text detector it ships with (`ch_PP-OCRv4_det_infer.onnx`) and PP-OCRv5's English text reader (`en_PP-OCRv5_rec_mobile.onnx` with `ppocrv5_en_dict.txt`, RapidOCR v3.10.0 model files, sha256 in `backend/sniff/desktop.py`), downloaded on the first run; without them it falls back to the PP-OCRv4 reader it ships (`ch_PP-OCRv4_rec_infer.onnx`). The angle classifier is off (read from the installed package; `rapidocr-onnxruntime` is not pinned in `backend/pyproject.toml`, the lock file pins it). Runtime: `onnxruntime` 1.32.0 on every platform except Intel macOS, where `pyproject.toml` caps it below 1.24 and the lock file has 1.23.2. Licence: Apache-2.0.
 - **Purpose.** Text from scans, photos and PDF pages with no text layer (fewer than 20 characters). The boxes are kept so `verify.py` can check that a label and its value sit on the same line.
 - **Data it sees.** One image or page at a time, on this computer. Nothing is sent anywhere.
 - **Evaluation** (character error rate, lower is better; it does not depend on the AI setting):
