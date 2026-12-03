@@ -201,6 +201,32 @@ def test_amount_due_is_money_and_due_alone_is_a_date(docs, question, field):
     assert ask.rules(docs, question.lower(), TODAY).field == field
 
 
+@pytest.mark.parametrize("question, field", [
+    ("What institution issued Sara's degree?", "institution"),
+    ("Which college awarded Sara Khan's diploma?", "institution"),
+    ("Which university issued Sara's transcript?", "institution"),
+    ("What programme is on Sara's transcript?", "program"),
+    ("What name is on the certificate issued in 2024?", "holder_name"),
+    # the noun after what/which names no field: the other words decide, as before
+    ("When was Sara's degree issued?", "issue_date"),
+    ("What date was Sara's degree issued?", "issue_date"),
+    ("What is the issue date of Sara's degree?", "issue_date"),
+    ("Which ID card expires next?", "expiry_date"),
+    ("When is the electricity bill for February 2026 due?", "due_date"),
+])
+def test_the_noun_after_what_or_which_names_the_field(docs, question, field):
+    assert ask.rules(docs, question, TODAY).field == field
+
+
+def test_what_institution_issued_answers_the_institution(docs, add_doc, monkeypatch):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    add_doc("/x/degree_sara.pdf", "certificate", {"holder_name": "Sara Khan", "title": "BSc Computer Science",
+                                                  "institution": "Northfield College", "issue_date": "2024-07-01"})
+    a = ask.ask(docs, "What institution issued Sara's degree?", today=TODAY)
+    assert a.answer == "Northfield College (degree_sara.pdf), from the newest document (2024-07-01)."
+
+
 def test_names_are_matched_against_the_indexed_facts(docs, add_doc, monkeypatch):
     from sniff.ai import llm
     monkeypatch.setattr(llm, "chat_json", no_model)
