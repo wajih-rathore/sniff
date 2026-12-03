@@ -127,7 +127,22 @@ on `test`; schema-valid >= 98% is met; Recall@5 >= 0.85 and >= 80% correct answe
 
 ### 3.4 Comparison of alternatives
 
-TBD: chat models on dev (AI off, Qwen3.5-0.8B, Gemma 3 1B, Qwen3-1.7B, Qwen3-8B reference). Already measured: OCR engines
+Chat models on the 72 dev documents (`eval/run_fastindex.py run --split dev --mode fast`, one at a time on the VM,
+results in `eval/results/models-vm/`). The model fills only the fields the rules missed; it is called for 22% of
+documents.
+
+| Setting | Type accuracy | Field accuracy | Fields filled | Precision | s/doc mean (p95) |
+|---|---|---|---|---|---|
+| AI off (rules only) | 1.000 | 0.932 | 0.841 | 0.997 | 0.04 (0.12) |
+| Qwen3.5-0.8B (Q8_0, 812 MB) | 0.986 | 0.965 | 0.881 | 0.989 | 1.94 (7.2) |
+| Gemma 3 1B (Q4_K_M) | 0.958 | 0.935 | 0.853 | 0.986 | 4.11 (23.5) |
+| Qwen3-1.7B (Q4_K_M, 1.36 GB, shipped) | 1.000 | 0.960 | 0.876 | 0.989 | 1.90 (7.9) |
+| Qwen3-8B (Q4_K_M, 5.2 GB, reference) | 1.000 | 0.960 | 0.876 | 0.989 | 5.88 (26.5) |
+
+The stronger reference model adds nothing over Qwen3-1.7B on these documents, at three times the time. By the
+selection rule (the simplest option within 2 points of the best), both Qwen models qualify and the smaller Qwen3.5-0.8B
+would be chosen; Qwen3-1.7B stays shipped until the switch is confirmed on test. Gemma 3 1B is slower and, on types,
+weaker. Also measured: OCR engines
 (RapidOCR PP-OCRv4 0.207 CER against Tesseract 0.412 on test; PP-OCRv5 mobile and server on dev), retrieval
 configurations (table above), embeddings (all-MiniLM against EmbeddingGemma, `eval/run_embeddings.py`), type
 classifier against keyword rules, rules against regex baselines.
