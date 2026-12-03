@@ -353,6 +353,53 @@ def test_the_router_cannot_choose_the_kind_of_card():
     assert "card" not in Route.model_json_schema()["$defs"]["Filters"]["properties"]  # code reads it from the question
 
 
+# ---------- "How I read your question", under every facts answer ----------
+@pytest.mark.parametrize("question, reading", [
+    ("How much is my gas bill?", "the amount due on the latest gas utility bill"),
+    ("When does Sara's ID card expire?", "the expiry date on Sara's national identity card"),
+    ("When does Hina Raza's student card expire?", "the expiry date on Hina Raza's student card"),
+    ("How much did we spend on electricity in 2026?", "the total current charges on electric utility bills in 2026"),
+    ("How many ID cards do I have?", "the number of ID cards"),
+    ("Which ID card expires next?", "the next expiry date on ID cards"),
+    ("What expires between 1 December 2026 and 31 January 2027?", "the expiry date on each document from 1 December 2026 to 31 January 2027"),
+    ("How much do I owe for gas?", "the amount still unpaid on gas utility bills"),
+    ("What is the total on the TechNest Electronics receipt dated 26 Jan 2026?",
+     "the total amount on the latest Technest Electronics receipt dated 26 January 2026"),
+    ("When does Zara's ID card expire?", "the expiry date on Zara's national identity card"),  # also when nothing matches
+])
+def test_every_facts_answer_says_how_the_question_was_read(cards, add_doc, monkeypatch, question, reading):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    add_doc("/x/technest.pdf", "receipt", {"merchant": "TechNest Electronics", "date": "2026-01-26", "total_amount": "45000.0"})
+    a = ask.ask(cards, question, today=TODAY)
+    assert a.route == "facts" and a.reading == reading
+    assert not any(w in a.reading for w in ("op", "doc_type", "_", "route"))  # no jargon
+
+
+def test_the_launchers_stream_carries_the_reading(docs, monkeypatch):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = dict(ask.ask_stream(docs, "How much is my gas bill?", today=TODAY))["answer"]
+    assert a.reading == "the amount due on the latest gas utility bill"
+
+
+def test_the_reading_names_the_time_in_words():
+    r = Route(route="facts", doc_type="receipt", field="total_amount", op="max", filters=Filters(month="march 2026"))
+    assert ask.reading(r) == "the highest total amount on receipts in March 2026"
+    r = Route(route="facts", doc_type="insurance_policy", field="end_date", op="min", filters=Filters(holder="Bilal", period="last_year"))
+    assert ask.reading(r) == "the earliest end date on Bilal's insurance policies last year"
+    r = Route(route="facts", doc_type="bank_statement", field="total_credits", op="sum", filters=Filters(provider="Orchard", date_to="March 2025"))
+    assert ask.reading(r) == "the total money paid in on Orchard bank statements up to 31 March 2025"
+
+
+def test_a_written_answer_has_no_reading(docs, monkeypatch):
+    from sniff.ai import llm
+    text_doc(docs, "C:/d/brownies.txt", "Chocolate brownies. Bake at 175 C for 25 minutes.")
+    monkeypatch.setattr(llm, "chat", lambda messages, **kw: "At 175 C [1].")
+    a = ask.ask(docs, "How hot should the oven be for the brownies?", today=TODAY)
+    assert a.route == "search" and a.reading == ""
+
+
 def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     from sniff.ai import llm
     slip = Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(year=2023, provider="NADRA"))
