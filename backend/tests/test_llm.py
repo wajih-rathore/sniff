@@ -1,4 +1,8 @@
 """Prompt-injection hardening: how document text is wrapped before it reaches the model."""
+import json
+
+import pytest
+
 from sniff import ask
 from sniff.ai import llm
 
@@ -41,3 +45,24 @@ def test_clean_drops_thinking_even_without_the_opening_tag():
     assert llm.clean("<think>hmm</think>\n\n3 eggs [1].") == "3 eggs [1]."
     assert llm.clean("</think>\n\n3 eggs [1].") == "3 eggs [1]."  # seen from Qwen3 on the dev questions, 27 Nov
     assert llm.clean("3 eggs [1].") == "3 eggs [1]."
+
+
+def test_every_model_call_is_logged_with_prompt_version_latency_and_error(monkeypatch):
+    from sniff import config
+    from sniff.ai import classify  # noqa: F401  registers its prompt
+    replies = iter([("{}", (120, 4)), RuntimeError("server down")])
+
+    def fake(self, messages, **kw):
+        r = next(replies)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    monkeypatch.setattr(llm.Local, "chat", fake)
+    msgs = llm.document_message([(1, "ELECTRICITY BILL")], classify.PROMPT)
+    llm.chat(msgs, p=llm.Local())
+    with pytest.raises(RuntimeError):  # a local error still reaches the caller
+        llm.chat(msgs, p=llm.Local())
+    ok, bad = [json.loads(x) for x in (config.DATA_DIR / llm.LOG).read_text(encoding="utf-8").splitlines()]
+    assert ok["prompt"].startswith("classify@") and ok["provider"] == "local" and ok["tokens_in"] == 120
+    assert ok["cost_usd"] == 0.0 and ok["error"] is None and ok["ms"] >= 0
+    assert bad["error"] and "ELECTRICITY" not in json.dumps(bad)  # no document text in the log

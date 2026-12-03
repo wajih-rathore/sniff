@@ -15,6 +15,7 @@ PROMPT = """Extract these fields from the {doc_type} document above:
 Copy each value exactly as it is printed, including dates and amounts (for example "21.03.2003", "Rs. 4,320/-", "July 2026").
 Use null for any field that is not in the document. Do not guess or calculate.
 Reply with JSON only."""
+llm.PROMPTS["extract"] = PROMPT
 
 
 # a printed value is a few tokens; the cap stops a small model that starts repeating itself inside a string
