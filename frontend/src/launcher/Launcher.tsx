@@ -35,7 +35,8 @@ type SRow = { id: string; head?: string; icon?: LucideIcon; tile?: ReactNode; t:
 
 const EXPIRY = ['expiry_date', 'warranty_until', 'end_date']
 const ACTION_DATES = [...EXPIRY, 'due_date'] // ACTION_DATE_FIELDS in schemas.py: dates a reminder can be made for
-const msg = (e: unknown) => (e as Error)?.message ?? String(e)
+const msg = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
+  ? "Sniff's background service is not answering. Quit Sniff from the tray and open it again" : (e as Error)?.message ?? String(e)
 const plain = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? money(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDay(v) : v) // a stored value as people read it
 const mb = (n: number) => Math.round(n / 1e6).toLocaleString('en-US') // megabytes, as the first-run screen counts them
 const words = (q: string) => q.toLowerCase().split(/\W+/).filter((w) => w.length > 1)
@@ -217,7 +218,7 @@ export default function Launcher() {
         const h = await api.search(query)
         if (id === seq.current) setHits(h)
       } catch (e) {
-        if (id === seq.current) { setHits([]); fail('search')(e) }
+        if (id === seq.current) { setHits(null); fail('search')(e) } // not [], which would say no files match
       }
       if (id === seq.current) setBusy(false)
     }, 120)
