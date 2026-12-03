@@ -97,7 +97,7 @@ def test_off_by_default_and_nothing_is_called(conn, monkeypatch):
     add_chunks(conn, "The recipe needs 3 eggs.")
     monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("other")[:k])
     a = ask.ask(conn, "what does the recipe say?")
-    assert a.route == "none" and a.answer.startswith("AI is off. A written answer needs AI.") and a.sources
+    assert a.route == "none" and a.answer.startswith("AI is off. Sniff needs AI to write an answer") and a.sources
 
 
 # ---------- what leaves the laptop ----------
@@ -181,7 +181,7 @@ def test_a_failed_call_keeps_the_rules_facts(conn, sent, monkeypatch, reply):
     monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("other")[:k])
     use(conn, "openai", allow=["other"])
     a = ask.ask(conn, "what does the recipe say?")
-    assert a.route == "none" and "A written answer needs AI" in a.answer
+    assert a.route == "none" and "Sniff needs AI to write an answer" in a.answer
     events = list(ask.ask_stream(conn, "what does the recipe say?"))
     assert events[-1][0] == "answer" and events[-1][1].route == "none"
 
