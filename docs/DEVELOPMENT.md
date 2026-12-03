@@ -27,7 +27,7 @@ cd ..
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 ```
 
-Open http://localhost:5173, type `/watch`, press Enter, then type a folder path and press Enter. Sniff indexes it and keeps it up to date. Type `/` to see the other commands. The index is `.sniff/sniff.db`; set `SNIFF_DB` to use another file. `VITE_MOCK=1 npm run dev` runs the UI on fixture data, without the back end.
+Open http://localhost:5173 and choose **Add a folder…** (or Settings > Add folder): pick one of the suggested folders, or type a path and press Enter. Sniff indexes it and keeps it up to date. The home list links Overview, Review facts and Settings; typing `/` lists them too. The index is `.sniff/sniff.db`; set `SNIFF_DB` to use another file. `VITE_MOCK=1 npm run dev` runs the UI on fixture data, without the back end.
 
 To start the parts by hand (for example on another OS), these are the commands `dev.ps1` runs. If a chat server
 already answers on 8080 (the first line), the API uses it and never stops it:
