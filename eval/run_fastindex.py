@@ -7,6 +7,8 @@
     uv run python ../eval/run_fastindex.py window  --split dev     # gold values inside the candidate-line window
     uv run python ../eval/run_fastindex.py run --split dev --mode today|fast [--llm-url URL --llm-model NAME]
     uv run python ../eval/run_fastindex.py run --split dev --mode off   # AI off, as on a new install: no model
+    uv run python ../data/hard/make_hard.py --split dev --variants cutoff photo   # then, on its cut-off and photo copies:
+    uv run python ../eval/run_fastindex.py prepare --split hard-dev --synth ../data/hard/out-dev   # and run with the same --synth
 
 `prepare` runs phase 1 (read, OCR, chunk, embed) once per document into .sniff/fast-<split>.db, so the queue holds
 each document's pages and layout boxes. The other steps work from that copy and never read the files again; `run`
@@ -205,12 +207,14 @@ def guesses(split: str, floors=(0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)) -> None:
     save(f"fastindex_guess_{split}", out, rows)
 
 
-def run(split: str, mode: str, name: str, limit: int | None = None) -> None:
+def run(split: str, mode: str, name: str, limit: int | None = None, synth: Path | None = None) -> None:
     """Phase 2 on every prepared document, timed per document, through the real read_facts.
     today: the chat model classifies and reads every field from the whole document (the pipeline before this work).
     fast:  classifier first (model only on abstain), rules first (model only for missing required fields, on the window).
     off:   AI off, as on a new install: the classifier and the rules only, no model call.
-    Records the model calls, their tokens and llama-server's own timings, then scores type and fields."""
+    Records the model calls, their tokens and llama-server's own timings, then scores type and fields, the verified
+    facts (precision: right among verified; recall: verified among right) and, for cut-off copies made by
+    data/hard/make_hard.py, how many of the fields that were cut away still got a stored value."""
     from sniff import config
     from sniff.ai import classify, extract, llm, server
 
@@ -241,7 +245,8 @@ def run(split: str, mode: str, name: str, limit: int | None = None) -> None:
         real = extract.extract
         extract.extract = lambda doc_type, pages, boxes=None, fill_gaps=True: real(doc_type, pages, boxes, rules_first=False)
     ds = docs(split, conn)[:limit] if limit else docs(split, conn)
-    per_doc, rows, type_rows, fails = [], [], [], []
+    cut = {g["file"]: g.get("cut", []) for g in gold_rows(synth, split)} if synth else {}
+    per_doc, rows, type_rows, fails, c = [], [], [], [], Counter()
     for i, d in enumerate(ds, 1):
         before = len(calls)
         t = time.perf_counter()
@@ -251,10 +256,20 @@ def run(split: str, mode: str, name: str, limit: int | None = None) -> None:
         mine = calls[before:]
         r = conn.execute("SELECT doc_type, error FROM files WHERE id=?", (d["file_id"],)).fetchone()
         pred_type = r["doc_type"] or "other"
-        facts = {f["field"]: f["value"] for f in conn.execute("SELECT field, value FROM facts WHERE file_id=?", (d["file_id"],))}
+        got = {f["field"]: f for f in conn.execute("SELECT field, value, status FROM facts WHERE file_id=?", (d["file_id"],))}
+        facts = {k: f["value"] for k, f in got.items()}
         type_rows.append((d["type"], pred_type))
+        c["cut"] += len(cut.get(d["file"], []))
+        c["cut_filled"] += sum(f in got for f in cut.get(d["file"], []))
         if d["type"] in FIELDS:
             rows.append((d["type"], d["fields"], facts if pred_type == d["type"] else {}))
+            for f, gv in d["fields"].items():
+                if f in got and pred_type == d["type"]:
+                    ok, v = same_value(got[f]["value"], gv), got[f]["status"] == "verified"
+                    c["verified"] += v
+                    c["verified_ok"] += v and ok
+                    c["right"] += ok
+                    c["right_verified"] += v and ok
             fails += [{"file": d["file"], "format": d["format"], "field": f"{d['type']}.{f}", "gold": gv, "pred": facts.get(f) if pred_type == d["type"] else None}
                       for f, gv in d["fields"].items() if not same_value(facts.get(f) if pred_type == d["type"] else None, gv)]
         if pred_type != d["type"]:
@@ -268,6 +283,9 @@ def run(split: str, mode: str, name: str, limit: int | None = None) -> None:
     out = {"split": split, "mode": mode, "model": name, "docs": len(per_doc),
            "type_accuracy": round(sum(g == p for g, p in type_rows) / len(type_rows), 3),
            **{f"fields_{k}": v for k, v in score_fields(rows)["all"].items()},
+           "verified_precision": round(c["verified_ok"] / c["verified"], 3) if c["verified"] else None,
+           "verified_recall": round(c["right_verified"] / c["right"], 3) if c["right"] else None,
+           "cut_fields": c["cut"], "cut_fields_filled": round(c["cut_filled"] / c["cut"], 3) if c["cut"] else None,
            "seconds_per_doc": {"mean": round(sum(secs) / len(secs), 2), "p50": pct(.5), "p95": pct(.95)},
            "model_calls_per_doc": round(sum(x["calls"] for x in per_doc) / len(per_doc), 2),
            "docs_without_model": round(sum(x["calls"] == 0 for x in per_doc) / len(per_doc), 3),
@@ -349,4 +367,4 @@ if __name__ == "__main__":
     elif a.step == "run":
         from common import use_llm
         use_llm(a.llm_url, a.llm_model)
-        run(a.split, a.mode, "ai-off" if a.mode == "off" else a.llm_model, a.limit)
+        run(a.split, a.mode, "ai-off" if a.mode == "off" else a.llm_model, a.limit, a.synth.resolve())
