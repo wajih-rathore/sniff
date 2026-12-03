@@ -165,7 +165,7 @@ Claude Cowork, Gemini in Drive & Cloud AI that reads your files & Paid; files le
 % 9 -----------------------------------------------------------------------------------------------
 \cardrow\begin{frame}{Where we are}
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.40\textwidth}
 \begin{itemize}\setlength\itemsep{2.5mm}
 \item \textbf{Shipped:} v0.1.0 installers for Windows, macOS and Linux; 46 MB first download.
 \item \textbf{Measured} on 593 labelled documents and 368 queries and questions; every number re-runs from a script
@@ -173,19 +173,19 @@ in the repository.
 \item \textbf{Open source}, MIT licence.
 \end{itemize}
 \end{column}
-\begin{column}{0.48\textwidth}
-\small
+\begin{column}{0.58\textwidth}
+\footnotesize
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}lr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Held-out documents, no cloud & \\
+On held-out documents & AI off & Local AI \\
 \midrule
-Document type accuracy & 0.926 \\
-Field accuracy (regex baseline 0.311) & 0.849 \\
-Verified values correct & 0.983 \\
-OCR error rate (Tesseract 0.412) & 0.207 \\
-Search Recall@5 (file names 0.005) & 0.761 \\
-Search time, median & 33 ms \\
+Document type accuracy & 0.926 & 0.992 \\
+Field accuracy (regex 0.311) & 0.849 & 0.937 \\
+Verified values correct & 0.983 & 0.983 \\
+Questions right (plain RAG 0.261) & 0.406 & 0.536 \\
+OCR error rate (Tesseract 0.412) & 0.207 & \\
+Search Recall@5 (file names 0.002) & 0.757 & \\
 \bottomrule
 \end{tabular}
 \end{column}
