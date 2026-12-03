@@ -15,7 +15,7 @@ The model only copies each value as it is printed ("21.03.2003", "Rs. 4,320/-").
 
 Calculations, Upcoming and reminders use the value in the facts table, so corrected and approved values are the ones used.
 
-A value is stored at all only if it is printed on the page and one of its field's labels is on the page too, next to it or anywhere else (an organisation name in the letterhead needs no label). Otherwise the model made it up, or read it for a field the page does not show (a cut-off page, or a field this document does not have), and it is dropped rather than stored for review, since calculations would still use it. The rules only take values next to their label, so this drops only values the model gave.
+A value is stored at all only if it is printed on the page. When none of its field's labels is on the page either (a label of 6 or more letters may differ by one misread letter, of 10 or more by two), it is also dropped if it is an amount (without its label a total cannot be told from a line item) or if it is printed next to another field's label (the model took that field's value, typically for a field cut off the page). Other values without any label of their own are kept for review, because OCR often loses the small labels on a photo of a card. Dropped values are not stored for review, since calculations would still use them. The rules only take values next to their label, so this drops only values the model gave.
 
 ## How "next to its label" is checked
 
