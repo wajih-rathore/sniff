@@ -47,6 +47,26 @@ def test_file_is_findable_before_its_facts_and_status_counts_the_queue(conn, tmp
     assert not api.search(conn, "electricity", mode="bm25")[0].reading
 
 
+def test_status_has_file_counts_and_time_left_for_a_progress_bar(conn, tmp_path, monkeypatch, drain):
+    for name in ("a.txt", "b.txt"):
+        (tmp_path / name).write_text(BILL + " " + name)
+    (tmp_path / "photo.png").write_bytes(b"not an image")  # read with OCR, last, and fails
+    monkeypatch.setattr(api, "STATUS", {"running": False, "seconds_left": None})
+    client, seen, real = TestClient(api.app), [], readers.read_layout
+    monkeypatch.setattr(readers, "read_layout", lambda p: seen.append(client.get("/index/status").json()) or real(p))
+    scan.scan(conn, tmp_path, status=api.STATUS)
+    guess = scan.GUESS
+    assert [s["files"] for s in seen] == [{"found": 3, "searchable": 0, "read": 0, "errors": 0},
+                                          {"found": 3, "searchable": 1, "read": 0, "errors": 0},
+                                          {"found": 3, "searchable": 2, "read": 0, "errors": 0}]
+    assert seen[0]["seconds_left"] == round(2 * guess[False] + guess[True])  # nothing timed yet: the first guesses
+    assert seen[1]["seconds_left"] < seen[0]["seconds_left"] and seen[2]["seconds_left"] == round(guess[True])
+    after = client.get("/index/status").json()
+    assert after["files"] == {"found": 3, "searchable": 2, "read": 0, "errors": 1} and after["seconds_left"] is None
+    drain()
+    assert client.get("/index/status").json()["files"]["read"] == 2
+
+
 def test_queue_resumes_after_restart(conn, tmp_path):
     for name in ("a.txt", "b.txt"):
         (tmp_path / name).write_text(BILL + " " + name)
@@ -116,6 +136,29 @@ def test_a_file_changed_while_its_facts_are_read_keeps_only_the_new_ones(conn, t
     conn.commit()
     assert conn.execute("SELECT count(*) FROM facts").fetchone()[0] == 0
     assert "attention" in json.loads(conn.execute("SELECT pages FROM queue").fetchone()[0])[0][1]  # the new version waits
+    other.close()
+
+
+def test_facts_read_while_a_better_copy_takes_over_go_to_that_copy(conn, tmp_path, monkeypatch, drain):
+    (tmp_path / "Backup").mkdir()
+    (tmp_path / "Bills").mkdir()
+    (tmp_path / "Backup" / "gas.txt").write_text(BILL)
+    scan.scan(conn, tmp_path)
+    fid = conn.execute("SELECT id FROM files").fetchone()[0]
+    other = db.connect()
+
+    def copied_meanwhile(pages):
+        f = tmp_path / "Bills" / "gas.txt"
+        f.write_text(BILL)  # the scan finds the copy outside Backup while the model reads the backup
+        scan.index_text(other, f, scan.sha256(f))
+        other.commit()
+        return "utility_bill"
+    monkeypatch.setattr(classify, "classify", copied_meanwhile)
+    assert scan.read_facts(conn, fid) is False  # the reading for the old row is dropped ...
+    conn.commit()
+    monkeypatch.setattr(classify, "classify", lambda pages: "utility_bill")
+    drain()  # ... and the moved queue row is read for the new document
+    assert [r[0] for r in conn.execute("SELECT f.path FROM facts JOIN files f ON f.id=facts.file_id")] == [str(tmp_path / "Bills" / "gas.txt")]
     other.close()
 
 
