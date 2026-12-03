@@ -57,9 +57,9 @@ MCP needs a source checkout. The installed app does not start the MCP server: it
 Needs Python 3.11 or 3.12 (not 3.13) with [uv](https://docs.astral.sh/uv/), and Node 22. These are the commands of `scripts/dev.ps1` and `docs/DEVELOPMENT.md`, written for a shell. `llama-server` (llama.cpp build b12628) goes in `models/llama/`; [INSTALL.md](INSTALL.md), "Run from source (Linux and macOS)", has the download and checksum steps.
 
 ```bash
-# 1. back end and the embedding model (46 MB). Add qwen3-1.7b (1.4 GB) only for AI on this laptop
+# 1. back end, the embedding model (46 MB) and the OCR text reader (8 MB). Add qwen3-1.7b (1.4 GB) only for AI on this laptop
 (cd backend && uv sync --python-preference only-managed)
-python3 eval/fetch_models.py all-minilm
+python3 eval/fetch_models.py all-minilm ocr-en ocr-en-dict
 
 # 2. embedding server on 8081 (leave it running)
 models/llama/llama-server -m models/all-minilm-l6-v2.gguf --embedding --port 8081 -c 2048 -b 2048 -ub 2048
@@ -85,10 +85,10 @@ Open http://localhost:5173, type `/settings`, press Enter, then choose **Add fol
 Put both files in `./models` first, from the repo root:
 
 ```bash
-python3 eval/fetch_models.py all-minilm qwen3-1.7b
+python3 eval/fetch_models.py all-minilm ocr-en ocr-en-dict qwen3-1.7b
 ```
 
-This gives `models/all-minilm-l6-v2.gguf` (46 MB) and `models/qwen3-1.7b-q4_k_m.gguf` (1.4 GB), the names the compose file expects. Then:
+This gives `models/all-minilm-l6-v2.gguf` (46 MB), the OCR text reader `models/en_PP-OCRv5_rec_mobile.onnx` with `models/ppocrv5_en_dict.txt` (8 MB), and `models/qwen3-1.7b-q4_k_m.gguf` (1.4 GB), the names the compose file expects. Then:
 
 ```bash
 docker compose up --build        # launcher on http://localhost:4173, API on http://127.0.0.1:8000

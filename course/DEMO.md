@@ -6,7 +6,7 @@ Every member presents one part and must be able to answer questions on all of it
 
 ## Before the slot (the day before)
 
-1. On the demo laptop, install the latest release, start Sniff once (it downloads the 46 MB search model), and in
+1. On the demo laptop, install the latest release, start Sniff once (it downloads 54 MB of search and OCR models), and in
    Settings > AI download "This laptop" (Qwen3-1.7B, 1.4 GB) and switch it on.
 2. Generate the documents: `cd backend && uv run python ../data/synth/generate.py --out ../data/synth/out --seed 7`.
    Add the folder `data/synth/out/test` in Settings > Add folder and let it finish (Overview shows the count; about an
