@@ -224,6 +224,7 @@ export async function mock(method: string, path: string, body?: unknown): Promis
   if (p === '/upcoming') return delay(upcoming())
   if (p === '/index/status') return delay({ queued: 0, running: false }, 50)
   if (p === '/model') return delay({ ready: !loading, starting: loading }, 50)
+  if (p === '/model/warm') return delay({ warming: false }, 20)
   if (p === '/watch') {
     const folder = (body as { folder?: string } | undefined)?.folder ?? ''
     if (method === 'POST' && !watched.includes(folder)) { watched = [...watched, folder]; counts![folder] = { files: 0, errors: 0, waiting: 0 } }
