@@ -9,12 +9,14 @@ import calendar
 import re
 import sqlite3
 from datetime import date
+from itertools import dropwhile, islice, takewhile
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
+from pydantic.json_schema import SkipJsonSchema
 
-from . import ai_settings, db, records, verify
+from . import ai_settings, db, records, titles, verify
 from .ai import llm
 from .schemas import EXPIRY_FIELDS, FACT_MODELS, FIELDS, HOLDER_FIELDS, ORG_FIELDS, Alternative, Answer, Conflict, Source
 from .search import STOP, search
@@ -32,6 +34,7 @@ class Filters(BaseModel):
     date_to: str | None = None
     period: Period | None = None  # relative periods; code turns them into dates
     of_document: bool | None = None  # the time names the document ("the November bill"), not the date asked for
+    card: SkipJsonSchema[str | None] = None  # the kind of ID card (CARDS); read by code from the question, never by the model
 
 
 class Route(BaseModel):
@@ -149,6 +152,8 @@ def repair(question: str, r: Route) -> Route:
     if r.doc_type == "utility_bill" and r.field in ("amount_due", "current_charges") and r.op in ("sum", "list", None) and not timed \
             and not TOTAL_WORDS & words:
         r.op, r.field = "latest", "amount_due"
+    if r.op == "sum" and re.search(ONE_TOTAL, q):
+        r.op = "latest"
     return r
 
 
@@ -208,17 +213,29 @@ MAIN_FIELD = {"utility_bill": "amount_due", "receipt": "total_amount", "fee_vouc
               "tenancy_agreement": "monthly_rent", "offer_letter": "monthly_salary", "bank_statement": "closing_balance",
               "transcript": "cgpa", "certificate": "title", "warranty_card": "warranty_until", "id_card": "expiry_date", "passport": "expiry_date"}
 SPENT = {"utility_bill": "current_charges"}  # what a total adds up, where it is not MAIN_FIELD (CALCULATIONS.md)
+# kinds of ID card: (words a question uses, words printed on the card). One person often has several: a national
+# identity card, a driving licence, a student or staff card. The first that matches wins, so a licence that prints the
+# holder's CNIC is still a licence.
+CARDS = {"driving licence": (r"licen[cs]e|driving", r"licen[cs]e"),
+         "student card": (r"student", r"student"),
+         "staff card": (r"staff|employee|\bwork\b", r"staff|employee"),
+         "national identity card": (r"\bcnic\b|\bnic\b|national|identity", r"national\s*identity|\bcnic\b")}
 COUNT = r"\bhow many\b|\bcount\b|\bnumber of\b"
 UNSUPPORTED = (r"\baverage\b|\bmean\b|\bdifference\b|\bdiffer\b|\b(?:go|goes|gone|went) (?:up|down)\b|\bincrease|\bdecrease|"
                r"how much (?:more|less)|\bminus\b|\bsubtract|\bdivide|per ?cent|percentage|\bratio\b")
 OWE = r"\bowe\b|outstanding|unpaid|still (?:have to |need to )?pay|need to pay"
 NEXT = r"\bnext\b(?!\s+(?:\d|few|couple|day|week|month|year))|\bsoonest\b"
 SUM = r"\btotals?\b|\bsum\b|add(?:ed)? up|altogether|all together|\bin all\b|combined|\bspen[dt]\b|spending|paid into|went out|paid out"
+ONE_TOTAL = r"\btotal (?:on|of|for) (?:the|this|that|my|our) (?:[\w'-]+ ){0,3}(?:receipt|bill|invoice|voucher|challan)\b"  # one document's own total
 PAID = r"how much (?:did|have|do) (?:i|we) (?:pay|paid)|how much (?:were|was|are|is) (?:my|our)\b"  # "How much were my bills in November?"
 LATEST = r"\blatest\b|\bnewest\b|most recent|\bcurrent(?:ly)?\b|\bnow\b|\blast (?!\d|few|day|week|month|year)"
 LIST = r"^\s*(?:list|show)\b|\blist\b|\bshow\b|\bwhich\b|\bwhat are\b|\bwhat \w+ (?:do|does|did|has|have) \w+ (?:have|got|been)\b"
 LOOKUP = r"how much (?:is|was)|what(?:'s| is| was)|\bwho\b|\bwhen\b|\bwhere\b"
 DOCS = r"documents?|files?|things?|items?"
+# what a count can count: documents, by any of their names ("How many kWh, units, days or items" is a number on a page)
+DOC_NOUN = (r"documents?|files?|things?|bills?|receipts?|purchases?|invoices?|cards?|ids?|cnics?|licen[cs]es?|passports?|"
+            r"certificates?|diplomas?|degrees?|courses?|transcripts?|statements?|warrant(?:y|ies)|offers?|letters?|"
+            r"polic(?:y|ies)|agreements?|leases?|vouchers?|challans?")
 # words in company names that say nothing about which company: "insurance" must not pick one insurer
 GENERIC = {"ltd", "limited", "pvt", "private", "company", "inc", "the", "and", "for", "bank", "insurance", "assurance", "takaful",
            "university", "college", "institute", "school", "academy", "supply", "electric", "electricity", "gas", "internet", "water"}
@@ -254,9 +271,11 @@ def when(q: str, today: date) -> dict:
             a = f"{a} {y[0]}"  # "from January to March 2025"
         if read_day(a) and read_day(b, end=True):
             return {"date_from": a, "date_to": b}
-    day = rf"(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{4}})?|\d{{4}}"
+    day = rf"{DATES}|(?:\d{{1,2}}\s+)?(?:{MONTHS})(?:\s+\d{{4}})?|\d{{4}}"
     if m := re.search(rf"\b(before|until|till|by|after|since)\s+({day})\b", q):
         return {"date_to" if m[1] in ("before", "until", "till", "by") else "date_from": m[2]}
+    if (m := re.search(DATES, q)) and verify.parse_date(m[0].replace(",", " ")):
+        return {"date_from": m[0], "date_to": m[0]}  # one day ("dated 26 Jan 2026"), not its month or year
     if m := re.search(rf"\b({MONTHS})(?:\s+(\d{{4}}))?\b", q):
         if m[2]:
             return {"month": f"{m[1]} {m[2]}"}
@@ -299,8 +318,44 @@ def names(conn: sqlite3.Connection, question: str) -> dict | None:
     return out
 
 
+def counts_documents(q: str) -> bool:
+    """Does "how many" count documents? One of the next three words, before a small word or a name ("Sara's"), must
+    name one: "How many unpaid gas bills?" is a count; "How many kWh did we use?" and "How many days until Sara's ID
+    card expires?" ask for a number a page states."""
+    if not (m := re.search(COUNT, q)):
+        return False
+    words = dropwhile(lambda w: w in STOP | {"all", "up"}, re.findall(r"[a-z']+", q[m.end():]))  # "how many of my bills"
+    noun = takewhile(lambda w: w not in STOP and not w.endswith("'s"), words)
+    return any(re.fullmatch(DOC_NOUN, w) for w in islice(noun, 3))
+
+
+def card_asked(q: str, holder: str | None) -> str | None:
+    """The kind of ID card the question asks about. "Zainab Malik's ID card" is her national identity card, not her
+    student card; "Which ID card expires next?" or "How many ID cards..." names no one card and means every kind."""
+    kind = next((k for k, (asked, _) in CARDS.items() if re.search(asked, q)), None)
+    return kind or ("national identity card" if holder and re.search(r"\bid card\b", q) else None)
+
+
+def card_kind(conn: sqlite3.Connection, d: records.Doc) -> str | None:
+    """The kind of ID card a document is: the title printed on it, else a national identity card if its number is in
+    CNIC form (#####-#######-#)."""
+    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=?", (d.id,))).lower()
+    return next((k for k, (_, printed) in CARDS.items() if re.search(printed, text)),
+                "national identity card" if verify.CNIC.fullmatch(d.get("id_number") or "") else None)
+
+
+def asked_noun(q: str) -> list[tuple[str, str]]:
+    """The FIELD_WORDS that the word right after "what" or "which" names. "What institution issued Sara's degree?" asks
+    for the institution, though "issued" comes earlier in FIELD_WORDS. A small word or a document type there ("what is",
+    "which bank statement") names no field."""
+    m = re.search(r"\b(?:what|which) ([a-z]+)", q)
+    if not m or m[1] in STOP or any(re.search(p, m[1]) for _, p in TYPE_WORDS):
+        return []
+    return [(p, f) for p, f in FIELD_WORDS if re.search(p, m[1])]
+
+
 def field_for(q: str, doc_type: str | None) -> str | None:
-    for pattern, field in FIELD_WORDS:
+    for pattern, field in asked_noun(q) + FIELD_WORDS:
         if not re.search(pattern, q):
             continue
         if field == "who":
@@ -332,7 +387,7 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         doc_type = None  # "When does the Sunwave warranty run out?": receipts carry warranties too
     hint = field_for(q, doc_type)
     is_bill = doc_type == "utility_bill"
-    if re.search(COUNT, q) and (doc_type or re.search(DOCS, q)):
+    if counts_documents(q) and (doc_type or re.search(DOCS, q)):
         op, field = "count", hint if hint in EXPIRY_FIELDS + ("due_date",) else next(iter(FIELDS[doc_type])) if doc_type else "expiry_date"
     elif re.search(OWE, q) and is_bill:
         op, field = "outstanding", "amount_due"
@@ -344,6 +399,8 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         op, field = "list", hint
     elif hint == "due_date":
         op, field = "latest", hint
+    elif re.search(ONE_TOTAL, q):  # "the total on the TechNest receipt": that receipt's total, not a sum of receipts
+        op, field = "latest", MAIN_FIELD.get(doc_type)
     elif re.search(SUM, q) or (re.search(PAID, q) and (period or not is_bill)):
         op, field = "sum", hint or SPENT.get(doc_type) or MAIN_FIELD.get(doc_type)
     elif re.search(LATEST, q):
@@ -356,8 +413,9 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         return None
     if period and field == "due_date" and re.search(BILL_OF, q):
         period["of_document"] = True  # "the November 2025 gas bill": November is the bill's month, not its due date
+    card = card_asked(q, found.get("holder")) if doc_type == "id_card" else None
     r = Route(route="facts", doc_type=doc_type, field=field, op=op,
-              filters=Filters(holder=found.get("holder"), provider=found.get("provider"), **period))
+              filters=Filters(holder=found.get("holder"), provider=found.get("provider"), card=card, **period))
     return r if field and valid(r) else None
 
 
@@ -373,6 +431,16 @@ def by_rules(conn: sqlite3.Connection, question: str, today: date) -> Route | No
     return None
 
 
+def mentions(q: str, r: Route) -> bool:
+    """Does the question name the field or the document type the model chose, in any wording (FIELD_WORDS, TYPE_WORDS,
+    or a word of its name)? "What is the first item on the meeting agenda?" once came back as an insurance premium."""
+    same = {"who": set(WHO.values()), "expiry": set(EXPIRY_FIELDS)}
+    said = [p for p, f in FIELD_WORDS if r.field in same.get(f, {f})] + [rf"\b{w}" for w in (r.field or "").split("_") if len(w) > 3]
+    if r.doc_type:
+        said += [dict(TYPE_WORDS)[r.doc_type]] + [rf"\b{w}" for w in r.doc_type.split("_") if len(w) > 2]
+    return any(re.search(p, q) for p in said)
+
+
 def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Route, str]:
     """Rules first; the model router only when they cannot fill the query. Names and times the model left out but
     code found in the question are put back. Without a model the question goes to search."""
@@ -382,20 +450,27 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
         r = route(question)
     except (llm.Unavailable, ValidationError):  # no model, or no valid reply after the retries
         return Route(route="search"), "rules"
+    if r.op == "count" and not counts_documents(question.lower()):
+        return Route(route="search"), "model"  # "How many kWh did we use?": a number on a bill, not a count of bills
+    if r.route == "facts" and not mentions(question.lower(), r):
+        return Route(route="search"), "model"  # a query no word of the question asks for: no answer beats a wrong one
     if r.route == "facts" and (found := names(conn, question)):
         f = r.filters
         f.holder, f.provider = f.holder or found.get("holder"), f.provider or found.get("provider")
-        if not (f.year or f.month or f.date_from or f.date_to or f.period):
-            for k, v in when(question.lower(), today).items():
+        t = when(question.lower(), today)
+        one_day = "date_from" in t and t["date_from"] == t.get("date_to")  # "dated 26 Jan 2026" beats the model's 2026
+        if one_day or not (f.year or f.month or f.date_from or f.date_to or f.period):
+            f.year = f.month = f.period = None
+            for k, v in t.items():
                 setattr(f, k, v)
+    r.filters.card = card_asked(question.lower(), r.filters.holder) if r.doc_type == "id_card" else None
     return r, "model"
 
 
 def needs_calc(question: str) -> bool:
     """A total, count, average or difference: only code may compute it, from facts. "How many eggs?" reads a page."""
     q = question.lower()
-    return bool(re.search(UNSUPPORTED, q) or re.search(SUM, q)
-                or (re.search(COUNT, q) and (re.search(DOCS, q) or any(re.search(p, q) for _, p in TYPE_WORDS))))
+    return bool(re.search(UNSUPPORTED, q) or re.search(SUM, q) or counts_documents(q))
 
 
 def cannot_calculate(conn, question: str) -> Answer:
@@ -418,6 +493,7 @@ def ask(conn: sqlite3.Connection, question: str, today: date | None = None) -> A
     r, how = understand(conn, question, today)
     if valid(r):
         a = answer_from_facts(conn, question, r, today)
+        a.reading = reading(r)
     elif needs_calc(question):
         a = cannot_calculate(conn, question)
     else:
@@ -517,7 +593,9 @@ def answer_from_facts(conn, question: str, r: Route, today: date) -> Answer:
     for side in res.disputed:
         for d in side:
             copies.setdefault(d.id, []).extend(x for x in side if x is not d)
-    ok = lambda d: keep(d, r, today, copies.get(d.id, []))
+    # another kind of card than the one asked about ("Zainab's CNIC", not her student card) is never counted
+    other_cards = {d.id for d in res.kept if r.filters.card and d.doc_type == "id_card" and card_kind(conn, d) != r.filters.card}
+    ok = lambda d: d.id not in other_cards and keep(d, r, today, copies.get(d.id, []))
     disputed = {d.id for side in res.disputed for d in side}
     base = [d for d in res.kept if d.id not in disputed]
     touched = [side for side in res.disputed if any(ok(d) for d in side)]
@@ -667,6 +745,68 @@ def _finish(question, used, text, note, query, res: records.Resolved) -> Answer:
                   unreviewed=unreviewed, conflicts=conflicts)
 
 
+# ---------- "How I read your question": the query in plain words, shown under every facts answer ----------
+# field and type names as the launcher shows them (label(), typeName()); these few say little on their own, so they
+# take the words of their FIELDS meaning
+READ_FIELDS = titles.FIELD_NAMES | {"date": "purchase date", "amount": "amount to pay", "total_credits": "money paid in",
+                                    "total_debits": "money paid out", "warranty_until": "warranty end date", "cgpa": "CGPA"}
+PERIODS = {"this_year": "this year", "last_year": "last year", "this_month": "this month", "last_month": "last month",
+           "next_30_days": "in the next 30 days", "next_90_days": "in the next 90 days"}
+
+
+def reading(r: Route) -> str:
+    """How the question was read, built by code from the query, so a user sees a misreading at once: "the amount due
+    on the latest Metro Gas utility bill", "the expiry date on Zainab Malik's national identity card"."""
+    f = r.filters
+    field = READ_FIELDS.get(r.field, (r.field or "").replace("_", " "))
+    kind = f.card or (titles.type_name(r.doc_type) if r.doc_type else "document")
+    owner = f"{_shown(f.holder)}'s " if f.holder else ""
+    brand = f"{_shown(f.provider)} " if f.provider else ""
+    many = owner + brand + (kind[:-1] + "ies" if kind.endswith("y") else kind + "s")
+    spec = FIELDS[r.doc_type].get(r.field) if r.doc_type else None
+    dated = spec is None or spec.kind in ("date", "month")  # across types the field is an expiry or due date
+    match r.op:
+        case "list":
+            what = f"the {field} on {owner + brand + kind if f.holder else 'each ' + brand + kind}"
+        case "latest":
+            what = f"the {field} on {owner + 'latest ' + brand + kind if f.holder else 'the latest ' + brand + kind}"
+        case "sum":
+            what = f"the {'' if field.startswith('total') else 'total '}{field} on {many}"
+        case "count":
+            what = f"the number of {many}"
+        case "min" | "max":
+            what = f"the {(('earliest', 'last') if dated else ('lowest', 'highest'))[r.op == 'max']} {field} on {many}"
+        case "next_expiring":
+            what = f"the next {field} on {many}"
+        case _:  # outstanding
+            what = f"the amount still unpaid on {many}"
+    return what + _time_read(f, dated and not f.of_document)
+
+
+def _shown(name: str) -> str:
+    return name.title() if name.islower() and name not in UTILITIES.values() else name  # "zainab malik"; "gas" stays
+
+
+def _day_read(text: str, end: bool = False) -> str:
+    iso = read_day(text, end)
+    return f"{int(iso[8:])} {calendar.month_name[int(iso[5:7])]} {iso[:4]}" if iso else text
+
+
+def _time_read(f: Filters, on_field: bool) -> str:
+    """The time filter in words, read the way date_range() reads it. One day is the document's date ("dated") unless
+    the asked field is itself a date."""
+    if f.date_from and f.date_from == f.date_to:
+        return f" {'on' if on_field else 'dated'} {_day_read(f.date_from)}"
+    if f.date_from or f.date_to:
+        return (f" from {_day_read(f.date_from)}" if f.date_from else "") + \
+            (f" {'to' if f.date_from else 'up to'} {_day_read(f.date_to, end=True)}" if f.date_to else "")
+    if f.month and (iso := read_day(f.month)):
+        return f" in {calendar.month_name[int(iso[5:7])]} {iso[:4]}"
+    if f.year:
+        return f" in {f.year}"
+    return f" {PERIODS[f.period]}" if f.period else ""
+
+
 def _conflict_text(c: Conflict) -> str:
     vals = " but ".join(f"{v.value} in {v.source.name}" for v in c.values)
     return f"the {c.field.replace('_', ' ')} for {c.key} is {vals}. Check which is right."
@@ -803,7 +943,7 @@ def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = Non
     today = today or date.today()
     r, how = understand(conn, question, today)
     if valid(r):
-        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how})
+        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how, "reading": reading(r)})
         return
     s = ai_settings.current()
     hits, messages = _search_prompt(conn, question, TOP, s)

@@ -201,6 +201,34 @@ def test_amount_due_is_money_and_due_alone_is_a_date(docs, question, field):
     assert ask.rules(docs, question.lower(), TODAY).field == field
 
 
+@pytest.mark.parametrize("question, field", [
+    ("What institution issued Sara's degree?", "institution"),
+    ("Which college awarded Sara Khan's diploma?", "institution"),
+    ("Which university issued Sara's transcript?", "institution"),
+    ("What programme is on Sara's transcript?", "program"),
+    ("What name is on the certificate issued in 2024?", "holder_name"),
+    # the noun after what/which names no field: the other words decide, as before
+    ("When was Sara's degree issued?", "issue_date"),
+    ("What date was Sara's degree issued?", "issue_date"),
+    ("What is the issue date of Sara's degree?", "issue_date"),
+    ("Which ID card expires next?", "expiry_date"),
+    ("When is the electricity bill for February 2026 due?", "due_date"),
+    ("Which bank statement shows the biggest balance?", "closing_balance"),  # a type after "which", not "which bank"
+    ("What monthly salary does the offer letter give?", "monthly_salary"),
+])
+def test_the_noun_after_what_or_which_names_the_field(docs, question, field):
+    assert ask.rules(docs, question, TODAY).field == field
+
+
+def test_what_institution_issued_answers_the_institution(docs, add_doc, monkeypatch):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    add_doc("/x/degree_sara.pdf", "certificate", {"holder_name": "Sara Khan", "title": "BSc Computer Science",
+                                                  "institution": "Northfield College", "issue_date": "2024-07-01"})
+    a = ask.ask(docs, "What institution issued Sara's degree?", today=TODAY)
+    assert a.answer == "Northfield College (degree_sara.pdf), from the newest document (2024-07-01)."
+
+
 def test_names_are_matched_against_the_indexed_facts(docs, add_doc, monkeypatch):
     from sniff.ai import llm
     monkeypatch.setattr(llm, "chat_json", no_model)
@@ -221,6 +249,165 @@ def test_when_reads_times_in_code():
     assert ask.when("may i see my receipts", today) == {}  # "may" is a month only next to a year
 
 
+def test_when_reads_one_day_as_that_day():
+    today = date(2026, 11, 30)
+    for q, day in [("the receipt dated 26 jan 2026", "26 jan 2026"), ("the receipt on 5 march 2026", "5 march 2026"),
+                   ("the receipt from 2026-01-26", "2026-01-26"), ("the receipt of january 26, 2026", "january 26, 2026"),
+                   ("the receipt dated 26/01/2026", "26/01/2026")]:
+        assert ask.when(q, today) == {"date_from": day, "date_to": day}, q
+    assert ask.when("bills before 26 jan 2026", today) == {"date_to": "26 jan 2026"}
+    assert ask.when("receipts since 5 march 2026", today) == {"date_from": "5 march 2026"}
+
+
+@pytest.fixture
+def receipts(docs, add_doc):
+    for day, total in [("2026-01-05", "12000.0"), ("2026-01-26", "45000.0"), ("2026-03-02", "8000.0")]:
+        add_doc(f"/x/technest_{day}.pdf", "receipt", {"merchant": "TechNest Electronics", "date": day, "total_amount": total})
+    add_doc("/x/mart_2026-01-26.pdf", "receipt", {"merchant": "Daily Needs Mart", "date": "2026-01-26", "total_amount": "900.0"})
+    return docs
+
+
+ONE_RECEIPT = "45,000 (technest_2026-01-26.pdf), from the newest document (2026-01-26)."
+
+
+@pytest.mark.parametrize("question", [
+    "What is the total on the TechNest Electronics receipt dated 26 Jan 2026?",
+    "How much was the TechNest receipt on 26 January 2026?",
+    "What was the total of the TechNest receipt from 2026-01-26?",
+    "Total on the TechNest receipt of January 26, 2026?",
+])
+def test_the_total_on_one_receipt_of_one_day_is_that_receipt(receipts, monkeypatch, question):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(receipts, question, today=TODAY)
+    assert a.answer == ONE_RECEIPT and a.query["op"] == "latest" and a.parser == "rules"
+
+
+def test_the_model_reading_one_day_as_its_year_is_corrected(receipts, monkeypatch):
+    from sniff.ai import llm
+    slip = Route(route="facts", doc_type="receipt", field="total_amount", op="sum", filters=Filters(provider="TechNest", year=2026))
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    a = ask.ask(receipts, "What is the total on the TechNest Electronics receipt dated 26 Jan 2026?", today=TODAY)
+    assert a.answer == ONE_RECEIPT and a.query["filters"]["year"] is None
+
+
+@pytest.mark.parametrize("question, answer", [  # totals over several receipts still add up
+    ("What did I spend at TechNest Electronics in January 2026?", "57,000 in total, from 2 documents."),
+    ("What is the total of my TechNest receipts in 2026?", "65,000 in total, from 3 documents."),
+    ("How much did I spend at TechNest in 2026?", "65,000 in total, from 3 documents."),
+])
+def test_totals_over_receipts_still_add_up(receipts, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    assert ask.ask(receipts, question, today=TODAY).answer == answer
+
+
+# ---------- a person's ID card is their national identity card, not their student card or licence ----------
+@pytest.fixture
+def cards(docs, add_doc):
+    def card(path, text, facts):
+        fid = add_doc(path, "id_card", facts)
+        docs.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 1, ?)", (fid, text))
+        docs.commit()
+    hina = {"name": "Hina Raza", "id_number": "44444-4444444-4", "date_of_birth": "1999-12-09"}
+    card("/x/hina_cnic.pdf", "REPUBLIC OF EASTLAND NATIONAL IDENTITY CARD Name HINA RAZA", hina | {"issue_date": "2017-01-20", "expiry_date": "2027-01-20"})
+    card("/x/hina_cnic_photo.jpg", "REPUBLIC OF EASTLAND NATIONALIDENTITY CARD Name HINA RAZA", hina | {"issue_date": "2018-03-03", "expiry_date": "2028-03-03"})
+    card("/x/hina_student.pdf", "Northfield College STUDENT CARD Name Hina Raza Roll No. 23L-3075",
+         {"name": "Hina Raza", "id_number": "23L-3075", "issue_date": "2023-09-01", "expiry_date": "2027-06-30"})
+    card("/x/bilal_licence.png", "DRIVING LICENCE Eastland Transport Authority Licence No. KHI-21-725642",
+         {"name": "Bilal Ahmed", "id_number": "KHI-21-725642", "expiry_date": "2026-12-14"})
+    card("/x/bilal_cnic.pdf", "REPUBLIC OF EASTLAND NATIONAL IDENTITY CARD Name BILAL AHMED",
+         {"name": "Bilal Ahmed", "id_number": "81004-5001148-1", "expiry_date": "2029-05-06"})
+    return docs
+
+
+@pytest.mark.parametrize("question", [
+    "When does Hina Raza's ID card expire?",
+    "What is the expiry date on Hina Raza's national identity card?",
+    "When was Hina Raza's identity card issued?",
+    "Until when is Hina Raza's CNIC valid?",
+    "Hina Raza ID card expiry date?",
+])
+def test_two_copies_of_a_persons_id_card_that_disagree_show_the_conflict(cards, monkeypatch, question):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(cards, question, today=TODAY)
+    assert a.conflicts and len(a.alternatives) == 2 and "Pick the right copy" in a.answer
+    assert {s.name for s in a.sources} == {"hina_cnic.pdf", "hina_cnic_photo.jpg"}  # not her student card
+    assert a.query["filters"]["card"] == "national identity card"
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("When does Hina Raza's student card expire?", "2027-06-30 (hina_student.pdf)."),
+    ("When does Bilal Ahmed's driving licence expire?", "2026-12-14 (bilal_licence.png)."),
+    ("When does Bilal Ahmed's ID card expire?", "2029-05-06 (bilal_cnic.pdf)."),
+    ("How many ID cards does Hina Raza have?", "2 documents."),  # every kind of card, her CNIC counted once
+    ("How many driving licences do I have?", "1 documents."),
+])
+def test_the_kind_of_card_asked_for_is_the_one_answered(cards, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    assert ask.ask(cards, question, today=TODAY).answer == answer
+
+
+def test_the_kind_of_card_is_read_from_whole_words():
+    assert ask.card_asked("when does hina raza's work id card expire?", "hina raza") == "staff card"
+    assert ask.card_asked("hina raza's id card from the network office?", "hina raza") == "national identity card"
+    assert ask.card_asked("which id card expires next?", None) is None
+
+
+def test_the_router_cannot_choose_the_kind_of_card():
+    assert "card" not in Route.model_json_schema()["$defs"]["Filters"]["properties"]  # code reads it from the question
+
+
+# ---------- "How I read your question", under every facts answer ----------
+@pytest.mark.parametrize("question, reading", [
+    ("How much is my gas bill?", "the amount due on the latest gas utility bill"),
+    ("When does Sara's ID card expire?", "the expiry date on Sara's national identity card"),
+    ("When does Hina Raza's student card expire?", "the expiry date on Hina Raza's student card"),
+    ("How much did we spend on electricity in 2026?", "the total current charges on electric utility bills in 2026"),
+    ("How many ID cards do I have?", "the number of ID cards"),
+    ("Which ID card expires next?", "the next expiry date on ID cards"),
+    ("What expires between 1 December 2026 and 31 January 2027?", "the expiry date on each document from 1 December 2026 to 31 January 2027"),
+    ("How much do I owe for gas?", "the amount still unpaid on gas utility bills"),
+    ("What is the total on the TechNest Electronics receipt dated 26 Jan 2026?",
+     "the total amount on the latest Technest Electronics receipt dated 26 January 2026"),
+    ("When does Zara's ID card expire?", "the expiry date on Zara's national identity card"),  # also when nothing matches
+])
+def test_every_facts_answer_says_how_the_question_was_read(cards, add_doc, monkeypatch, question, reading):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    add_doc("/x/technest.pdf", "receipt", {"merchant": "TechNest Electronics", "date": "2026-01-26", "total_amount": "45000.0"})
+    a = ask.ask(cards, question, today=TODAY)
+    assert a.route == "facts" and a.reading == reading
+    assert not any(w in a.reading for w in ("op", "doc_type", "_", "route"))  # no jargon
+
+
+def test_the_launchers_stream_carries_the_reading(docs, monkeypatch):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = dict(ask.ask_stream(docs, "How much is my gas bill?", today=TODAY))["answer"]
+    assert a.reading == "the amount due on the latest gas utility bill"
+
+
+def test_the_reading_names_the_time_in_words():
+    r = Route(route="facts", doc_type="receipt", field="total_amount", op="max", filters=Filters(month="march 2026"))
+    assert ask.reading(r) == "the highest total amount on receipts in March 2026"
+    r = Route(route="facts", doc_type="insurance_policy", field="end_date", op="min", filters=Filters(holder="Bilal", period="last_year"))
+    assert ask.reading(r) == "the earliest end date on Bilal's insurance policies last year"
+    r = Route(route="facts", doc_type="bank_statement", field="total_credits", op="sum", filters=Filters(provider="Orchard", date_to="March 2025"))
+    assert ask.reading(r) == "the total money paid in on Orchard bank statements up to 31 March 2025"
+
+
+def test_a_written_answer_has_no_reading(docs, monkeypatch):
+    from sniff.ai import llm
+    text_doc(docs, "C:/d/brownies.txt", "Chocolate brownies. Bake at 175 C for 25 minutes.")
+    monkeypatch.setattr(llm, "chat", lambda messages, **kw: "At 175 C [1].")
+    a = ask.ask(docs, "How hot should the oven be for the brownies?", today=TODAY)
+    assert a.route == "search" and a.reading == ""
+
+
 def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     from sniff.ai import llm
     slip = Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(year=2023, provider="NADRA"))
@@ -229,6 +416,37 @@ def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     assert a.parser == "model" and a.answer == "2027-01-10 (id_ali.jpg)."
     f = a.query["filters"]
     assert f["year"] is None and f["provider"] is None and f["holder"] == "ali khan"  # invented year and name dropped, the dropped name put back
+
+
+@pytest.mark.parametrize("question, slip", [  # router outputs for questions that name no field or type it chose
+    ("What is the first item on the project kickoff meeting agenda?", Route(route="facts", doc_type="insurance_policy", field="premium", op="latest")),
+    ("Who is presenting at the Monday team sync?", Route(route="facts", doc_type="receipt", field="total_amount", op="sum")),
+    ("What temperature do the brownies bake at?", Route(route="facts", doc_type="utility_bill", field="amount_due", op="latest")),
+    ("What happens after the kickoff meeting?", Route(route="facts", field="expiry_date", op="list")),
+])
+def test_a_model_query_the_question_does_not_name_goes_to_search(docs, add_doc, monkeypatch, question, slip):
+    from sniff.ai import llm
+    add_doc("/x/policy.pdf", "insurance_policy", {"insurer": "CareFirst Health", "premium": "12000.0", "start_date": "2026-01-01"})
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)  # however the rules read it, the model is asked
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    monkeypatch.setattr(ask, "answer_from_search", lambda conn, q: Answer(question=q, answer="searched", route="search"))
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.answer == "searched" and a.parser == "model"
+
+
+@pytest.mark.parametrize("question, slip, answer", [  # the question names the field or the type: the model's query stands
+    ("Remind me what our electricity cost in 2026", Route(route="facts", doc_type="utility_bill", field="current_charges", op="sum",
+                                                          filters=Filters(provider="electric", year=2026)), "5,500.50 in total"),
+    ("The premium on my CareFirst cover?", Route(route="facts", doc_type="insurance_policy", field="premium", op="latest"), "12,000"),
+    ("Sara Khan's expiry?", Route(route="facts", doc_type="id_card", field="expiry_date", op="list"), "2026-12-05"),
+])
+def test_a_model_query_the_question_names_is_answered(docs, add_doc, monkeypatch, question, slip, answer):
+    from sniff.ai import llm
+    add_doc("/x/policy.pdf", "insurance_policy", {"insurer": "CareFirst Health", "premium": "12000.0", "start_date": "2026-01-01"})
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.route == "facts" and a.answer.startswith(answer) and a.parser == "model"
 
 
 # ---------- no arithmetic on the search path ----------
@@ -259,7 +477,39 @@ def test_averages_and_differences_are_refused_without_any_model_call(docs, monke
 
 def test_reading_a_count_off_a_page_is_not_a_calculation():
     assert not ask.needs_calc("How many eggs go into the brownies?")
+    assert not ask.needs_calc("How many kWh of electricity did we use in January 2026?")
     assert ask.needs_calc("How many receipts do I have?") and ask.needs_calc("What did I spend on fuel?")
+
+
+@pytest.mark.parametrize("question", [
+    "How many kWh of electricity did we use in January 2026?",
+    "How many units of gas did we use?",
+    "How many hours of internet did the bill allow?",
+    "How many litres of water did we use last month?",
+    "How many items are on my electricity bill?",
+    "How many days until Sara's ID card expires?",
+])
+def test_how_many_of_a_unit_is_not_a_count_of_documents(docs, monkeypatch, question):
+    from sniff.ai import llm
+    slip = Route(route="facts", doc_type="utility_bill", field="amount_due", op="count")  # what the router answered for kWh
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    monkeypatch.setattr(ask, "answer_from_search", lambda conn, q: Answer(question=q, answer="searched", route="search"))
+    a = ask.ask(docs, question, today=TODAY)
+    assert "documents." not in a.answer and (a.query or {}).get("op") != "count"
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("How many ID cards do I have?", "3 documents."),
+    ("How many electricity bills do we have?", "3 documents."),
+    ("How many of my bills are from 2026?", "3 documents."),
+    ("Number of gas bills?", "1 documents."),
+    ("How many ID cards belong to Sara Khan?", "1 documents."),
+])
+def test_how_many_documents_is_still_a_count(docs, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.answer == answer and a.query["op"] == "count" and a.parser == "rules"
 
 
 def test_numbers_the_passages_do_not_have_are_flagged(conn, monkeypatch):
