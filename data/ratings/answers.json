@@ -1,0 +1,482 @@
+[
+ {
+  "id": 1,
+  "category": "semantic",
+  "question": "What is the ID number on Nusrat's identity card?",
+  "answer": "The ID number on Nusrat's identity card is EL-563920 [3].",
+  "passages": "[1] Document (22).pdf, page 1: Lifeline Training Center Certificate of Completion Presented to Nusrat Khan for successfully completing First Aid and CPR Date of Issue 13/12/2022 Certificate ID EL-563920 Issued by Lifeline Training Center",
+  "reference_answer": "91030-3233623-7"
+ },
+ {
+  "id": 2,
+  "category": "semantic",
+  "question": "What is the certificate number on Hamza's Typing and Computer Basics certificate?",
+  "answer": "The certificate number on Hamza's Typing and Computer Basics certificate is EM-795047 [1].",
+  "passages": "[1] download (6).pdf, page 1: BRIGHTPATH ACADEMY On the recommendation of the Academic Council confers upon Hamza Khan the certificate in Typing and Computer Basics with all the rights and privileges pertaining thereto Given this 25th day of July, 2023 Programme Director Serial No. EM-795047",
+  "reference_answer": "EM-795047"
+ },
+ {
+  "id": 3,
+  "category": "semantic",
+  "question": "Where did I buy the laptop?",
+  "answer": "The laptop was purchased at Metro Electronics Mart, 67 Tech Plaza, Lakeshore City, on July 9, 2026, as indicated in Passage [1].",
+  "passages": "[1] Document (3).pdf, page 1: METRO ELECTRONICS MART 67 Tech Plaza, Main Boulevard, Lakeshore City Tel: 042-5640355 ------------------------------------------ Date: 2026-07-09 Time: 18:25 Receipt #4623196 ------------------------------------------ 1 x Laptop i5 16GB 512GB 156,800/- ------------------------------------------ Subtotal 156,800/- GST 17% 26,656/- AMOUNT PAID 183,456/- Paid by: Card ****3196 *** WARRANTY *** Warranty expires on 09 Jul 2028 THANK YOU FOR SHOPPING WITH US",
+  "reference_answer": "Metro Electronics Mart"
+ },
+ {
+  "id": 4,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in November 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "32"
+ },
+ {
+  "id": 5,
+  "category": "semantic",
+  "question": "What did I buy at Metro Electronics Mart on 11 June 2026?",
+  "answer": "The user bought a Laptop i5 16GB 512GB for 159,800/- on 11 June 2026 [1].",
+  "passages": "[1] IMG-20260612-WA0839.jpg, page 1: METRO ELECTRONICS MART 67 Tech Plaza, Main Boulevard, Lakeshore City Tel:042-6931340 Time:13:59 Date:11Jun 2026 Receipt#9897708 159,800/- 1xLaptop i5 16GB 512GB 159,800/- Subtotal 27,166/- GST17 186,966/- TOTAL 187,000/- Cash tendered 34/- Change ***WARRANTY*** Warranty expires on 11.12.2026 THANK YOU FOR SHOPPING WITH US",
+  "reference_answer": "Laptop i5 16GB 512GB"
+ },
+ {
+  "id": 6,
+  "category": "semantic",
+  "question": "What did I buy at HomeEase Appliances on 26 April 2025?",
+  "answer": "On 26 April 2025, I bought a Refrigerator 14cft priced at Rs. 93,900. [1]",
+  "passages": "[1] photo_18.png, page 1: HomeEase Appliances 37Market Road.Lakeshore City|Tel 042-5023858 No.2701180 CASH MEMO Payment:Cash Date:26.04.2025 Unit Price Amount Qty Description Rs.93.900 Rs.93,900 Refrigerator14cft Subtotal Rs.93,900 GST17% Rs.15,963 Net Total Rs.109,863 Warranty till:26Oct2025 Please keepthis invoice forwarranty claims",
+  "reference_answer": "Refrigerator 14cft"
+ },
+ {
+  "id": 7,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in July 2026?",
+  "answer": "Passage [1] states \"Consumption this month: 324 kWh\" and Passage [2] states \"Consumption this month: 319 kWh\". The answer is 319 kWh [2].",
+  "passages": "[1] Print_2026-07-02.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8928-854 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jun-2026 Issue Date 02/07/2026 Reference 690100292 Description Amount Energy Charges 9,175/- Fuel Price Adjustment 1,529/- Taxes and Duties 1,274/- Meter Rent 765/- Consumption this month: 324 kWh Charges for the month 12,743/- Arrears 0/- Total Due 12,743/- Last date of payment: 23.07.2026 Amount after due date: 13,762.44/- Pay online, through your mobile banking app or at any authorised bank branch.\n[2] Document (2).pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-1155-167 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jul-2026 Issue Date 02 Aug 2026 Reference 397985761 Description Amount Energy Charges 9,489/- Fuel Price Adjustment 1,581/- Taxes and Duties 1,318/- Meter Rent 791/- Consumption this month: 319 kWh Charges for the month 13,179/- Previous Balance 12,743/- Total Due 25,922/- Due Date: 23.08.2026 Amount after due date: 27,995.76/- PAID Paid on: 15.08.2026 Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "319"
+ },
+ {
+  "id": 8,
+  "category": "semantic",
+  "question": "Which company does Ali work for?",
+  "answer": "Ali works for Harbor Logistics Pvt. Ltd. [1].",
+  "passages": "[1] Document (28).pdf, page 1: HARBORLOGISTICSPVTLTD HumanResourcesDepartment OFFERLETTER Dated:2018-11-20 To:Ali Raza Khan House14,Street7,GardenTown,LakeshoreCity DearAli, Following yourinterview,we arehappy toofferyou a jobwith us.Pleaseread the termsbelow andletusknowyourdecision. Candidate Name Ali Raza Khan Designation Senior Manager Operations Department Operations Date of Joining 2019-01-01 Gross Salary PKR210000.00permonth Basic Salary PKR126000.00 Allowance PKR84000.00 Probation 3months Replyby:2018-12-03 Regards, Mariam Yousuf Manager,Human Resources",
+  "reference_answer": "Harbor Logistics Pvt Ltd"
+ },
+ {
+  "id": 9,
+  "category": "semantic",
+  "question": "What institution issued Sara's degree?",
+  "answer": "The institution that issued Sara's degree is Lakeshore University, as indicated in the degree certificate [1].",
+  "passages": "[1] Print_2025-07-10.pdf, page 1: LAKESHORE UNIVERSITY DEGREE CERTIFICATE This is to certify that Sara Khan has fulfilled the requirements for Bachelor of Science in Computer Science Awarded on: 2025-07-10 Registrar Director Certificate No. FQ-919233",
+  "reference_answer": "Lakeshore University"
+ },
+ {
+  "id": 10,
+  "category": "unanswerable",
+  "question": "How much is left on the car loan?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 11,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in January 2026?",
+  "answer": "Passage [1] states \"Consumption this month: 324 kWh\" for the billing month of Jun-2026. Therefore, the number of kWh used in January 2026 is 324.",
+  "passages": "[1] Print_2026-07-02.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8928-854 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jun-2026 Issue Date 02/07/2026 Reference 690100292 Description Amount Energy Charges 9,175/- Fuel Price Adjustment 1,529/- Taxes and Duties 1,274/- Meter Rent 765/- Consumption this month: 324 kWh Charges for the month 12,743/- Arrears 0/- Total Due 12,743/- Last date of payment: 23.07.2026 Amount after due date: 13,762.44/- Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "112"
+ },
+ {
+  "id": 12,
+  "category": "unanswerable",
+  "question": "What is my blood group?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 13,
+  "category": "semantic",
+  "question": "What is the title of Hamza's school certificate?",
+  "answer": "The title of Hamza's school certificate is \"Secondary School Certificate (Science)\" [1].",
+  "passages": "[1] Scan 27.pdf, page 1: BRIGHTPATHSCHOOL CERTIFICATE This is tocertifythat Hamza Khan haspassedtheexaminationfor Secondary School Certificate (Science) Issued on:20 Jun 2023 Director Registrar CertificateNo.GK-586293",
+  "reference_answer": "Secondary School Certificate (Science)"
+ },
+ {
+  "id": 14,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in June 2026?",
+  "answer": "The consumption this month for June 2026 is mentioned in Passage [1], which states \"Consumption this month: 319 kWh\" and in Passage [3], which states \"Consumption this month: 324 kWh\". The exact value from the passage is 324 kWh.\n\nThus, the answer is 324 kWh.",
+  "passages": "[1] Document (2).pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-1155-167 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jul-2026 Issue Date 02 Aug 2026 Reference 397985761 Description Amount Energy Charges 9,489/- Fuel Price Adjustment 1,581/- Taxes and Duties 1,318/- Meter Rent 791/- Consumption this month: 319 kWh Charges for the month 13,179/- Previous Balance 12,743/- Total Due 25,922/- Due Date: 23.08.2026 Amount after due date: 27,995.76/- PAID Paid on: 15.08.2026 Pay online, through your mobile banking app or at any authorised bank branch.\n[2] Print_2026-07-02.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8928-854 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jun-2026 Issue Date 02/07/2026 Reference 690100292 Description Amount Energy Charges 9,175/- Fuel Price Adjustment 1,529/- Taxes and Duties 1,274/- Meter Rent 765/- Consumption this month: 324 kWh Charges for the month 12,743/- Arrears 0/- Total Due 12,743/- Last date of payment: 23.07.2026 Amount after due date: 13,762.44/- Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "324"
+ },
+ {
+  "id": 15,
+  "category": "semantic",
+  "question": "In which semester did Sara take Machine Learning?",
+  "answer": "The semester in which Sara took Machine Learning was Fall 2024 [2].",
+  "passages": "[1] download (2).pdf, page 1: LAKESHORE UNIVERSITY Office of the Controller of Examinations TRANSCRIPT OF ACADEMIC RECORD Student Name: Sara Khan Registration No: 2021-LU-CS-117 Program: BS Computer Science Date of Issue: 07/02/2025 Date of Birth: 21/03/2003 Transcript No: CS-T-682687 Code Course Title Credit Hours Grade Fall 2021 CS-101 Programming Fundamentals 3 A CS-102 Calculus I 3 B CS-103 English Composition 3 A- Semester GPA: 3.56 Spring 2022 CS-104 Object Oriented Programming 3 A- CS-105 Discrete Structures 3 A CS-106 Digital Logic Design 3 A Semester GPA: 3.89 Fall 2022 CS-201 Data Structures 3 A- CS-202 Linear Algebra 3 A- CS-203 Computer Organization 3 A Semester GPA: 3.78 Spring 2023 CS-204 Database Systems 3",
+  "reference_answer": "Fall 2024"
+ },
+ {
+  "id": 16,
+  "category": "semantic",
+  "question": "What did I buy at Metro Electronics Mart on 6 September 2026?",
+  "answer": "The user bought a Monitor 24in IPS (x1) for Rs. 37,100 on 6 September 2026 [3].",
+  "passages": "[1] PXL_20260827_122296.jpg, page 1: Metro Electronics Mart OrderConfirmation OrderNo:5284577 Placedon:27/08/2026 Ship to:7TechPlazaMainBouevard,LakeshoreCi Monitor24in IPS（x1) Rs.37,100 Subtotal Rs.37,100 GST17% Rs.6,307 Delivery Free OrderTotal Rs.43,407 Paid via Cash Thank you for shoppingwithus!",
+  "reference_answer": "Smartphone 8/256GB"
+ },
+ {
+  "id": 17,
+  "category": "semantic",
+  "question": "What is the first item on the project kickoff meeting agenda?",
+  "answer": "The first item on the project kickoff meeting agenda is Welcome and introductions [1].",
+  "passages": "[1] 87fbbfda.pdf, page 1: Project Kickoff Meeting - Agenda Date: 2026-03-04 Time: 10:00 - 11:00 Location: Meeting Room B Attendees: Sara, Ali, Hamza, Ayesha 1. Welcome and introductions (10 min) 2. Project goals and scope (15 min) 3. Roles and responsibilities (15 min) 4. Timeline and milestones (15 min) 5. Questions and next steps (5 min) Please read the project brief before the meeting.",
+  "reference_answer": "Welcome and introductions"
+ },
+ {
+  "id": 18,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in October 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "254"
+ },
+ {
+  "id": 19,
+  "category": "semantic",
+  "question": "Which hotel are we staying at in Murree?",
+  "answer": "The hotel we are staying at in Murree is Pine View Resort [1].",
+  "passages": "[1] Document (25).pdf, page 1: Trip to Murree - 3 Day Plan Day 1: Drive from Lakeshore City, lunch on the way, check in at Pine View Resort. Day 2: Morning walk at Mall Road, chairlift in the afternoon, bonfire dinner. Day 3: Breakfast, short hike to the viewpoint, drive back before evening. Hotel: Pine View Resort Pack: warm jackets, power bank, first aid kit.",
+  "reference_answer": "Pine View Resort"
+ },
+ {
+  "id": 20,
+  "category": "semantic",
+  "question": "What is the certificate number on Ali's Leadership and Team Management certificate?",
+  "answer": "The certificate number on Ali's Leadership and Team Management certificate is EM-621156 [1].",
+  "passages": "[1] Print_2021-02-24.pdf, page 1: Summit Online Learning Certificate of Completion Presented to Ali Raza Khan for successfully completing Leadership and Team Management Issue Date 24/02/2021 Certificate ID EM-621156 Issued by Summit Online Learning",
+  "reference_answer": "EM-621156"
+ },
+ {
+  "id": 21,
+  "category": "semantic",
+  "question": "Which company is Sara's cover letter addressed to?",
+  "answer": "The cover letter is addressed to GLOBEGUARD TRAVEL INSURANCE [1] and [2].",
+  "passages": "[1] b4245552.pdf, page 1: GLOBEGUARD TRAVEL INSURANCE CERTIFICATE OF INSURANCE Policy Number GG-TR-2025-406118 Insured Person Sara Khan Effective Date 20/12/2025 Expiry Date 25/01/2026 Premium PKR 9200.00 Sum Insured PKR 7500000.00 Cover: Single trip travel cover Keep this certificate with you. It is valid only for the period shown above.\n[2] file_1763.pdf, page 1: GLOBEGUARD TRAVEL INSURANCE CERTIFICATE OF INSURANCE Policy Number GG-TR-2025-406118 Policyholder Sara Khan Start Date 20.12.2025 End Date 10.01.2026 Premium 6,500/- Sum Insured 7,500,000/- Cover: Single trip travel cover Keep this certificate with you. It is valid only for the period shown above.",
+  "reference_answer": "Brightwave Systems"
+ },
+ {
+  "id": 22,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in August 2026?",
+  "answer": "The consumption this month for August 2026 is mentioned in Passage [1], which states \"Consumption this month: 318 kWh\". \n\nThus, the answer is 318 kWh.",
+  "passages": "[1] download (17).pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-2418-355 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month August 2026 Issue Date 01/09/2026 Reference 861461517 Description Amount Energy Charges 8,911.38/- Fuel Price Adjustment 1,485.23/- Taxes and Duties 1,237.69/- Meter Rent 742.61/- Consumption this month: 318 kWh Current Charges 12,376.91/- Arrears 0/- Amount Payable 12,376.91/- Due Date: 13/09/2026 Amount after due date: 13,367.06/- PAID Paid on: 10/09/2026 Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "318"
+ },
+ {
+  "id": 23,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in May 2026?",
+  "answer": "Passage [1] states \"Consumption this month: 172 kWh\" and passage [2] states \"Consumption this month: 319 kWh\". The answer is 172 kWh, which is mentioned in passage [1]. \n\n[1] Consumption this month: 172 kWh",
+  "passages": "[1] 4fb808e0.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8619-847 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month 2026-04 Issue Date 05/05/2026 Reference 807936696 Description Amount Energy Charges 5,478.03/- Fuel Price Adjustment 913.01/- Taxes and Duties 760.84/- Meter Rent 456.50/- Consumption this month: 172 kWh Current Charges 7,608.38/- Arrears 0/- Total Due 7,608.38/- Last date of payment: 15 May 2026 Amount after due date: 8,217.05/- Pay online, through your mobile banking app or at any authorised bank branch.\n[2] Document (2).pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-1155-167 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jul-2026 Issue Date 02 Aug 2026 Reference 397985761 Description Amount Energy Charges 9,489/- Fuel Price Adjustment 1,581/- Taxes and Duties 1,318/- Meter Rent 791/- Consumption this month: 319 kWh Charges for the month 13,179/- Previous Balance 12,743/- Total Due 25,922/- Due Date: 23.08.2026 Amount after due date: 27,995.76/- PAID Paid on: 15.08.2026 Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "255"
+ },
+ {
+  "id": 24,
+  "category": "semantic",
+  "question": "What is the certificate number on Ayesha's First Aid and CPR certificate?",
+  "answer": "The certificate number on Ayesha's First Aid and CPR certificate is EP-892586 [1].",
+  "passages": "[1] download (26).pdf, page 1: Lifeline Training Center Certificate of Completion Presented to Ayesha Khan for successfully completing First Aid and CPR Issue Date 26/12/2023 Certificate ID EP-892586 Issued by Lifeline Training Center",
+  "reference_answer": "EP-892586"
+ },
+ {
+  "id": 25,
+  "category": "semantic",
+  "question": "What is the certificate number on Ayesha's Classroom Management certificate?",
+  "answer": "The certificate number on Ayesha's Classroom Management certificate is BP-536515 [1].",
+  "passages": "[1] caf99ac0.pdf, page 1: Brightpath Academy Certificate of Completion Presented to Ayesha Khan for successfully completing Classroom Management Issue Date 2021-12-07 Certificate ID BP-536515 Issued by Brightpath Academy",
+  "reference_answer": "BP-536515"
+ },
+ {
+  "id": 26,
+  "category": "semantic",
+  "question": "How much is the medical allowance in Ali's Crescent Shipping offer?",
+  "answer": "The medical allowance in Ali's Crescent Shipping offer is Rs. 28,500. [2]",
+  "passages": "[1] 9b50afba.pdf, page 1: Harbor Logistics Pvt Ltd Port Road, Lakeshore City Ref: HR/2023/846 Date: 01/12/2023 Ali Raza Khan House 14, Street 7, Garden Town, Lakeshore City Subject: Offer of Employment Dear Ali Raza Khan, We are pleased to offer you the position of General Manager Operations at Harbor Logistics Pvt Ltd. The main terms of the offer are given below. The full terms are in the employment contract you will sign on joining. Position: General Manager Operations Department: Operations Date of Joining: 08/01/2024 Gross Monthly Salary: Rs. 285,000 Basic Salary: Rs. 171,000 House Rent Allowance: Rs. 85,500 Medical Allowance: Rs. 28,500 Probation: 3 months Working Hours: 9:00 am to 5:30 pm, Monday to Friday Plea",
+  "reference_answer": "34000"
+ },
+ {
+  "id": 27,
+  "category": "semantic",
+  "question": "How much notice must we give to end our tenancy agreement?",
+  "answer": "The agreement specifies that either party may end the agreement by giving one month's notice in writing [1].",
+  "passages": "[1] download (7).pdf, page 1: EASTLAND NON-JUDICIAL STAMP PAPER Rs. 300 Stamp paper No. 569261 TENANCY AGREEMENT This agreement is made on 19/03/2023 at Lakeshore City between the parties named below. Landlord: Nusrat Khan Tenant: Mehwish Anwar Property Address: Flat 2, Block B, Canal View Apartments, Lakeshore City Monthly Rent: 45,500/- Security Deposit: 76,000/- Commencement Date: 01/04/2023 Expiry Date: 29/02/2024 1. The Tenant shall pay the monthly rent of 45,500/- in advance by the 5th day of each month. 2. The security deposit of 76,000/- will be returned at the end of the tenancy, less any unpaid dues. 3. The tenancy runs for 11 months, ending on 29/02/2024. It may be renewed by mutual consent. 4. On renewal the ",
+  "reference_answer": "one month"
+ },
+ {
+  "id": 28,
+  "category": "semantic",
+  "question": "What is the certificate number on Ali's Defensive Driving Course certificate?",
+  "answer": "The certificate number on Ali Raza Khan's Defensive Driving Course certificate is AQ-991345 [1].",
+  "passages": "[1] c2ef5ebf.pdf, page 1: LIFELINE TRAINING CENTER On the recommendation of the Academic Council confers upon Ali Raza Khan the certificate in Defensive Driving Course with all the rights and privileges pertaining thereto Given this 27th day of July, 2021 Programme Director Serial No. AQ-991345",
+  "reference_answer": "AQ-991345"
+ },
+ {
+  "id": 29,
+  "category": "unanswerable",
+  "question": "How much pension does Nusrat get?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 30,
+  "category": "unanswerable",
+  "question": "How much was our water bill?",
+  "answer": "The water bill was 31.700/- [1].",
+  "passages": "[1] IMG-20260702-WA0327.jpg, page 1: HomeEase Appliances Order Confirmation Order No:5642990 Placedon:30.06.2026 Ship to:37Market Road,Lakeshore City Water Dispenser(x1) 31.700/- Subtotal GST17% 31.700/- Delivery 5.389/ Order Total Free Paid Via Gash 37,089/- Thankyou for shopping win us!",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 31,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in July 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "177"
+ },
+ {
+  "id": 32,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in October 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "167"
+ },
+ {
+  "id": 33,
+  "category": "semantic",
+  "question": "How long is the probation period in Sara's Cedarline Analytics offer?",
+  "answer": "The probation period in Sara's Cedarline Analytics offer is 3 months [1].",
+  "passages": "[1] CamScanner 09-15-2026 17.24.pdf, page 1: Cedarline Analytics Tech Park,Lakeshore City Ref:HR/2026/572 Date:2026-09-15 Sara Khan House14,Street7,GardenTown,LakeshoreCity Subject:Offer of Employment Dear Sara Khan, We arepleased to offeryou theposition of Data Analyst at CedarlineAnalytics.The main terms joining. of the offer are givenbelow.The full terms are in the employment contractyou will sign on Position: Data Analyst Department: Analytics Joining Date: 2026-10-01 GrossMonthly Salary: Rs.140,000 BasicSalary. Rs.84,000 House Rent Allowance Rs.42,000 Medical Allowance: Rs.14,000 Probation: 3months Working Hours: 9:00amto5:30pm,MondaytoFriday nothear fromyoubythedatebelow. Please sign and return a copy of this letter to accept the",
+  "reference_answer": "3 months"
+ },
+ {
+  "id": 34,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in January 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "63"
+ },
+ {
+  "id": 35,
+  "category": "semantic",
+  "question": "Which institution awarded Ali's MBA?",
+  "answer": "Northfield College awarded Ali's MBA [2].",
+  "passages": "[1] download (30).pdf, page 1: Northfield College Academic Transcript Name of Student Ali Raza Khan Reg No 2006-NC-MBA-058 Programme Master of Business Administration Issued on 21 Feb 2007 Fall 2006 MBA-101 Financial Accounting 3 B MBA-102 Business Statistics 3 B- MBA-103 Organizational Behavior 3 C+ SGPA 2.67 CGPA 2.67 Credits completed: 9 Grades: A = 4.00, A- = 3.67, B+ = 3.33, B = 3.00, B- = 2.67, C+ = 2.33, C = 2.00 Controller of Examinations",
+  "reference_answer": "Northfield College"
+ },
+ {
+  "id": 36,
+  "category": "unanswerable",
+  "question": "How much was the hospital bill?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 37,
+  "category": "semantic",
+  "question": "What is the certificate number on Ali's Excel for Business certificate?",
+  "answer": "The certificate number on Ali's Excel for Business certificate is DK-629228 [1].",
+  "passages": "[1] f0cb14c4.pdf, page 1: SUMMIT ONLINE LEARNING CERTIFICATE OF COMPLETION This is to certify that Ali Raza Khan has successfully completed the course Excel for Business Awarded on: 04.09.2023 Registrar Director Certificate No. DK-629228",
+  "reference_answer": "DK-629228"
+ },
+ {
+  "id": 38,
+  "category": "semantic",
+  "question": "What is the certificate number on Ayesha's Bachelor of Education certificate?",
+  "answer": "The certificate number on Ayesha Khan's Bachelor of Education certificate is GK-727968 [1].",
+  "passages": "[1] Document (26).pdf, page 1: NORTHFIELD COLLEGE On the recommendation of the Academic Council confers upon Ayesha Khan the degree of Bachelor of Education with all the rights and privileges pertaining thereto Given this 15th day of July, 2004 Vice Chancellor Serial No. GK-727968",
+  "reference_answer": "GK-727968"
+ },
+ {
+  "id": 39,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in December 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "145"
+ },
+ {
+  "id": 40,
+  "category": "semantic",
+  "question": "What is the certificate number on Sara's Technical Writing Workshop certificate?",
+  "answer": "The certificate number on Sara's Technical Writing Workshop certificate is AN-120970 [1].",
+  "passages": "[1] Scan 3.pdf, page 1: METROINSTITUTEOFTECHNOLOGY CERTIFICATE OF COMPLETION This is to certify that Sara Khan hassuccessfullycompletedthecourse Technical WritingWorkshop DateofIssue:08Jul2024 Registrar Director Certificate No.AN-120970",
+  "reference_answer": "AN-120970"
+ },
+ {
+  "id": 41,
+  "category": "unanswerable",
+  "question": "When is my next dentist appointment?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 42,
+  "category": "semantic",
+  "question": "What is the sum insured on our CareFirst health insurance?",
+  "answer": "The sum insured on the CareFirst health insurance is 1,500,000/- [1].",
+  "passages": "[1] d01f5b02.pdf, page 1: CareFirst Health Insurance Ltd Your health, our care POLICY SCHEDULE Policy No.: CF-HL-2024-612723 Policy Holder: Ali Raza Khan Cover Type: Family Health Plan (in-patient and out-patient) Period of Insurance: From 2024-07-01 To 2025-06-30 Sum Insured: 1,500,000/- Annual Premium: 74,000/- Issue Date: 2024-06-24 Agent: Nadia Rauf Covered members: Ali Raza Khan, Ayesha Khan, Sara Khan, Hamza Khan Conditions 1. This schedule forms part of the policy wording, which explains what is and is not covered. 2. Claims must be reported within 30 days of the event, with the original bills and reports. 3. The premium is payable in full before the cover starts. 4. Cover ends on the date shown unless the pol",
+  "reference_answer": "1500000"
+ },
+ {
+  "id": 43,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in March 2026?",
+  "answer": "The passage [3] states \"Consumption this month: 169 kWh\" for March 2026. Therefore, the answer is 169 kWh.",
+  "passages": "[1] Print_2026-04-03.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8222-816 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month 2026-03 Issue Date 03.04.2026 Reference 650590026 Description Amount Energy Charges 4,371/- Fuel Price Adjustment 729/- Taxes and Duties 607/- Meter Rent 364/- Consumption this month: 169 kWh Current Charges 6,071/- Previous Balance 0/- Amount Payable 6,071/- Last date of payment: 2026-04-19 Amount after due date: 6,556.68/- Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "169"
+ },
+ {
+  "id": 44,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in April 2026?",
+  "answer": "The consumption this month for April 2026 is mentioned in passage [2], which states \"Consumption this month: 172 kWh\". \n\nThus, the answer is 172 kWh.",
+  "passages": "[1] 4fb808e0.pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-8619-847 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month 2026-04 Issue Date 05/05/2026 Reference 807936696 Description Amount Energy Charges 5,478.03/- Fuel Price Adjustment 913.01/- Taxes and Duties 760.84/- Meter Rent 456.50/- Consumption this month: 172 kWh Current Charges 7,608.38/- Arrears 0/- Total Due 7,608.38/- Last date of payment: 15 May 2026 Amount after due date: 8,217.05/- Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "172"
+ },
+ {
+  "id": 45,
+  "category": "unanswerable",
+  "question": "When does my visa expire?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 46,
+  "category": "semantic",
+  "question": "What is the account number on the gas bill?",
+  "answer": "The account number on the gas bill is MG-5907-2522 [1].",
+  "passages": "[1] download (7).pdf, page 1: Metro Gas Ltd Monthly Gas Statement Account Number: MG-5907-2522 Statement Period: 11/2026 Statement Date: 04.12.2026 Billed To: Ali Raza Khan Premises: House 14, Street 7, Garden Town, Lakeshore City Net Amount Due 5,556.24/- Due Date 14 Dec 2026 Breakdown of charges Gas Charges 4,444.99/- Fixed Charges 444.50/- Gas Development Surcharge 388.94/- Taxes 277.81/- Current Bill 5,556.24/- Consumption this month: 32 m3 A late payment surcharge applies if the bill is paid after the due date: 6,000.74/-",
+  "reference_answer": "MG-5907-2522"
+ },
+ {
+  "id": 47,
+  "category": "unanswerable",
+  "question": "How much did we pay for the wedding hall?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 48,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in September 2026?",
+  "answer": "Passage [1] states \"Consumption this month: 319 kWh\" for the billing month of Jul-2026. Therefore, the answer is 319 kWh.",
+  "passages": "[1] Document (2).pdf, page 1: Northern Electric Supply Co. Electricity Bill Customer Care: 0800-1155-167 Customer Name Ali Raza Khan Service Address House 14, Street 7, Garden Town, Lakeshore City Account No. ELC-9079-2256 Billing Month Jul-2026 Issue Date 02 Aug 2026 Reference 397985761 Description Amount Energy Charges 9,489/- Fuel Price Adjustment 1,581/- Taxes and Duties 1,318/- Meter Rent 791/- Consumption this month: 319 kWh Charges for the month 13,179/- Previous Balance 12,743/- Total Due 25,922/- Due Date: 23.08.2026 Amount after due date: 27,995.76/- PAID Paid on: 15.08.2026 Pay online, through your mobile banking app or at any authorised bank branch.",
+  "reference_answer": "272"
+ },
+ {
+  "id": 49,
+  "category": "semantic",
+  "question": "Which car is covered by our Highway Motor insurance?",
+  "answer": "The car covered by Highway Motor insurance is the Sakura Sedan 1.6 (2019) [1].",
+  "passages": "[1] Print_2026-03-15.pdf, page 1: Highway Motor Insurance Co. Motor cover you can count on POLICY SCHEDULE Policy No.: HM-MTR-2026-199011 Name of Insured: Ali Raza Khan Cover Type: Comprehensive private car Vehicle: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521 Period of Insurance: From 15/03/2026 To 14/03/2027 Sum Insured: Rs. 4,400,000 Annual Premium: Rs. 71,000 Issue Date: 10/03/2026 Agent: Nadia Rauf Conditions 1. This schedule forms part of the policy wording, which explains what is and is not covered. 2. Claims must be reported within 30 days of the event, with the original bills and reports. 3. The premium is payable in full before the cover starts. 4. Cover ends on the date shown unless the policy is renewed.",
+  "reference_answer": "Sakura Sedan"
+ },
+ {
+  "id": 50,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in April 2026?",
+  "answer": "The consumption this month for April 2026 is mentioned as 32 m³ in passage [1]. \n\n[1] Consumption this month: 32",
+  "passages": "[1] download (7).pdf, page 1: Metro Gas Ltd Monthly Gas Statement Account Number: MG-5907-2522 Statement Period: 11/2026 Statement Date: 04.12.2026 Billed To: Ali Raza Khan Premises: House 14, Street 7, Garden Town, Lakeshore City Net Amount Due 5,556.24/- Due Date 14 Dec 2026 Breakdown of charges Gas Charges 4,444.99/- Fixed Charges 444.50/- Gas Development Surcharge 388.94/- Taxes 277.81/- Current Bill 5,556.24/- Consumption this month: 32 m3 A late payment surcharge applies if the bill is paid after the due date: 6,000.74/-",
+  "reference_answer": "320"
+ },
+ {
+  "id": 51,
+  "category": "semantic",
+  "question": "What does TCP do when it sees three duplicate ACKs?",
+  "answer": "[1] Fast retransmit: three duplicate ACKs trigger a resend without waiting for a timeout.",
+  "passages": "[1] Document (29).pdf, page 1: Computer Networks - TCP Congestion Control TCP limits how fast a sender transmits using a congestion window (cwnd). Slow start: cwnd starts at 1 segment and doubles every round trip until it reaches ssthresh. Congestion avoidance: after ssthresh, cwnd grows by 1 segment per round trip (additive increase). On loss: ssthresh is halved (multiplicative decrease). Fast retransmit: three duplicate ACKs trigger a resend without waiting for a timeout. AIMD = additive increase, multiplicative decrease. It makes competing flows share a link fairly.",
+  "reference_answer": "fast retransmit"
+ },
+ {
+  "id": 52,
+  "category": "semantic",
+  "question": "What is the account number on the electricity bill?",
+  "answer": "The account number on the electricity bill is ELC-9079-2256 [1].",
+  "passages": "[1] scan_4713.pdf, page 1: Northern Electric Supply Co. Customer Care:0800-7826-252 Electricity Bill Account No. ELC-9079-2256 Customer Name Ali RazaKhan Billing Month Oct-2026 Issue Date 04NoV2026 Service Address 749501355 House14,Street7,GardenTown,LakeshoreCity Reference Amount Description 5,296/- Energy Charges 883/- Fuel PriceAdjustment 736/- Taxes andDuties 441/- MeterRent Consumption thismonth:167kWh 7,356/- Current Bill 0/- Balance brought forward Total Due 7,356/- Amount after due date:7,944.48/- Lastdateofpayment:16/11/2026",
+  "reference_answer": "ELC-9079-2256"
+ },
+ {
+  "id": 53,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in November 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "162"
+ },
+ {
+  "id": 54,
+  "category": "semantic",
+  "question": "What did I buy at Metro Electronics Mart on 27 August 2026?",
+  "answer": "The user bought a monitor priced at Rs. 37,100 on 27 August 2026 [3].",
+  "passages": "[1] PXL_20260827_122296.jpg, page 1: Metro Electronics Mart OrderConfirmation OrderNo:5284577 Placedon:27/08/2026 Ship to:7TechPlazaMainBouevard,LakeshoreCi Monitor24in IPS（x1) Rs.37,100 Subtotal Rs.37,100 GST17% Rs.6,307 Delivery Free OrderTotal Rs.43,407 Paid via Cash Thank you for shoppingwithus!",
+  "reference_answer": "Monitor 24in IPS"
+ },
+ {
+  "id": 55,
+  "category": "semantic",
+  "question": "What is the account number on the internet bill?",
+  "answer": "The account number on the internet bill is FL-1930-9677 [1].",
+  "passages": "[1] scan_2564.pdf, page 1: FASTLINK INTERNET INVOICE-INTERNET SERVICE Account. FL-1930-9677 Customer.. Ali Raza Khan Address.. House 14,Street 7,Garden Town,Lakeshore City Period.. 2026-01 Invoice date. 03/02/2026 Package Charges (50 Mbps) 2,870/- Add-ons 169/- Taxes 337/- Current Bill 3,376/- Previous Balance 0/- Net Amount Due 3,376/- Last date ofpayment 21/02/2026 Consumption this month: 241 GB Quote the account number when paying. Thank you. ***PAID***Paidon07/02/2026",
+  "reference_answer": "FL-1930-9677"
+ },
+ {
+  "id": 56,
+  "category": "unanswerable",
+  "question": "When does my gym membership expire?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 57,
+  "category": "semantic",
+  "question": "How many m3 of gas did we use in December 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "251"
+ },
+ {
+  "id": 58,
+  "category": "semantic",
+  "question": "How many kWh of electricity did we use in February 2026?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "146"
+ },
+ {
+  "id": 59,
+  "category": "unanswerable",
+  "question": "What is the chassis number of our car?",
+  "answer": "I couldn't find this in your documents.",
+  "passages": "(no passage: the system said it could not find an answer)",
+  "reference_answer": "(not in the documents: the right reply is that it cannot be found)"
+ },
+ {
+  "id": 60,
+  "category": "semantic",
+  "question": "How long should the chicken marinate for the biryani?",
+  "answer": "Passage [2] states that the chicken should be marinated overnight in the fridge. Therefore, the chicken should marinate for overnight, which is typically 12 (not in your documents)–24 (not in your documents) hours. [2]",
+  "passages": "[1] 9c5e2a7b.pdf, page 1: Tandoori Chicken (oven version) Ingredients: 8 chicken legs, 1 cup yogurt, lemon juice, tandoori masala, mustard oil. 1. Cut deep slits in the chicken and rub with lemon juice and salt. 2. Mix yogurt, masala and mustard oil. Marinate the chicken overnight in the fridge. 3. Bake at 220 C for 35 minutes, turning once. 4. Serve with mint chutney and sliced onions.",
+  "reference_answer": "2 hours"
+ }
+]
