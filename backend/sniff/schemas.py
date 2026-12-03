@@ -152,7 +152,8 @@ FIELDS: dict[str, dict[str, Field]] = {
 DISTRACTORS: dict[str, tuple[str, ...]] = {
     "utility_bill": ("Reference", "Amount after due date", "Late payment surcharge", "Surcharge", "Charges", "Rent",
                      "Adjustment", "Consumption", "Customer Care", "Units", "Add-ons"),
-    "receipt": ("Cash tendered", "Change", "Receipt #", "Receipt No", "Order No", "Unit Price", "Qty", "Time"),
+    "receipt": ("Cash tendered", "Change", "Receipt #", "Receipt No", "Order No", "Unit Price", "Qty", "Time",
+                "Cash", "Tendered", "Rounding", "Balance"),  # amounts printed near the total that are not the total
     "certificate": ("Certificate No", "Serial No", "Certificate ID", "Registrar", "Director"),
     "id_card": ("Signature",),
     "passport": ("Place of Birth", "Place of Issue", "Issuing Authority", "Citizenship No", "Tracking No", "Booklet No", "Sex",
