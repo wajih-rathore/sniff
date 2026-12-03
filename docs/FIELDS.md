@@ -15,6 +15,8 @@ The model only copies each value as it is printed ("21.03.2003", "Rs. 4,320/-").
 
 Calculations, Upcoming and reminders use the value in the facts table, so corrected and approved values are the ones used.
 
+A value is stored at all only if it is printed on the page and one of its field's labels is on the page too, next to it or anywhere else (an organisation name in the letterhead needs no label). Otherwise the model made it up, or read it for a field the page does not show (a cut-off page, or a field this document does not have), and it is dropped rather than stored for review, since calculations would still use it. The rules only take values next to their label, so this drops only values the model gave.
+
 ## How "next to its label" is checked
 
 1. The page layout comes from PyMuPDF word boxes (text PDFs) or OCR boxes (scans and photos). OCR boxes are turned back by the median tilt of the text first, so a label and its value on a tilted scan stay on one row. Word and text files have no layout, so their lines are used in order.
