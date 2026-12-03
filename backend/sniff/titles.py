@@ -24,6 +24,8 @@ def _who(field: str, value: str) -> str:
     v = value.strip()
     if field in ORG_FIELDS:
         v = SUFFIX.sub("", v) or v
+    elif " " not in v:
+        v = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", v)  # OCR often drops the space between words: "OmarFarooq"
     return v.title() if v.isupper() and len(v) > 3 else v  # OCR'd capitals: "ZAINAB MALIK"
 
 
@@ -31,7 +33,7 @@ def _period(value: str) -> str:
     try:
         return date.fromisoformat(value[:7] + "-01").strftime("%b %Y")  # "2025-11" or "2025-11-05" -> "Nov 2025"
     except ValueError:
-        return value  # a semester, such as "Spring 2025"
+        return re.sub(r"(?<=[A-Za-z])(?=\d)", " ", value)  # a semester, such as "Spring 2025" or OCR's "Spring2025"
 
 
 def title(doc_type: str | None, facts: dict[str, str], path: str) -> str:
