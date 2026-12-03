@@ -329,6 +329,7 @@ class ReviewItem(BaseModel):
 class MissingFields(BaseModel):
     file_id: int
     name: str
+    title: str = ""  # "Zainab Malik, fee voucher, Fall 2024"; the file name when the facts give no name
     doc_type: str
     fields: list[str]
 
