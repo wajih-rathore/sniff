@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 from pydantic.json_schema import SkipJsonSchema
 
-from . import ai_settings, db, records, verify
+from . import ai_settings, db, records, titles, verify
 from .ai import llm
 from .schemas import EXPIRY_FIELDS, FACT_MODELS, FIELDS, HOLDER_FIELDS, ORG_FIELDS, Alternative, Answer, Conflict, Source
 from .search import STOP, search
@@ -493,6 +493,7 @@ def ask(conn: sqlite3.Connection, question: str, today: date | None = None) -> A
     r, how = understand(conn, question, today)
     if valid(r):
         a = answer_from_facts(conn, question, r, today)
+        a.reading = reading(r)
     elif needs_calc(question):
         a = cannot_calculate(conn, question)
     else:
@@ -744,6 +745,68 @@ def _finish(question, used, text, note, query, res: records.Resolved) -> Answer:
                   unreviewed=unreviewed, conflicts=conflicts)
 
 
+# ---------- "How I read your question": the query in plain words, shown under every facts answer ----------
+# field and type names as the launcher shows them (label(), typeName()); these few say little on their own, so they
+# take the words of their FIELDS meaning
+READ_FIELDS = titles.FIELD_NAMES | {"date": "purchase date", "amount": "amount to pay", "total_credits": "money paid in",
+                                    "total_debits": "money paid out", "warranty_until": "warranty end date", "cgpa": "CGPA"}
+PERIODS = {"this_year": "this year", "last_year": "last year", "this_month": "this month", "last_month": "last month",
+           "next_30_days": "in the next 30 days", "next_90_days": "in the next 90 days"}
+
+
+def reading(r: Route) -> str:
+    """How the question was read, built by code from the query, so a user sees a misreading at once: "the amount due
+    on the latest Metro Gas utility bill", "the expiry date on Zainab Malik's national identity card"."""
+    f = r.filters
+    field = READ_FIELDS.get(r.field, (r.field or "").replace("_", " "))
+    kind = f.card or (titles.type_name(r.doc_type) if r.doc_type else "document")
+    owner = f"{_shown(f.holder)}'s " if f.holder else ""
+    brand = f"{_shown(f.provider)} " if f.provider else ""
+    many = owner + brand + (kind[:-1] + "ies" if kind.endswith("y") else kind + "s")
+    spec = FIELDS[r.doc_type].get(r.field) if r.doc_type else None
+    dated = spec is None or spec.kind in ("date", "month")  # across types the field is an expiry or due date
+    match r.op:
+        case "list":
+            what = f"the {field} on {owner + brand + kind if f.holder else 'each ' + brand + kind}"
+        case "latest":
+            what = f"the {field} on {owner + 'latest ' + brand + kind if f.holder else 'the latest ' + brand + kind}"
+        case "sum":
+            what = f"the {'' if field.startswith('total') else 'total '}{field} on {many}"
+        case "count":
+            what = f"the number of {many}"
+        case "min" | "max":
+            what = f"the {(('earliest', 'last') if dated else ('lowest', 'highest'))[r.op == 'max']} {field} on {many}"
+        case "next_expiring":
+            what = f"the next {field} on {many}"
+        case _:  # outstanding
+            what = f"the amount still unpaid on {many}"
+    return what + _time_read(f, dated and not f.of_document)
+
+
+def _shown(name: str) -> str:
+    return name.title() if name.islower() and name not in UTILITIES.values() else name  # "zainab malik"; "gas" stays
+
+
+def _day_read(text: str, end: bool = False) -> str:
+    iso = read_day(text, end)
+    return f"{int(iso[8:])} {calendar.month_name[int(iso[5:7])]} {iso[:4]}" if iso else text
+
+
+def _time_read(f: Filters, on_field: bool) -> str:
+    """The time filter in words, read the way date_range() reads it. One day is the document's date ("dated") unless
+    the asked field is itself a date."""
+    if f.date_from and f.date_from == f.date_to:
+        return f" {'on' if on_field else 'dated'} {_day_read(f.date_from)}"
+    if f.date_from or f.date_to:
+        return (f" from {_day_read(f.date_from)}" if f.date_from else "") + \
+            (f" {'to' if f.date_from else 'up to'} {_day_read(f.date_to, end=True)}" if f.date_to else "")
+    if f.month and (iso := read_day(f.month)):
+        return f" in {calendar.month_name[int(iso[5:7])]} {iso[:4]}"
+    if f.year:
+        return f" in {f.year}"
+    return f" {PERIODS[f.period]}" if f.period else ""
+
+
 def _conflict_text(c: Conflict) -> str:
     vals = " but ".join(f"{v.value} in {v.source.name}" for v in c.values)
     return f"the {c.field.replace('_', ' ')} for {c.key} is {vals}. Check which is right."
@@ -880,7 +943,7 @@ def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = Non
     today = today or date.today()
     r, how = understand(conn, question, today)
     if valid(r):
-        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how})
+        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how, "reading": reading(r)})
         return
     s = ai_settings.current()
     hits, messages = _search_prompt(conn, question, TOP, s)
