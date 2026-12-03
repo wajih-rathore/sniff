@@ -2658,6 +2658,34 @@ def draft_eval(T, seed):
             ("house for rent advert", tf("other", lambda r: r["meta"].get("key") == "advert_rent")),
             ("job advertisement", tf("other", lambda r: r["meta"].get("key") == "advert_job"))]:
         search.append({"q": q, "relevant": rel_})
+    search += [S[i] for i in range(len(S)) if i not in keep]  # the candidates the sample left out; no rng, so nothing above changes
+    fv = lambda t, k, v: tf(t, lambda r: r["fields"][k] == v)  # the newer types had two queries each; three more apiece
+    for q, rel_ in [("Ali's passport", fv("passport", "name", "Ali Raza Khan")),
+                    ("Ayesha passport scan", fv("passport", "name", "Ayesha Khan")),
+                    ("passport number KN8122788", fv("passport", "passport_number", "KN8122788")),
+                    ("Sara's university transcript", fv("transcript", "student_name", "Sara Khan")),
+                    ("Northfield College result cards", fv("transcript", "institution", "Northfield College")),
+                    ("transcript for registration 2006-NC-MBA-058", fv("transcript", "registration_number", "2006-NC-MBA-058")),
+                    ("Crescent Bank statements", fv("bank_statement", "bank", "Crescent Bank Limited")),
+                    ("statements for account 9136-91851385-10", fv("bank_statement", "account_number", "9136-91851385-10")),
+                    ("Lakeshore Commercial Bank monthly statement", fv("bank_statement", "bank", "Lakeshore Commercial Bank Ltd")),
+                    ("Ali's job offers", fv("offer_letter", "candidate_name", "Ali Raza Khan")),
+                    ("offer from Harbor Logistics", fv("offer_letter", "employer", "Harbor Logistics Pvt Ltd")),
+                    ("Junior Data Analyst offer letter", fv("offer_letter", "position", "Junior Data Analyst")),
+                    ("Highway Motor insurance papers", fv("insurance_policy", "insurer", "Highway Motor Insurance Co.")),
+                    ("CareFirst health cover documents", fv("insurance_policy", "insurer", "CareFirst Health Insurance Ltd")),
+                    ("Hamza's insurance policy", fv("insurance_policy", "insured_name", "Hamza Khan")),
+                    ("rent contract with Tariq Mehmood", fv("tenancy_agreement", "landlord", "Tariq Mehmood")),
+                    ("Danish Rauf rental agreement", fv("tenancy_agreement", "tenant", "Danish Rauf")),
+                    ("Mehwish Anwar tenancy", fv("tenancy_agreement", "tenant", "Mehwish Anwar")),
+                    ("Brightpath School fee slips", fv("fee_voucher", "institution", "Brightpath School")),
+                    ("fee voucher for registration 2025-NC-SE-089", fv("fee_voucher", "registration_number", "2025-NC-SE-089")),
+                    ("Lakeshore University semester fee", fv("fee_voucher", "institution", "Lakeshore University")),
+                    ("Nordik warranty", fv("warranty_card", "brand", "Nordik")),
+                    ("deep freezer guarantee card", fv("warranty_card", "product", "Deep Freezer 12cft")),
+                    ("Voltix product warranty", fv("warranty_card", "brand", "Voltix"))]:
+        assert rel_, q
+        search.append({"q": q, "relevant": rel_})
     return search, A
 
 
