@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
+from pydantic.json_schema import SkipJsonSchema
 
 from . import ai_settings, db, records, verify
 from .ai import llm
@@ -33,6 +34,7 @@ class Filters(BaseModel):
     date_to: str | None = None
     period: Period | None = None  # relative periods; code turns them into dates
     of_document: bool | None = None  # the time names the document ("the November bill"), not the date asked for
+    card: SkipJsonSchema[str | None] = None  # the kind of ID card (CARDS); read by code from the question, never by the model
 
 
 class Route(BaseModel):
@@ -211,6 +213,13 @@ MAIN_FIELD = {"utility_bill": "amount_due", "receipt": "total_amount", "fee_vouc
               "tenancy_agreement": "monthly_rent", "offer_letter": "monthly_salary", "bank_statement": "closing_balance",
               "transcript": "cgpa", "certificate": "title", "warranty_card": "warranty_until", "id_card": "expiry_date", "passport": "expiry_date"}
 SPENT = {"utility_bill": "current_charges"}  # what a total adds up, where it is not MAIN_FIELD (CALCULATIONS.md)
+# kinds of ID card: (words a question uses, words printed on the card). One person often has several: a national
+# identity card, a driving licence, a student or staff card. The first that matches wins, so a licence that prints the
+# holder's CNIC is still a licence.
+CARDS = {"driving licence": (r"licen[cs]e|driving", r"licen[cs]e"),
+         "student card": (r"student", r"student"),
+         "staff card": (r"staff|employee|work", r"staff|employee"),
+         "national identity card": (r"\bcnic\b|\bnic\b|national|identity", r"national\s*identity|\bcnic\b")}
 COUNT = r"\bhow many\b|\bcount\b|\bnumber of\b"
 UNSUPPORTED = (r"\baverage\b|\bmean\b|\bdifference\b|\bdiffer\b|\b(?:go|goes|gone|went) (?:up|down)\b|\bincrease|\bdecrease|"
                r"how much (?:more|less)|\bminus\b|\bsubtract|\bdivide|per ?cent|percentage|\bratio\b")
@@ -320,6 +329,21 @@ def counts_documents(q: str) -> bool:
     return any(re.fullmatch(DOC_NOUN, w) for w in islice(noun, 3))
 
 
+def card_asked(q: str, holder: str | None) -> str | None:
+    """The kind of ID card the question asks about. "Zainab Malik's ID card" is her national identity card, not her
+    student card; "Which ID card expires next?" or "How many ID cards..." names no one card and means every kind."""
+    kind = next((k for k, (asked, _) in CARDS.items() if re.search(asked, q)), None)
+    return kind or ("national identity card" if holder and re.search(r"\bid card\b", q) else None)
+
+
+def card_kind(conn: sqlite3.Connection, d: records.Doc) -> str | None:
+    """The kind of ID card a document is: the title printed on it, else a national identity card if its number is in
+    CNIC form (#####-#######-#)."""
+    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=?", (d.id,))).lower()
+    return next((k for k, (_, printed) in CARDS.items() if re.search(printed, text)),
+                "national identity card" if verify.CNIC.fullmatch(d.get("id_number") or "") else None)
+
+
 def asked_noun(q: str) -> list[tuple[str, str]]:
     """The FIELD_WORDS that the noun after "what" or "which" names, nearest first. "What institution issued Sara's
     degree?" asks for the institution, though "issued" comes earlier in FIELD_WORDS."""
@@ -389,8 +413,9 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         return None
     if period and field == "due_date" and re.search(BILL_OF, q):
         period["of_document"] = True  # "the November 2025 gas bill": November is the bill's month, not its due date
+    card = card_asked(q, found.get("holder")) if doc_type == "id_card" else None
     r = Route(route="facts", doc_type=doc_type, field=field, op=op,
-              filters=Filters(holder=found.get("holder"), provider=found.get("provider"), **period))
+              filters=Filters(holder=found.get("holder"), provider=found.get("provider"), card=card, **period))
     return r if field and valid(r) else None
 
 
@@ -438,6 +463,7 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
             f.year = f.month = f.period = None
             for k, v in t.items():
                 setattr(f, k, v)
+    r.filters.card = card_asked(question.lower(), r.filters.holder) if r.doc_type == "id_card" else None
     return r, "model"
 
 
@@ -566,7 +592,9 @@ def answer_from_facts(conn, question: str, r: Route, today: date) -> Answer:
     for side in res.disputed:
         for d in side:
             copies.setdefault(d.id, []).extend(x for x in side if x is not d)
-    ok = lambda d: keep(d, r, today, copies.get(d.id, []))
+    # another kind of card than the one asked about ("Zainab's CNIC", not her student card) is never counted
+    other_cards = {d.id for d in res.kept if r.filters.card and d.doc_type == "id_card" and card_kind(conn, d) != r.filters.card}
+    ok = lambda d: d.id not in other_cards and keep(d, r, today, copies.get(d.id, []))
     disputed = {d.id for side in res.disputed for d in side}
     base = [d for d in res.kept if d.id not in disputed]
     touched = [side for side in res.disputed if any(ok(d) for d in side)]
