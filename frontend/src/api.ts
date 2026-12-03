@@ -113,7 +113,7 @@ export type AiSettings = {
 export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
-export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number }
+export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null }
 export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; error: string | null }
 // GET /ai/preview: exactly what each model call would send, masked as sent. While AI is off, what a cloud provider would get.
 // note: for a document not sorted into a type yet, what sorting it means for what is sent.
