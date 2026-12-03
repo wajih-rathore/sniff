@@ -54,11 +54,16 @@ docker compose up --build        # API on http://127.0.0.1:8000; SNIFF_DOCS=/pat
 
 **CI:** `.github/workflows/ci.yml` runs the back end tests (fake models only) on Ubuntu, macOS and Windows, and the front end build, on every push and pull request. A tag `v*` runs `.github/workflows/release.yml`, which builds the installers into a draft release.
 
-**Use Sniff from Claude Code (optional):**
+**Use Sniff from Claude Code (optional):** with the installed app, Settings > Agent access > *Copy setup for Claude
+Code* copies the line for this install (docs/INSTALL.md): the frozen back end with `--mcp`, which runs the MCP server
+over stdio on the app's data folder. From source:
 
 ```bash
 claude mcp add sniff -- uv --directory /path/to/sniff/backend run python -m sniff.mcp_server
 ```
+
+`GET /mcp/settings` returns both forms in `connect`: `command` and `args`, the `claude_code` line, and `config`, the
+`mcpServers` block for Claude Desktop and Cursor.
 
 MCP is **off until you turn it on**: `PUT /mcp/settings` with `{"enabled": true, "allow": {"utility_bill": ["*"]}}`. While it is off, every tool refuses and the call is still logged. `GET /mcp/settings` shows the current settings and `GET /mcp/log?limit=50` the recent calls. Changes apply on the next call, without a restart. Without a saved list, the default is `config.MCP_ALLOW`, which gives field lists only (no page text) and hides ID cards, passports, bank statements, offer letters, transcripts and unclassified (`other`) files until you grant them. Setting `SNIFF_MCP_ALLOW` (JSON) overrides the database and turns MCP on, for development.
 
