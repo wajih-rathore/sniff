@@ -607,6 +607,15 @@ def mcp_log(limit: int = 50):
     return [json.loads(line) for line in reversed(lines[-max(1, min(limit, 500)):])]
 
 
+@app.get("/ai/log")
+def ai_log(limit: int = 50):
+    """The most recent model calls, newest first, from .sniff/model_calls.log: prompt and version, model, latency, tokens,
+    cost and error."""
+    path = config.DATA_DIR / llm.LOG
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return [json.loads(line) for line in reversed(lines[-max(1, min(limit, 500)):])]
+
+
 @app.get("/ai/settings")
 def ai_get(conn=Depends(get_conn)):
     return ai_settings.payload(ai_settings.load(conn))
