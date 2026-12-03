@@ -5,6 +5,8 @@ import threading
 from functools import lru_cache
 from pathlib import Path
 
+from .. import config
+
 IDLE = 300.0  # seconds without OCR before its models are dropped (about 30 MB); loading them again takes about 4 s
 _timer: threading.Timer | None = None
 
@@ -17,7 +19,11 @@ def _engine():
     n = int(os.environ.get("SNIFF_OCR_THREADS", "-1"))
     # use_cls: the angle classifier turns text lines it thinks are upside down. Documents are upright, and on the dev
     # set it turned more lines wrongly than rightly (CER 0.181 -> 0.174 without it, one more field read)
-    return RapidOCR(intra_op_num_threads=n, inter_op_num_threads=n, use_cls=False)
+    # PP-OCRv5's English reader (downloaded on the first run, desktop.SETUP) keeps word spaces the bundled PP-OCRv4 one
+    # drops ("WARRANTYCERTIFICATE"): dev CER 0.181 -> 0.140, fields with AI off 0.932 -> 0.979, same speed
+    rec, keys = config.MODELS_DIR / "en_PP-OCRv5_rec_mobile.onnx", config.MODELS_DIR / "ppocrv5_en_dict.txt"
+    v5 = {"rec_model_path": str(rec), "rec_keys_path": str(keys)} if rec.exists() and keys.exists() else {}
+    return RapidOCR(intra_op_num_threads=n, inter_op_num_threads=n, use_cls=False, **v5)
 
 
 def _in_use():
