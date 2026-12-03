@@ -41,7 +41,7 @@ import httpx
 import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "eval" / "results" / "acceptance.json"
+RESULTS = Path(os.environ.get("SNIFF_EVAL_RESULTS", ROOT / "eval" / "results")) / "acceptance.json"  # as in common.py
 PROXY = {18080: 8080, 18081: 8081}  # proxy port -> model server port (chat, embeddings)
 TARGETS = {"search_ms": 100, "new_file_s": 2, "fact_answer_s": 2, "first_word_s": 3, "memory_gb": 4.5}
 DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
