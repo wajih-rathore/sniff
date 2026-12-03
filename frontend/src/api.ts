@@ -194,6 +194,7 @@ export const api = {
   icsPath: (file_id: number, field: string) => `/reminders/ics?file_id=${file_id}&field=${enc(field)}`, // relative: the desktop app fetches it
   calendarStatus: () => call<{ connected: boolean }>('GET', '/calendar/status'), // Google Calendar
   watched: () => call<WatchInfo>('GET', '/watch'),
+  suggestFolders: () => call<{ name: string; path: string }[]>('GET', '/folders/suggest'),
   watch: (folder: string) => call<WatchInfo>('POST', '/watch', { folder }),
   unwatch: (folder: string) => call<WatchInfo>('DELETE', '/watch', { folder }),
   mcpSettings: () => call<McpSettings>('GET', '/mcp/settings'),
