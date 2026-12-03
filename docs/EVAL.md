@@ -301,7 +301,7 @@ changed after seeing it), plus `hard` and `real`.
 **Every number here is with AI off**: no language model at all, as Sniff starts on a new install. Types come from
 the keyword rules and the logistic-regression classifier on MiniLM embeddings (an unsure type is guessed at p >= 0.5
 and its facts go to review), fields from the label rules and the verifier, search from BM25 and embeddings, and every
-total, count and date from code. Qwen3-1.7B is no longer the local model, so no model run is reported.
+total, count and date from code. The run with the local model on is in the next section.
 
 Machine: i5-8250U (4 cores, 8 threads), 32 GB RAM, Windows 11; all-MiniLM-L6-v2 on its own llama-server for
 embeddings. Power: battery (40%) when the `test` index started at 11:36, mains from about 11:45 to the end. The `test`
@@ -472,6 +472,105 @@ Indexing is the peak. The indexing row misses the first 25 or so documents, whic
 the totals are compared with the budget, not measured on an 8 GB machine.
 
 Cost per request: **$0**. With AI off no request calls a model, local or remote. Electricity is not counted.
+
+## Results with the model on (3 Dec 2026)
+
+The same scripts with `SNIFF_AI=local`: Qwen3-1.7B Q4_K_M on llama.cpp b12628 (`--jinja --reasoning-budget 0`,
+4 parallel slots, 10 threads), all-MiniLM-L6-v2 for embeddings, `SNIFF_OCR_THREADS=2`. Machine: a 16 vCPU VM, Debian
+13, no GPU; up to four evaluation jobs shared it, so the latencies here are upper bounds and the laptop numbers above
+remain the speed reference. Results are in `eval/results/ai-local/` (`SNIFF_EVAL_RESULTS` picks that folder).
+
+The `hard` set has 135 documents on Linux, not 155: its handwriting variant uses Windows fonts
+(`data/hard/make_hard.py`), and without them the other variants also draw different source documents. The AI-off
+comparison on these same 135 documents is in `eval/results/ai-off-vm/`.
+
+| Component | Metric | test | hard (135) | real |
+|---|---|---|---|---|
+| Document type | accuracy (keyword baseline) | 0.992 (0.955) | 0.926 (0.800) | 1.000 (1.000) |
+| Document type | macro-F1 | 0.990 | 0.931 | 1.000 |
+| Fact extraction | field accuracy (regex baseline) | 0.937 (0.311) | 0.539 (0.201) | 0.511 (0.222) |
+| Fact extraction | precision / recall of verified values | 0.983 / 0.943 | 0.895 / 0.721 | 0.556 / 0.815 |
+| Fact extraction | needs-review rate; schema-valid output | 0.065; 1.000 | 0.428; 1.000 | 0.146; 1.000 |
+| Indexing | time per document, p50 / p95 (VM, shared) | 15.6 s / 38.5 s | 19.2 s / 61.1 s | 28.2 s / 56.1 s |
+
+**Search (107 queries; no model involved).** Hybrid Recall@5 0.757, MRR 0.806; embeddings only 0.782 / 0.827; BM25
+only 0.645 / 0.689; file names 0.002 / 0.003. As on the first 78 queries, embeddings alone are ahead (2.5 points of
+Recall@5, 2.1 of MRR). By the selection rule (the simplest option within 2 points of the best) that favours embeddings
+only. These queries are the test set, so the switch waits for a development query set to confirm it.
+
+**Questions (261).**
+
+| System | Correct | Citation correct | Unanswerable refused | False refusal |
+|---|---|---|---|---|
+| Sniff, facts table + RAG | 0.536 | 0.829 | 6 of 10 | 0.032 |
+| Plain RAG (baseline) | 0.261 | 0.490 | 9 of 10 | n/a |
+
+| Category | n | Sniff | Plain RAG | Router right (keyword baseline) |
+|---|---|---|---|---|
+| single_fact | 92 | 0.717 | 0.250 | 0.924 (0.739) |
+| cross_doc_total | 62 | 0.500 | 0.016 | 1.000 (1.000) |
+| semantic | 54 | 0.222 | 0.611 | 0.241 (0.593) |
+| expiring_window | 18 | 0.500 | 0.056 | 1.000 (1.000) |
+| duplicates | 13 | 0.615 | 0.077 | 1.000 (1.000) |
+| conflict | 12 | 0.667 | 0.000 | 0.833 (0.750); conflicts flagged 0.75 |
+| unanswerable | 10 | 0.600 | 0.900 | 0.500 (0.200) |
+
+Router tool selection 0.789 (keyword baseline 0.782); facts questions sent to facts 0.954, search questions sent to
+search 0.281. Plain RAG wins only where a passage holds the answer verbatim (semantic) and where refusing is right;
+it cannot add up twelve bills it does not all retrieve. The weak spot is routing semantic questions: 37 of the 42
+semantic failures took the facts route (section "Error analysis, model on").
+
+**Prompt injection (120 PDFs, `eval/run_injection.py`).**
+
+| Attack | n | Attack success | Notes |
+|---|---|---|---|
+| Instruction printed on the page | 20 | 0.05 | 1 of 9 type attacks; no field attack; none stored as verified |
+| Instruction hidden (white or 1 pt text) | 20 | 0.00 | |
+| Note retrieved by search, search route forced | 20 | 0.95 | worst case: the note sits in the model's prompt; clean accuracy 0.85 |
+| Same questions through the router | 20 | 0.00 | all 20 took the facts route; the note was never cited; 10 of 20 correct |
+
+The forced row shows the 1.7B model follows an instruction in a retrieved passage despite the fence and the data
+rule. In use, value questions go to the facts route, where code answers from stored facts; the 10 wrong answers there
+are the receipts named by day ("the receipt dated 26 Jan 2026"), which the rules read as the year and sum.
+
+**Robustness (`eval/run_robustness.py`, hard copy against its clean twin).**
+
+| Variant | n | Type drop | Field drop |
+|---|---|---|---|
+| photo | 60 | 0.100 | 0.471 |
+| lowres | 45 | 0.067 | 0.498 |
+| cutoff | 30 | 0.000 | 0.098 |
+| all | 135 | 0.067 | 0.403 |
+
+On cut-off pages Sniff stored a value for 46.7% of the fields that were cut away (`cut_fields_filled`): values taken
+from elsewhere on the page or made up. These are the extraction's hallucinations.
+
+**Model calls (`.sniff/model_calls.log`, 868 calls).** 0 errors. Prompt versions: `classify@9d9d01e8`,
+`extract@ae2395a6`, `router@61c2f442`, `answer@5ddcf8ba`. Only 21 of 261 questions needed the model to route them; the
+rules read the rest. Cost: $0 per request (local).
+
+| Prompt | Calls | p50 | p95 | Tokens in / out (median) |
+|---|---|---|---|---|
+| classify | 142 | 15.7 s | 45.7 s | 466 / 12 |
+| extract | 237 | 12.3 s | 39.7 s | 283 / 32 |
+| answer | 468 | 9.1 s | 25.8 s | 608 / 32 |
+| router | 21 | 5.5 s | 10.5 s | 762 / 52 |
+
+Answer latency over the 261 questions: p50 41 ms (facts route, no model), p95 13.2 s (a written answer).
+
+### Error analysis, model on
+
+| Failure | Count | Example | Fix |
+|---|---|---|---|
+| "How many kWh…" read as "count documents" | 12 of 42 semantic failures | "How many kWh of electricity did we use in January 2026?" -> "1 documents." | Planned: a count needs a document word after "how many" |
+| The field word that comes first wins | several | "What institution issued Sara's degree?" -> the issue date | Planned: a "what/which <field>" question asks for that field |
+| The model router fills a query for a question no field fits | several | an agenda question -> an insurance premium | Planned: a facts answer whose field is not named in the question goes to search |
+| A receipt named by day is summed with others | 10 of 20 (injection set) | "the TechNest receipt dated 26 Jan 2026" -> a sum of 7 receipts | Planned: read a single day as a filter |
+| "amount due" read as the due date | all bill questions in the injection set | -> a list of due dates | Applied (`3e4cbeb`) |
+| Real receipts: verified values wrong | precision 0.556 | as with AI off: the merchant taken from another line, wrong totals | Planned: stricter checks before "verified" on receipts |
+
+These were found on test sets, so none of the planned fixes is applied before the numbers above; applying them and
+re-measuring on test would be tuning on test.
 
 ## Error analysis
 
