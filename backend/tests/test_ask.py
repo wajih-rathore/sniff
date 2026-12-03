@@ -257,6 +257,37 @@ def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     assert f["year"] is None and f["provider"] is None and f["holder"] == "ali khan"  # invented year and name dropped, the dropped name put back
 
 
+@pytest.mark.parametrize("question, slip", [  # router outputs for questions that name no field or type it chose
+    ("What is the first item on the project kickoff meeting agenda?", Route(route="facts", doc_type="insurance_policy", field="premium", op="latest")),
+    ("Who is presenting at the Monday team sync?", Route(route="facts", doc_type="receipt", field="total_amount", op="sum")),
+    ("What temperature do the brownies bake at?", Route(route="facts", doc_type="utility_bill", field="amount_due", op="latest")),
+    ("What happens after the kickoff meeting?", Route(route="facts", field="expiry_date", op="list")),
+])
+def test_a_model_query_the_question_does_not_name_goes_to_search(docs, add_doc, monkeypatch, question, slip):
+    from sniff.ai import llm
+    add_doc("/x/policy.pdf", "insurance_policy", {"insurer": "CareFirst Health", "premium": "12000.0", "start_date": "2026-01-01"})
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)  # however the rules read it, the model is asked
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    monkeypatch.setattr(ask, "answer_from_search", lambda conn, q: Answer(question=q, answer="searched", route="search"))
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.answer == "searched" and a.parser == "model"
+
+
+@pytest.mark.parametrize("question, slip, answer", [  # the question names the field or the type: the model's query stands
+    ("Remind me what our electricity cost in 2026", Route(route="facts", doc_type="utility_bill", field="current_charges", op="sum",
+                                                          filters=Filters(provider="electric", year=2026)), "5,500.50 in total"),
+    ("The premium on my CareFirst cover?", Route(route="facts", doc_type="insurance_policy", field="premium", op="latest"), "12,000"),
+    ("Sara Khan's expiry?", Route(route="facts", doc_type="id_card", field="expiry_date", op="list"), "2026-12-05"),
+])
+def test_a_model_query_the_question_names_is_answered(docs, add_doc, monkeypatch, question, slip, answer):
+    from sniff.ai import llm
+    add_doc("/x/policy.pdf", "insurance_policy", {"insurer": "CareFirst Health", "premium": "12000.0", "start_date": "2026-01-01"})
+    monkeypatch.setattr(ask, "by_rules", lambda conn, q, today: None)
+    monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
+    a = ask.ask(docs, question, today=TODAY)
+    assert a.route == "facts" and a.answer.startswith(answer) and a.parser == "model"
+
+
 # ---------- no arithmetic on the search path ----------
 def text_doc(conn, path, text):
     fid = conn.execute("INSERT INTO files(path, doc_type, status) VALUES (?, 'other', 'indexed')", (path,)).lastrowid

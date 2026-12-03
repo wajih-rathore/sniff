@@ -399,6 +399,16 @@ def by_rules(conn: sqlite3.Connection, question: str, today: date) -> Route | No
     return None
 
 
+def mentions(q: str, r: Route) -> bool:
+    """Does the question name the field or the document type the model chose, in any wording (FIELD_WORDS, TYPE_WORDS,
+    or a word of its name)? "What is the first item on the meeting agenda?" once came back as an insurance premium."""
+    same = {"who": set(WHO.values()), "expiry": set(EXPIRY_FIELDS)}
+    said = [p for p, f in FIELD_WORDS if r.field in same.get(f, {f})] + [rf"\b{w}" for w in (r.field or "").split("_") if len(w) > 3]
+    if r.doc_type:
+        said += [dict(TYPE_WORDS)[r.doc_type]] + [rf"\b{w}" for w in r.doc_type.split("_") if len(w) > 2]
+    return any(re.search(p, q) for p in said)
+
+
 def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Route, str]:
     """Rules first; the model router only when they cannot fill the query. Names and times the model left out but
     code found in the question are put back. Without a model the question goes to search."""
@@ -410,6 +420,8 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
         return Route(route="search"), "rules"
     if r.op == "count" and not counts_documents(question.lower()):
         return Route(route="search"), "model"  # "How many kWh did we use?": a number on a bill, not a count of bills
+    if r.route == "facts" and not mentions(question.lower(), r):
+        return Route(route="search"), "model"  # a query no word of the question asks for: no answer beats a wrong one
     if r.route == "facts" and (found := names(conn, question)):
         f = r.filters
         f.holder, f.provider = f.holder or found.get("holder"), f.provider or found.get("provider")
