@@ -501,9 +501,18 @@ export default function Launcher() {
     { id: 'ai', icon: Sparkles, t: 'AI', m: ai ? (ai.provider === 'off' ? 'Off' : aiName(ai)) : '', chev: true, act: 'Open', run: () => sub('ai') },
     { id: 'advanced', icon: Wrench, t: 'Advanced', m: `Start with Windows: ${autostart ? 'on' : 'off'}`, chev: true, act: 'Open', run: () => sub('advanced') },
   ] : level === 'agent' ? [
+    { id: 'mcpabout', icon: Info, t: 'Let AI assistants such as Claude Code search your documents. They only see the document types you allow below.', pl: true },
     { id: 'mcp', icon: Bot, t: 'Let AI agents read Sniff',
       m: mcp?.env_override ? 'Set by SNIFF_MCP_ALLOW, so this switch does nothing' : mcp?.enabled ? 'Each request is logged' : 'Every request is refused and logged',
       on: !!mcp?.enabled, toggle: () => mcp && saveMcp(!mcp.enabled, mcp.allow) },
+    ...(mcp ? [
+      { id: 'cc', head: 'Connect an assistant', icon: Copy, t: 'Copy setup for Claude Code', m: 'Paste it into a terminal, such as PowerShell, and press Enter', act: 'Copy',
+        run: () => copy(mcp.connect.claude_code, 'Copied. Paste it into a terminal and press Enter'),
+        ctx: mcp.enabled ? 'Then start Claude Code and ask it about your documents' : 'Also turn on Let AI agents read Sniff, or every request is refused' },
+      { id: 'cdesk', icon: Copy, t: 'Copy setup for Claude Desktop or Cursor', m: "Paste it into the app's MCP config file, then restart the app", act: 'Copy',
+        run: () => copy(JSON.stringify(mcp.connect.config, null, 2), 'Copied. Paste it into the MCP config file and restart the app'),
+        ctx: 'Claude Desktop: Settings, Developer, Edit Config. If the file lists other servers, add sniff next to them' },
+    ] : []),
     ...types.map((t, i): SRow => ({ id: `t${t}`, head: i ? undefined : 'What agents may read', tile: <Tile type={t} size="xs" />, t: label(typeName(t, 2)), m: allowText(t),
       on: allowed(t), toggle: () => flipType(t) })),
     { id: 'log', icon: History, t: 'Access log', m: log?.length ? `Last request ${ago(log[0].time)}` : 'No agent has asked anything yet', chev: true, act: 'Open', run: () => sub('log') },
