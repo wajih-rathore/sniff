@@ -89,7 +89,7 @@ Each feature has a user story, what it does today, the acceptance criterion, and
 
 *As a user with an ordinary laptop, I install one file and get my first answer without a terminal.*
 
-- **Today:** one installer per system (Windows, macOS, Linux), with the back end and `llama-server` inside. The first run downloads the 46 MB search model. AI is off by default. The Windows build is the only one run so far; the macOS and Linux builds are built and started by CI only ([INSTALL.md](INSTALL.md)).
+- **Today:** one installer per system (Windows, macOS, Linux), with the back end and `llama-server` inside. The first run downloads the search model and the OCR text reader (54 MB). AI is off by default. The Windows build is the only one run so far; the macOS and Linux builds are built and started by CI only ([INSTALL.md](INSTALL.md)).
 - **Acceptance:** from installer to first answer on a clean 8 GB laptop with no terminal and no other software.
 - **Tests:** `test_desktop.py` (the first-run download fetches only the embedding model, resumes, checks sha256), `test_xplat.py` (per-system paths and binaries). Acceptance start-up timing (`start` command). The clean-machine run in Windows Sandbox (`scripts/sandbox/smoke.ps1`) is "ready, not run yet" per [INSTALL.md](INSTALL.md).
 

@@ -55,6 +55,7 @@ come with the back end.
 | Model | File | Size |
 |---|---|---|
 | all-MiniLM-L6-v2 (embeddings) | `all-minilm-l6-v2.gguf` | 45,949,216 bytes (46 MB) |
+| PP-OCRv5 English text reader (OCR) | `en_PP-OCRv5_rec_mobile.onnx`, `ppocrv5_en_dict.txt` | 7,872,351 + 1,416 bytes (8 MB) |
 
 A broken download resumes where it stopped, also after closing the app. Each file gets its final name only after its
 sha256 matches; a file that does not match is deleted.
@@ -273,8 +274,8 @@ shasum -a 256 "models/$F"   # must match the value in scripts/build-desktop.ps1
 tar -xzf "models/$F" -C models/llama --strip-components 1
 # On a Mac, `brew install llama.cpp` works too: Sniff then uses the llama-server on the PATH (a newer build).
 
-# 3. the embedding model, 46 MB, resumable. Add qwen3-1.7b (1.36 GB) to run AI on this laptop
-python3 eval/fetch_models.py all-minilm
+# 3. the embedding model and the OCR text reader, 54 MB, resumable. Add qwen3-1.7b (1.36 GB) to run AI on this laptop
+python3 eval/fetch_models.py all-minilm ocr-en ocr-en-dict
 
 # 4. the embedding server; leave it running
 models/llama/llama-server -m models/all-minilm-l6-v2.gguf --embedding --port 8081 -c 2048 -b 2048 -ub 2048
@@ -305,7 +306,7 @@ For each item write pass or fail, and what you saw. A screenshot helps for anyth
 1. **System:** OS and version, the chip (Apple Silicon or Intel / x86-64), RAM, and on Linux X11 or Wayland
    (`echo $XDG_SESSION_TYPE`).
 2. **Install:** which file, any warning and what you clicked, time to install.
-3. **First run:** the download screen appears. Note how long 46 MB takes. Close Sniff halfway and start it again:
+3. **First run:** the download screen appears. Note how long 54 MB takes. Close Sniff halfway and start it again:
    it should resume. Afterwards `models/` in the data folder holds `all-minilm-l6-v2.gguf` and no `.part` file.
 4. **Index a folder:** Settings > add a folder with about 10 documents (PDFs, a Word file, a photo of a receipt).
    Note the time until they show as indexed.
@@ -368,7 +369,7 @@ Status: ready, not run yet. Windows Sandbox must be turned on once (Windows 11 P
 4. Double-click your local `sniff-8gb.wsb` copy. At logon the sandbox runs `smoke.ps1`, which:
    1. installs Sniff silently for the sandbox user;
    2. starts it and waits for the back end;
-   3. starts the first-run download (the same call as the Download button), 46 MB, and waits until the
+   3. starts the first-run download (the same call as the Download button), 54 MB, and waits until the
       embedding server answers;
    4. indexes the 5 documents;
    5. runs one search and one ask, timed;
@@ -388,7 +389,7 @@ Not done yet. Things the sandbox run does not cover. On a fresh Windows 11 VM wi
 
 1. Copy the installer to the VM. Run it as a normal user. Note any SmartScreen or UAC prompt (there should be no UAC prompt).
 2. Check that `%LOCALAPPDATA%\Sniff` has `sniff.exe`, `backend\` and `llama\`, and nothing was written to `Program Files`.
-3. Start Sniff. The download screen should appear. Note the time to download 46 MB.
+3. Start Sniff. The download screen should appear. Note the time to download 54 MB.
 4. Stop the network in the middle of the download, start it again, and check that it resumes rather than restarts.
 5. Close and reopen Sniff in the middle of the download. Press Resume and check that it continues.
 6. After the download, check `models\` holds `all-minilm-l6-v2.gguf` and no `.part` file is left.
