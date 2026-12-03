@@ -1,4 +1,5 @@
 import math
+import os
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -11,7 +12,9 @@ _timer: threading.Timer | None = None
 def _engine():
     from rapidocr_onnxruntime import RapidOCR  # loads ONNX models, so only on first use
 
-    return RapidOCR()
+    # By default ONNX Runtime takes every core, which starves a chat model running beside it; -1 keeps that default
+    n = int(os.environ.get("SNIFF_OCR_THREADS", "-1"))
+    return RapidOCR(intra_op_num_threads=n, inter_op_num_threads=n)
 
 
 def read(data: bytes) -> tuple[str, list[tuple[float, float, float, float, str]]]:
