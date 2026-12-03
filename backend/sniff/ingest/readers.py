@@ -68,7 +68,8 @@ def _pdf(path: Path):
         for i, page in enumerate(doc, 1):
             text = page.get_text().strip()
             if len(text) < MIN_TEXT:
-                text, boxes[i] = ocr.read(page.get_pixmap(dpi=200).tobytes("png"))
+                # the pixels as they are: a PNG of the page took longer to write than the page to render
+                text, boxes[i] = ocr.read(page.get_pixmap(dpi=200).pil_image())
             else:
                 lines: dict[tuple, list] = {}  # words grouped into PyMuPDF's own lines
                 for x0, y0, x1, y1, w, block, line, _ in page.get_text("words"):
