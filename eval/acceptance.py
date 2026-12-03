@@ -551,11 +551,11 @@ def step_index(c: Ctx):
         all_found = done
     calls = c.calls(t0, time.time())
     main = {d["path"] for d in docs}  # of two identical files, the one scanned second is only a copy: no reading, no calls
-    per_doc = split_by_calls(calls, [c.rel(p) for p in spans if p in main], c.truth)
+    split = split_by_calls(calls, [c.rel(p) for p in spans if p in main], c.truth)
+    per_doc = [d for d in split if "error" not in d]  # no per-file split without the call-logging proxy
     by_fmt = {}
     for d in per_doc:
-        if "error" not in d:  # no per-file split without the call-logging proxy
-            by_fmt.setdefault(d["format"], []).append(d)
+        by_fmt.setdefault(d["format"], []).append(d)
     per_format = {f: {k: stats([d[k] for d in ds]) for k in ("total_s", "read_s", "model_s")} for f, ds in by_fmt.items()}
     text = {}
     if c.home:  # does each format give text? word recall against the text the generator drew
