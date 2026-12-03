@@ -9,6 +9,7 @@ import calendar
 import re
 import sqlite3
 from datetime import date
+from itertools import dropwhile, islice, takewhile
 from pathlib import Path
 from typing import Literal
 
@@ -219,6 +220,10 @@ LATEST = r"\blatest\b|\bnewest\b|most recent|\bcurrent(?:ly)?\b|\bnow\b|\blast (
 LIST = r"^\s*(?:list|show)\b|\blist\b|\bshow\b|\bwhich\b|\bwhat are\b|\bwhat \w+ (?:do|does|did|has|have) \w+ (?:have|got|been)\b"
 LOOKUP = r"how much (?:is|was)|what(?:'s| is| was)|\bwho\b|\bwhen\b|\bwhere\b"
 DOCS = r"documents?|files?|things?|items?"
+# what a count can count: documents, by any of their names ("How many kWh, units, days or items" is a number on a page)
+DOC_NOUN = (r"documents?|files?|things?|bills?|receipts?|purchases?|invoices?|cards?|ids?|cnics?|licen[cs]es?|passports?|"
+            r"certificates?|diplomas?|degrees?|courses?|transcripts?|statements?|warrant(?:y|ies)|offers?|letters?|"
+            r"polic(?:y|ies)|agreements?|leases?|vouchers?|challans?")
 # words in company names that say nothing about which company: "insurance" must not pick one insurer
 GENERIC = {"ltd", "limited", "pvt", "private", "company", "inc", "the", "and", "for", "bank", "insurance", "assurance", "takaful",
            "university", "college", "institute", "school", "academy", "supply", "electric", "electricity", "gas", "internet", "water"}
@@ -299,6 +304,17 @@ def names(conn: sqlite3.Connection, question: str) -> dict | None:
     return out
 
 
+def counts_documents(q: str) -> bool:
+    """Does "how many" count documents? One of the next three words, before a small word or a name ("Sara's"), must
+    name one: "How many unpaid gas bills?" is a count; "How many kWh did we use?" and "How many days until Sara's ID
+    card expires?" ask for a number a page states."""
+    if not (m := re.search(COUNT, q)):
+        return False
+    words = dropwhile(lambda w: w in STOP | {"all", "up"}, re.findall(r"[a-z']+", q[m.end():]))  # "how many of my bills"
+    noun = takewhile(lambda w: w not in STOP and not w.endswith("'s"), words)
+    return any(re.fullmatch(DOC_NOUN, w) for w in islice(noun, 3))
+
+
 def field_for(q: str, doc_type: str | None) -> str | None:
     for pattern, field in FIELD_WORDS:
         if not re.search(pattern, q):
@@ -332,7 +348,7 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         doc_type = None  # "When does the Sunwave warranty run out?": receipts carry warranties too
     hint = field_for(q, doc_type)
     is_bill = doc_type == "utility_bill"
-    if re.search(COUNT, q) and (doc_type or re.search(DOCS, q)):
+    if counts_documents(q) and (doc_type or re.search(DOCS, q)):
         op, field = "count", hint if hint in EXPIRY_FIELDS + ("due_date",) else next(iter(FIELDS[doc_type])) if doc_type else "expiry_date"
     elif re.search(OWE, q) and is_bill:
         op, field = "outstanding", "amount_due"
@@ -382,6 +398,8 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
         r = route(question)
     except (llm.Unavailable, ValidationError):  # no model, or no valid reply after the retries
         return Route(route="search"), "rules"
+    if r.op == "count" and not counts_documents(question.lower()):
+        return Route(route="search"), "model"  # "How many kWh did we use?": a number on a bill, not a count of bills
     if r.route == "facts" and (found := names(conn, question)):
         f = r.filters
         f.holder, f.provider = f.holder or found.get("holder"), f.provider or found.get("provider")
@@ -394,8 +412,7 @@ def understand(conn: sqlite3.Connection, question: str, today: date) -> tuple[Ro
 def needs_calc(question: str) -> bool:
     """A total, count, average or difference: only code may compute it, from facts. "How many eggs?" reads a page."""
     q = question.lower()
-    return bool(re.search(UNSUPPORTED, q) or re.search(SUM, q)
-                or (re.search(COUNT, q) and (re.search(DOCS, q) or any(re.search(p, q) for _, p in TYPE_WORDS))))
+    return bool(re.search(UNSUPPORTED, q) or re.search(SUM, q) or counts_documents(q))
 
 
 def cannot_calculate(conn, question: str) -> Answer:
