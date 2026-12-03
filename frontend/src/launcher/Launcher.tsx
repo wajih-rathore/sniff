@@ -194,7 +194,10 @@ export default function Launcher() {
     document.documentElement.classList.toggle('desktop', inDesktop)
     sizes()
     const onGo = (e: Event) => go((e as CustomEvent<Screen>).detail) // the tray's Settings item
-    const onFocus = () => { sizes(); input.current?.focus(); loadRecent() } // the hotkey shows the window: be ready to type
+    let warmed = 0
+    const warm = () => { if (Date.now() - warmed > 60_000) { warmed = Date.now(); api.warm().catch(() => {}) } } // the first answer should not wait for the model to load
+    const onFocus = () => { sizes(); input.current?.focus(); loadRecent(); warm() } // the hotkey shows the window: be ready to type
+    warm()
     window.addEventListener('sniff:go', onGo)
     window.addEventListener('focus', onFocus)
     return () => { window.removeEventListener('sniff:go', onGo); window.removeEventListener('focus', onFocus) }
