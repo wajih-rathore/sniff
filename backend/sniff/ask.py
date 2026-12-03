@@ -183,7 +183,7 @@ TYPE_WORDS = [  # the first that matches names the document type
     ("receipt", r"receipts?|purchases?|\bbought\b|\bshopping\b|spen[dt] at"),
 ]
 EXPIRES = r"expir|run(?:s|ning)? out|\bends?\b|\bending\b|valid (?:until|till|thru)|\blapses?\b"
-DUE = r"\bdue\b|pay[- ]by|last date"
+DUE = r"(?<!amount )(?<!total )(?<!balance )\bdue\b|pay[- ]by|last date"  # "amount due" is money, not a date
 FIELD_WORDS = [  # the first whose field the type has; "expiry" is the type's own expiry field
     (r"\bc?gpa\b", "cgpa"), (r"serial", "serial_number"), (r"passport (?:no|number)", "passport_number"),
     (r"policy (?:no|number)", "policy_number"), (r"(?:registration|roll|reg) (?:no|number)", "registration_number"),

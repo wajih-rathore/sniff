@@ -192,6 +192,15 @@ def test_rules_answer_common_questions_without_the_model(docs, monkeypatch, ques
     assert a.answer == answer and a.parser == "rules"
 
 
+@pytest.mark.parametrize("question, field", [
+    ("What is the amount due on the electricity bill for February 2026?", "amount_due"),
+    ("What is the balance due on my electricity bill?", "amount_due"),
+    ("When is the electricity bill for February 2026 due?", "due_date"),
+])
+def test_amount_due_is_money_and_due_alone_is_a_date(docs, question, field):
+    assert ask.rules(docs, question.lower(), TODAY).field == field
+
+
 def test_names_are_matched_against_the_indexed_facts(docs, add_doc, monkeypatch):
     from sniff.ai import llm
     monkeypatch.setattr(llm, "chat_json", no_model)
