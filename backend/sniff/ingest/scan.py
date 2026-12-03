@@ -167,10 +167,11 @@ def index_file(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
 def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) -> int:
     """Phase 1, about a second: read, chunk and embed the file and replace its rows, so search finds it at once. Its type
     and facts come later from the queue (read_facts). A file with the same bytes as one already indexed is recorded as
-    a copy of it instead. Returns the document's id."""
+    a copy of it instead; if this path is the better one to cite (db.main_key), the document moves here and the older
+    path becomes the copy. Returns the document's id."""
     st = path.stat()
     row = conn.execute("SELECT id FROM files WHERE path=?", (str(path),)).fetchone()
-    same = conn.execute("SELECT id, doc_type, type_guessed FROM files WHERE sha256=? AND status='indexed' AND copy_of IS NULL AND path<>? "
+    same = conn.execute("SELECT id, path, doc_type, type_guessed FROM files WHERE sha256=? AND status='indexed' AND copy_of IS NULL AND path<>? "
                         "ORDER BY id LIMIT 1", (sha, str(path))).fetchone()
     if same:  # exact copy in another folder: one document, several paths, facts stored once
         if row:
@@ -182,6 +183,10 @@ def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
             (str(path), st.st_size, st.st_mtime, sha, same["doc_type"], same["type_guessed"], datetime.now().isoformat(timespec="seconds"), same["id"]),
         )
         db.log(conn, "copy", f"{path} = file {same['id']}")
+        if db.main_key(str(path)) < db.main_key(same["path"]):  # Bills\x.pdf, not Backup\x.pdf: answers cite this copy
+            main = db.release(conn, same["id"])
+            conn.execute("UPDATE files SET copy_of=? WHERE id=?", (main, same["id"]))
+            return main
         return same["id"]
 
     pages, boxes = readers.read_layout(path)
@@ -238,8 +243,8 @@ def read_facts(conn: sqlite3.Connection, file_id: int) -> bool:
 
     if not conn.in_transaction:
         conn.execute("BEGIN IMMEDIATE")  # hold the write lock from this check to the commit, so a re-index cannot slip in
-    if not conn.execute("SELECT 1 FROM queue WHERE id=?", (q["id"],)).fetchone():
-        return False  # the file changed or went away while the model read it; a new queue row is read next
+    if not conn.execute("SELECT 1 FROM queue WHERE id=? AND file_id=?", (q["id"], file_id)).fetchone():
+        return False  # the file changed, went away or handed its rows to a better copy while the model read it; a queue row is read next
     for f in facts:
         status = f.get("status") or ("verified" if f["verified"] else "needs_review")
         conn.execute(
