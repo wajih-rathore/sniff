@@ -595,6 +595,10 @@ def answer_from_facts(conn, question: str, r: Route, today: date) -> Answer:
             copies.setdefault(d.id, []).extend(x for x in side if x is not d)
     # another kind of card than the one asked about ("Zainab's CNIC", not her student card) is never counted
     other_cards = {d.id for d in res.kept if r.filters.card and d.doc_type == "id_card" and card_kind(conn, d) != r.filters.card}
+    # but a bare "ID card" of someone who has only another kind (a student card) means that card, not "no documents"
+    bare = r.filters.card == "national identity card" and not re.search(CARDS[r.filters.card][0], question.lower())
+    if bare and all(d.id in other_cards for d in res.kept if keep(d, r, today, copies.get(d.id, []))):
+        other_cards, r = set(), r.model_copy(update={"filters": r.filters.model_copy(update={"card": None})})
     ok = lambda d: d.id not in other_cards and keep(d, r, today, copies.get(d.id, []))
     disputed = {d.id for side in res.disputed for d in side}
     base = [d for d in res.kept if d.id not in disputed]
