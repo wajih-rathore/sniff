@@ -38,6 +38,7 @@ A value is stored at all only if it is printed on the page and one of its field'
 | serial | 4 to 30 letters, digits or dashes, with at least one digit |
 | gpa | a number above 0 and at most 4, with at most 2 decimals (the first number printed, so "3.52 / 4.00" reads as 3.52) |
 | text | 2 to 120 characters with at least one letter |
+| text, organisation name (`provider`, `merchant`, `institution`, `bank`, `brand`, `employer`, `insurer`) | Also: no run of 4 digits (a phone number, postcode, receipt or registration number), no Tel, Fax or GST, and not a house number followed by a comma ("21 Block C Commercial, Lakeshore City"). Reason shown: "looks like an address, phone or reference number, not a name" |
 
 ## Cross-field rules
 
