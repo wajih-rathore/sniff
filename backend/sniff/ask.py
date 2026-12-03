@@ -774,7 +774,7 @@ UNGROUNDED = "(not in your documents)"
 def no_writer(question: str, hits, why: llm.Unavailable) -> Answer:
     """No model could write the answer (AI is off, or the provider failed): say why, and where to look."""
     pages = {h.file_id: h for h in hits}.values()
-    return Answer(question=question, answer=f"{why} A written answer needs AI. Documents that look related: {', '.join(h.name for h in pages)}.",
+    return Answer(question=question, answer=f"{why} Sniff needs AI to write an answer; turn it on in Settings > AI. These documents look related: {', '.join(h.name for h in pages)}.",
                   route="none", sources=[Source(file_id=h.file_id, path=h.path, name=h.name, page=h.page) for h in pages])
 
 
