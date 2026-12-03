@@ -218,7 +218,7 @@ SPENT = {"utility_bill": "current_charges"}  # what a total adds up, where it is
 # holder's CNIC is still a licence.
 CARDS = {"driving licence": (r"licen[cs]e|driving", r"licen[cs]e"),
          "student card": (r"student", r"student"),
-         "staff card": (r"staff|employee|work", r"staff|employee"),
+         "staff card": (r"staff|employee|\bwork\b", r"staff|employee"),
          "national identity card": (r"\bcnic\b|\bnic\b|national|identity", r"national\s*identity|\bcnic\b")}
 COUNT = r"\bhow many\b|\bcount\b|\bnumber of\b"
 UNSUPPORTED = (r"\baverage\b|\bmean\b|\bdifference\b|\bdiffer\b|\b(?:go|goes|gone|went) (?:up|down)\b|\bincrease|\bdecrease|"
