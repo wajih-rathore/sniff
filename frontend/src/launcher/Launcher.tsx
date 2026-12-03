@@ -6,7 +6,7 @@ import {
   Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, Pencil, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import {
-  api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
+  api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type IndexStatus, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
   type ReminderPreview, type ReviewItem, type Source, type UpcomingItem, type WatchInfo,
 } from '../api'
 import { label, money, plural, show, typeName } from '../ui'
@@ -139,6 +139,7 @@ export default function Launcher() {
   const [ov, setOv] = useState<Overview | null>(null)
   const [up, setUp] = useState<UpcomingItem[]>([])
   const [queued, setQueued] = useState(0)
+  const [ix, setIx] = useState<IndexStatus | null>(null) // reading progress, polled below
   const [watch, setWatch] = useState<WatchInfo | null>(null)
   const [level, setLevel] = useState<Level>('top')
   const [mcp, setMcp] = useState<McpSettings | null>(null)
@@ -235,6 +236,17 @@ export default function Launcher() {
     return () => clearInterval(t)
   }, [screen, lm?.running])
 
+  // Reading progress: every 2 s while Sniff reads files, every 5 s otherwise, so a folder just added shows up quickly
+  useEffect(() => {
+    let t = 0, alive = true
+    const tick = () => api.indexStatus().then((x) => { if (alive) { setIx(x); t = window.setTimeout(tick, x.running || x.queued ? 2000 : 5000) } },
+      () => { if (alive) t = window.setTimeout(tick, 5000) })
+    tick()
+    return () => { alive = false; clearTimeout(t) }
+  }, [])
+  useEffect(() => { if (screen === 'settings') api.watched().then(setWatch, () => {}) }, [ix?.done, ix?.queued]) // folder counts follow the reading
+  useEffect(() => { if (ix && !ix.running) loadRecent() }, [ix?.running])
+
   /* ---------- screens ---------- */
   const go = (s: Screen) => {
     setScreen(s); setSel(0); setQ(''); setPanel(false); setPreview(false); setErr(''); setEdit(null); setEditErr(''); setCapturing(false); setAdding(false); setEditing(null)
@@ -286,18 +298,18 @@ export default function Launcher() {
   })
   const strong = (hits ?? []).filter((h) => h.match !== 'meaning'), weak = (hits ?? []).filter((h) => h.match === 'meaning')
   const fold = strong.length > 0 && weak.length > 0 && !more
+  const commandItems = COMMANDS.map(([n, d, icon, s]): Item => ({ id: `c${s}`, kind: 'cmd', title: n, icon, why: d, run: () => go(s) }))
   let items: Item[] = []
   if (screen === 'search') {
     if (query.startsWith('/'))
-      items = COMMANDS.filter(([n]) => n.toLowerCase().startsWith(query.slice(1).toLowerCase().trim()))
-        .map(([n, d, icon, s]) => ({ id: `c${s}`, kind: 'cmd', title: n, icon, why: d, run: () => go(s) }))
+      items = commandItems.filter((c) => (c.title as string).toLowerCase().startsWith(query.slice(1).toLowerCase().trim()))
     else if (query) {
       items = [...strong.map(fileItem), ...(fold
         ? [{ id: 'fold', kind: 'fold', title: plural(weak.length, 'weaker match', 'weaker matches'), icon: ChevronDown, why: 'Other files, matched by meaning rather than by your words' } as Item]
         : weak.map(fileItem))]
     } else if (recent?.length)
-      items = recent.map((d) => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
-        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } }))
+      items = [...recent.map((d): Item => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
+        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...commandItems] // the screens, for people who never type "/"
     else if (recent)
       items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }]
   }
@@ -405,7 +417,8 @@ export default function Launcher() {
   const toggleAutostart = () => { const on = !autostart; attempt(native.setAutostart(on).then(() => setAutostart(on)), on ? 'Sniff starts with Windows' : 'Sniff no longer starts with Windows', Check, 'change this') }
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
-    return !c ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Reading {c.waiting}</St> : <St kind="ok">All read</St>
+    if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">Reading {ix.done ?? 0} of {ix.total ?? 0}</St>
+    return !c ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
@@ -721,15 +734,19 @@ export default function Launcher() {
   if (screen === 'search') {
     const empty = !query
     const strongN = strong.length
+    const progress = ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}. Files already read can be searched.`
+      : ix?.queued ? `Sorting ${plural(ix.queued, 'document', 'documents')}: finding their names, dates and amounts. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
         <div className="list" data-scroll role="listbox" id={listId} aria-label={empty ? 'Recent files' : 'Results'}>
+          {empty && progress && <div className="note" role="status">{progress}</div>}
           {empty && recent?.length ? <div className="sh">Recent</div> : null}
           {items.map((it, i) => (
             <Fragment key={it.id}>
               {more && i === strongN && strongN > 0 && weak.length > 0 && <div className="sh weak" role="presentation">Weaker matches</div>}
+              {empty && it.kind === 'cmd' && items[i - 1]?.kind === 'file' && <div className="sh" role="presentation">Go to</div>}
               <div className={`row${it.kind === 'fold' ? ' fold' : ''}`} role="option" id={`o-${it.id}`} aria-selected={i === at}
-                onMouseMove={() => i !== at && setSel(i)} onClick={() => setSel(i)} onDoubleClick={() => enterItem(it)}>
+                onMouseMove={() => i !== at && setSel(i)} onClick={() => { setSel(i); if (it.kind !== 'file') enterItem(it) }} onDoubleClick={() => enterItem(it)}>
                 {it.icon ? <Tile icon={it.icon} tone="neutral" /> : <Tile type={it.type} />}
                 <span className="t">{it.title}</span>
                 {it.acc && <span className="acc">{it.acc}</span>}
