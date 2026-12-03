@@ -669,8 +669,8 @@ weight, on `dev`.
 
 ## Safety and robustness checks: injection, robustness, MCP against direct reading, human ratings
 
-Four more harnesses (robustness and safety, agents and tool calling, human evaluation). They are
-written and tested with stub models only. None has been run on the real models yet, so there are no numbers here.
+Four more harnesses (robustness and safety, agents and tool calling, human evaluation). Their results with the
+model on are in "Results with the model on (3 Dec 2026)" above; the human ratings need the team's own ratings first.
 Run them after the main evaluation, from `backend/`, with both model servers up and `run_index.py` already done for
 the sets they use.
 
