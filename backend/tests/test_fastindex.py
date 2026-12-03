@@ -198,7 +198,7 @@ def test_with_ai_off_an_unsure_type_is_guessed_and_its_facts_go_to_review(conn, 
     assert dict(conn.execute("SELECT substr(path, -5), doc_type FROM files").fetchall()) == {"a.txt": "utility_bill", "b.txt": None}
     assert fill == [False]  # the rules only: nothing is sent to a provider for a type that may be wrong
     assert [tuple(r) for r in conn.execute("SELECT field, status, reason FROM facts ORDER BY id")] == [
-        ("amount_due", "needs_review", "type guessed"), ("due_date", "needs_review", "type guessed; value not found on the page")]
+        ("amount_due", "needs_review", "the document type (utility bill) is a guess"), ("due_date", "needs_review", "the document type (utility bill) is a guess; value not found on the page")]
     (tmp_path / "c.txt").write_text("Electricity bill. Amount due 1200.")  # an exact copy of a.txt
     scan.scan(conn, tmp_path)
     flags = dict(conn.execute("SELECT substr(path, -5), type_guessed FROM files").fetchall())
