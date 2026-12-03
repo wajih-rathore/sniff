@@ -25,7 +25,7 @@ from .schemas import (ACTION_DATE_FIELDS, DOC_TYPES, EXPIRY_FIELDS, FIELDS, HOLD
                       ReviewItem, UpcomingItem)
 from .search import search
 
-STATUS = {"running": False, "done": 0, "total": 0, "current": None, "errors": 0, "watching": []}
+STATUS = {"running": False, "done": 0, "total": 0, "current": None, "errors": 0, "watching": [], "seconds_left": None}
 WATCHER = watch.Watcher(STATUS)
 WORKER = scan.FactsWorker()  # reads types and facts of new files in the background
 
@@ -139,7 +139,9 @@ def index(req: IndexReq):
 
 @app.get("/index/status")
 def index_status(conn=Depends(get_conn)):
-    return {**STATUS, "queued": scan.waiting(conn)}  # queued: files whose type and facts are not read yet
+    """queued: files whose type and facts are not read yet. files: counts over the whole index for a progress bar
+    (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable."""
+    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS)}
 
 
 @app.get("/watch")

@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import threading
 import time
+from collections import Counter, deque
 from datetime import datetime
 from pathlib import Path
 
@@ -58,13 +59,16 @@ def _scan(conn, folder, ai, status) -> dict:
         if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
             continue
         todo.append(p)
-    todo.sort(key=readers.needs_ocr)  # files without OCR first: most of a new folder is searchable within minutes
+    slow = {p: readers.needs_ocr(p) for p in todo}
+    todo.sort(key=slow.get)  # files without OCR first: most of a new folder is searchable within minutes
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
-    status.update(running=True, done=0, total=len(todo), current=None, errors=0)
-    locked = []
+    # unseen: files not in the index yet, so a progress bar knows how many there are before they are read
+    status.update(running=True, done=0, total=len(todo), current=None, errors=0, unseen=sum(str(p) not in known for p in todo))
+    locked, left, took = [], Counter(slow.values()), {False: deque(maxlen=20), True: deque(maxlen=20)}
     for p in todo:
-        status["current"] = str(p)
+        status.update(current=str(p), seconds_left=_seconds_left(left, took))
+        left[slow[p]] -= 1
         try:
             st, r, h = p.stat(), known.get(str(p)), sha256(p)
         except OSError as e:  # held open by another program (Windows will not share it), or gone meanwhile
@@ -74,6 +78,7 @@ def _scan(conn, folder, ai, status) -> dict:
             counts["errors"] += 1
             status["errors"] += 1
             status["done"] += 1
+            status["unseen"] -= str(p) not in known  # it has a row now
             continue
         if r and r["status"] == "indexed" and r["sha256"] == h:  # touched, content unchanged
             conn.execute("UPDATE files SET size=?, mtime=? WHERE id=?", (st.st_size, st.st_mtime, r["id"]))
@@ -86,7 +91,9 @@ def _scan(conn, folder, ai, status) -> dict:
             counts["renamed"] += 1
         else:
             try:
+                t = time.monotonic()
                 index_text(conn, p, h, ai)  # searchable now; the facts worker reads its type and facts later
+                took[slow[p]].append(time.monotonic() - t)
                 counts["indexed"] += 1
             except Exception as e:  # one bad file must not stop the scan
                 conn.rollback()
@@ -98,6 +105,7 @@ def _scan(conn, folder, ai, status) -> dict:
         conn.commit()
         QUEUED.set()  # after the commit, so the worker's own connection sees the new queue row
         status["done"] += 1
+        status["unseen"] -= str(p) not in known
 
     for r in gone.values():
         db.release(conn, r["id"])  # a copy elsewhere keeps the document alive
@@ -105,10 +113,29 @@ def _scan(conn, folder, ai, status) -> dict:
         db.log(conn, "removed", r["path"])
         counts["removed"] += 1
     conn.commit()
-    status.update(running=False, current=None)
+    status.update(running=False, current=None, seconds_left=None)
     if locked:
         _retry_later(folder, ai)
     return counts
+
+
+GUESS = {False: 1.0, True: 10.0}  # seconds per file without and with OCR on a 4-core laptop, until one has been timed
+
+
+def _seconds_left(left: Counter, took: dict) -> int:
+    """Time until every file of the scan is searchable: the files left of each kind times the mean of its recent ones.
+    OCR files are counted apart, as they take ten times longer and come last."""
+    return round(sum(n * (sum(took[k]) / len(took[k]) if took[k] else GUESS[k]) for k, n in left.items()))
+
+
+def progress(conn: sqlite3.Connection, status: dict) -> dict:
+    """File counts over the whole index for a progress bar. found also counts the files a running scan has not
+    reached yet; read means phase 2 is done too (a copy is read when its document is)."""
+    searchable, read, errors = conn.execute(
+        "SELECT coalesce(sum(status='indexed'), 0), coalesce(sum(status='indexed' AND coalesce(copy_of, id) NOT IN (SELECT file_id FROM queue)), 0), "
+        "coalesce(sum(status='error'), 0) FROM files").fetchone()
+    unseen = status.get("unseen", 0) if status.get("running") else 0
+    return {"found": searchable + errors + unseen, "searchable": searchable, "read": read, "errors": errors}
 
 
 def _retry_later(folder: Path, ai: bool) -> None:
