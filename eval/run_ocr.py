@@ -53,15 +53,15 @@ def main(split: str, limit: int | None):
             text = ocr.image_bytes(data)
         ms.append(t.ms)
         rapid.append(cer(text, l["text"]))
-        tess.append(cer(tesseract(data), l["text"]))
+        if Path(TESSERACT).exists():  # the baseline is optional: without Tesseract only RapidOCR is scored
+            tess.append(cer(tesseract(data), l["text"]))
         if rapid[-1] > 0.1:
             failures.append({"file": l["file"], "variant": l.get("variant"), "effects": l.get("effects"), "cer": round(rapid[-1], 3), "pred": text[:300], "gold": l["text"][:300]})
     save("ocr" if split == "test" else f"ocr_{split}", {
         "n": len(items),
         "rows": [
             {"system": "RapidOCR (PaddleOCR models)", "CER": sum(rapid) / len(rapid)},
-            {"system": "Tesseract defaults (baseline)", "CER": sum(tess) / len(tess)},
-        ],
+        ] + ([{"system": "Tesseract defaults (baseline)", "CER": sum(tess) / len(tess)}] if tess else []),
         "latency_ms": latency(ms),
     }, failures)
 
