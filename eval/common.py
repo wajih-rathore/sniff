@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SYNTH = ROOT / "data" / "synth" / "out"
 EVAL_DATA = ROOT / "data" / "eval"
-RESULTS = ROOT / "eval" / "results"
+RESULTS = Path(os.environ.get("SNIFF_EVAL_RESULTS", ROOT / "eval" / "results"))  # AI-on runs go to their own folder
 EVAL_DB = ROOT / ".sniff" / "eval.db"
 # test set -> folder that holds its labels.jsonl; label "file" paths are relative to it
 SETS = {"test": SYNTH, "hard": ROOT / "data" / "hard" / "out", "real": ROOT / "data" / "real" / "out",
