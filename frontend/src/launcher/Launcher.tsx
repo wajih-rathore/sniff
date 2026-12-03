@@ -395,7 +395,7 @@ export default function Launcher() {
       act: expiring[0] && 'Open', run: expiring[0] && (() => open({ file_id: expiring[0].fact.file_id, path: expiring[0].path, name: expiring[0].document, page: expiring[0].fact.page })) },
     { id: 'missing', tile: <Tile icon={ListX} tone="neutral" />, t: 'Missing fields',
       m: ov.missing_required.length
-        ? `${ov.missing_required[0].name} has no ${ov.missing_required[0].fields.map((f) => label(f).toLowerCase()).join(', ')}${ov.missing_required.length > 1 ? ` · ${ov.missing_required.length - 1} more` : ''}`
+        ? `${ov.missing_required[0].title || ov.missing_required[0].name} has no ${ov.missing_required[0].fields.map((f) => label(f).toLowerCase()).join(', ')}${ov.missing_required.length > 1 ? ` · ${ov.missing_required.length - 1} more` : ''}`
         : 'Every document has the fields its type needs', ctx: 'Fields a document of its type should have',
       act: ov.missing_required[0] && 'Open', run: ov.missing_required[0] && (() => api.document(ov.missing_required[0].file_id).then((d) => open({ file_id: d.id, path: d.path, name: d.name, page: 1 }), fail('open it'))) },
     ...(ov.conflicts ? [{ id: 'conflicts', tile: <Tile icon={Scale} tone="warn" />, t: 'Conflicts', m: `${plural(ov.conflicts, 'record has', 'records have')} copies that disagree`,

@@ -94,4 +94,5 @@ def test_overview(client, bill, conn, add_doc):
     assert o["expiring"] == {"30": 1, "60": 1, "90": 1}
     missing = {m["name"]: m["fields"] for m in o["missing_required"]}
     assert missing["id2.jpg"] == ["expiry_date"] and "account_number" in missing["bill.pdf"]
+    assert {m["name"]: m["title"] for m in o["missing_required"]}["id2.jpg"] == "Ali Khan, ID card"
     assert o["needs_review"] == 1 and o["conflicts"] == 0 and o["errors"] == 1
