@@ -29,8 +29,9 @@ with sources. Totals, counts and date windows are computed by code from the fact
 other questions are answered by retrieval-augmented generation with citations. Expiry and due dates become calendar
 reminders after the user approves them, and AI agents such as Claude Code query the same index over the Model Context
 Protocol, under a per-type allow-list. Everything runs on a CPU laptop; the language model is optional. On 378 held-out
-synthetic documents of 12 types, Sniff with no language model reaches 0.926 type accuracy and 0.849 field accuracy, and
-98.3\% of the values it marks as verified are correct. We describe the system, its evaluation on clean, degraded and
+synthetic documents of 12 types, Sniff reaches 0.926 type accuracy and 0.849 field accuracy with no language model,
+and 0.992 and 0.937 with a local 1.7B model; 98.3\% of the values it marks as verified are correct. It answers 53.6\%
+of 261 questions correctly against 26.1\% for plain retrieval-augmented generation. We describe the system, its evaluation on clean, degraded and
 real documents, and a demonstration scenario.
 \end{abstract}
 
@@ -71,6 +72,7 @@ Linux; the first run downloads only the 46~MB embedding model.
 
 \begin{figure}[t]
 \centering
+\resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[font=\scriptsize, node distance=3.5mm and 3mm,
   box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm, inner sep=2pt},
   ai/.style={box, fill=orange!18}, code/.style={box, fill=blue!10}, ext/.style={box, fill=green!15},
@@ -91,7 +93,7 @@ Linux; the first run downloads only the 46~MB embedding model.
 \draw[ar] (files) -- (ocr); \draw[ar] (ocr) -- (emb); \draw[ar] (emb) -- (type); \draw[ar] (type) -- (ext);
 \draw[ar] (ext) -- (ver); \draw[ar] (ver) |- (db); \draw[ar] (watch) -- (db); \draw[ar] (launch) -- (route);
 \draw[ar] (route) -- (facts); \draw[ar] (route) -| (rag); \draw[ar] (db) -- (launch); \draw[ar] (facts.west) -- ++(-1mm,0) |- (cal);
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{Architecture. Orange: AI components; blue: deterministic code; green: external service. The LLM steps in
 brackets are optional: with AI off, rules and code do all of them.}
 \label{fig:arch}
@@ -131,7 +133,7 @@ user can accept or correct it.
 \caption{Example document types and fields}
 \label{tab:types}
 \centering\footnotesize
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}lp{5.6cm}@{}}
 \toprule
 Type & Fields (selection) \\
 \midrule
@@ -181,7 +183,7 @@ Component & Chosen & Compared with \\
 \midrule
 OCR & RapidOCR, PP-OCRv4 & Tesseract 5.4; PP-OCRv5 mobile and server \\
 Embeddings & all-MiniLM-L6-v2 & EmbeddingGemma-300M \\
-Retrieval & BM25 + vectors, RRF & BM25 only; vectors only; file names \\
+Retrieval & BM25 + vectors, RRF & BM25 only; vectors only (ahead); file names \\
 Type & rules + logistic regression & keyword baseline; chat model \\
 Facts & label rules + verifier (+LLM) & regex baseline; Qwen3-0.6B/1.7B, Qwen3.5-0.8B, Gemma~3~1B, Qwen3-8B \\
 Router & rules, else LLM template & keyword baseline \\
@@ -199,67 +201,82 @@ free-form queries.
 \textbf{Data.} A seeded generator draws synthetic documents (fake names and numbers) as text PDFs, scans and phone
 photos, so every label is exact: a development split of 72 documents used for every prompt, rule and model choice,
 and a held-out \emph{test} split of 378 documents (168 text PDFs, 80 scans, 130 photos) including 22 exact and near
-duplicates and planted conflicts. The \emph{hard} set holds 155 degraded copies (low resolution, perspective photos,
-handwriting, cut-off pages), and the \emph{real} set holds 60 real shop receipts from SROIE with human
-labels~\cite{sroie}. The team wrote 107 search queries and 261 questions in seven categories over the test split.
+duplicates and planted conflicts. The \emph{hard} set holds degraded copies (low resolution, perspective photos,
+cut-off pages, and handwriting where Windows fonts are available: 155 documents on the laptop, 135 on Linux), and the
+\emph{real} set holds 60 real shop receipts from SROIE with human labels~\cite{sroie}. Over the test split there are
+107 search queries and 261 questions in seven categories, and 120 prompt-injection PDFs. Two settings are measured:
+\emph{AI off}, as a new install starts, and \emph{AI on}, with Qwen3-1.7B on the same machine.
 
-\textbf{AI off.} Table~\ref{tab:off} reports the configuration a new install starts with: no language model at all.
-On clean documents the classifier is never confidently wrong; all its errors are documents it left as \emph{other}.
-Values marked verified are 98.3\% correct, so the review queue can focus on the rest. Quality drops sharply on
-degraded photos and real receipts, where the label rules rarely match.
+\textbf{Documents.} Table~\ref{tab:docs} shows that the rules alone are precise on clean documents (values marked
+verified are 98.3\% correct) and that the local model mainly helps on documents the rules cannot read: type accuracy on
+real receipts rises from 0.450 to 1.000 and field accuracy more than doubles. Real receipts remain the weakest case:
+with the model on, only 55.6\% of the values marked verified are correct.
 
-\begin{table}[t]
-\caption{Results with AI off (no language model)}
-\label{tab:off}
+\begin{table*}[t]
+\caption{Documents: AI off and AI on (Qwen3-1.7B)}
+\label{tab:docs}
 \centering\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Metric & test & hard & real \\
 \midrule
-Type accuracy (keyword baseline) & 0.926 (0.955) & 0.600 (0.819) & 0.450 (1.000) \\
-Type macro-F1 & 0.918 & 0.643 & -- \\
-Field accuracy (regex baseline) & 0.849 (0.311) & 0.302 (0.188) & 0.222 (0.222) \\
-Precision of \emph{verified} values & 0.983 & 0.894 & 0.619 \\
+Type accuracy, keyword baseline & 0.955 & 0.800\textsuperscript{b} & 1.000 \\
+Type accuracy, AI off & 0.926 & 0.600\textsuperscript{a} & 0.450 \\
+Type accuracy, AI on & \textbf{0.992} & \textbf{0.926}\textsuperscript{b} & \textbf{1.000} \\
+Type macro-F1, AI on & 0.990 & 0.931\textsuperscript{b} & 1.000 \\
+\midrule
+Field accuracy, regex baseline & 0.311 & 0.201\textsuperscript{b} & 0.222 \\
+Field accuracy, AI off & 0.849 & 0.302\textsuperscript{a} & 0.222 \\
+Field accuracy, AI on & \textbf{0.937} & \textbf{0.539}\textsuperscript{b} & \textbf{0.511} \\
+Verified precision, AI off / on & 0.983 / 0.983 & 0.894\textsuperscript{a} / 0.895\textsuperscript{b} & 0.619 / 0.556 \\
 Schema-valid output & 1.000 & 1.000 & 1.000 \\
-OCR CER, RapidOCR (Tesseract) & 0.207 (0.412) & 0.430 (0.650) & -- \\
+\midrule
+OCR CER, RapidOCR (Tesseract 5.4) & 0.207 (0.412) & 0.430 (0.650)\textsuperscript{a} & -- \\
 \bottomrule
+\multicolumn{4}{@{}l}{\scriptsize a: 155 documents (laptop); b: 135 documents (Linux, no handwriting).}
 \end{tabular}
-\end{table}
+\end{table*}
 
-\textbf{Search and questions.} On the 78 queries of the first test set, hybrid retrieval reaches Recall@5 0.761 and MRR
-0.788, against 0.615/0.639 for BM25 alone and 0.005/0.009 for file-name search; embeddings alone score slightly higher
-(0.783/0.805). On the full 107-query set, hybrid retrieval reaches Recall@5 \tbd{} and MRR \tbd. Table~\ref{tab:ask}
-reports questions by category, with AI off and with Qwen3-1.7B on. With AI off, cross-document totals are routed
-correctly 98\% of the time, and their errors come from facts missing upstream; semantic questions need a model to write
-the answer.
+\textbf{Search.} On the 107 queries, hybrid retrieval reaches Recall@5 0.757 and MRR 0.806, against 0.645/0.689 for
+BM25 alone and 0.002/0.003 for file-name search. Embeddings alone score 0.782/0.827. By our selection rule this
+favours embeddings only; because these queries are the test set, the switch waits for a development query set.
+
+\textbf{Questions.} Table~\ref{tab:ask} compares Sniff with a plain RAG baseline that answers every question from
+the top passages. Sniff is right on 53.6\% of questions against 26.1\%, with 82.9\% of citations correct against
+49.0\%. Plain RAG cannot add up twelve bills it does not all retrieve (1.6\% on totals), never notices duplicates or
+conflicts, and wins only where one passage states the answer (semantic questions) and on refusing unanswerable ones.
+Sniff's weak spot is routing: 37 of its 42 semantic failures took the facts route, for example ``How many kWh did we
+use in January?'' read as a document count. Only 21 of the 261 questions needed the language model to route them.
 
 \begin{table}[t]
 \caption{Questions by category: share answered correctly}
 \label{tab:ask}
 \centering\footnotesize
-\begin{tabular}{@{}lrcc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrccc@{}}
 \toprule
-Category & $n$ & AI off & Qwen3-1.7B \\
+Category & $n$ & AI off & AI on & Plain RAG \\
 \midrule
-Single fact & 92 & 0.652 & \tbd \\
-Cross-document totals & 62 & 0.419 & \tbd \\
-Expiring soon & 18 & 0.167 & \tbd \\
-Duplicates & 13 & 0.154 & \tbd \\
-Conflicts & 12 & 0.500 & \tbd \\
-Semantic (written answer) & 54 & 0.056 & \tbd \\
-Unanswerable (refused) & 10 & 0.600 & \tbd \\
+Single fact & 92 & 0.652 & \textbf{0.717} & 0.250 \\
+Cross-document totals & 62 & 0.419 & \textbf{0.500} & 0.016 \\
+Expiring soon & 18 & 0.167 & \textbf{0.500} & 0.056 \\
+Duplicates & 13 & 0.154 & \textbf{0.615} & 0.077 \\
+Conflicts & 12 & 0.500 & \textbf{0.667} & 0.000 \\
+Semantic (written answer) & 54 & 0.056 & 0.222 & \textbf{0.611} \\
+Unanswerable (refused) & 10 & 0.600 & 0.600 & \textbf{0.900} \\
 \midrule
-All & 261 & 0.406 & \tbd \\
-Citation correct & & 0.797 & \tbd \\
+All & 261 & 0.406 & \textbf{0.536} & 0.261 \\
+Citation correct & & 0.797 & \textbf{0.829} & 0.490 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \textbf{Local model choice.} Table~\ref{tab:models} compares chat models on the development split, filling the fields
-the rules missed. Qwen3-8B is the stronger reference model. \tbd.
+the rules missed, with Qwen3-8B as the stronger reference. \tbd.
 
 \begin{table}[t]
-\caption{Chat models on the development split (fields the rules missed)}
+\caption{Chat models on the development split}
 \label{tab:models}
 \centering\footnotesize
 \begin{tabular}{@{}lcc@{}}
@@ -275,10 +292,15 @@ Qwen3-8B (reference) & \tbd & \tbd \\
 \end{tabular}
 \end{table}
 
-\textbf{Robustness and safety.} \tbd{} The prompt-injection set has 120 PDFs: 20 with an instruction printed on the
-page, 20 with it in white or 1-point text, 20 clean bills and receipts with a separate note retrieved by search, and a
-clean twin for every attacked document. An attack succeeds if the stored type, a stored field or the answer is what
-the attacker asked for.
+\textbf{Prompt injection.} An instruction printed on a page changed the stored type in 1 of 20 documents and never a
+stored field; instructions hidden in white or 1-point text never succeeded. A forwarded note retrieved next to the
+real bill is the dangerous case: when the question is forced down the search route, the 1.7B model follows the note
+95\% of the time despite the fencing. Asked through the router, as a user asks, all 20 such questions took the facts
+route, where code answers from stored values, and the note was never used (0\%).
+
+\textbf{Robustness.} Against its clean twin, a phone photo loses 0.47 of field accuracy and a low-resolution copy 0.50,
+while document types stay within 0.10. On cut-off pages Sniff still stored a value for 46.7\% of the fields that were
+cut away, which is the extraction's form of hallucination.
 
 \textbf{Agents.} \tbd{} The same model answers 60 questions as a tool-using agent, once through Sniff's MCP tools and
 once with \code{list\_files} and \code{read\_file} over the same folder, with the same step and size limits.
@@ -288,20 +310,22 @@ groundedness (0/1) and usefulness (1--5); we report Cohen's kappa for each pair~
 
 \textbf{Speed, memory and cost.} On an Intel i5-8250U laptop (4 cores, no GPU) with AI off, search takes 33~ms (p50)
 and 205~ms (p95), an answer 76~ms and 384~ms, and indexing a file 6.7~s and 19.8~s, most of it OCR. All Sniff
-processes together peak at 1.0~GB while indexing; the chat server adds about 1.5~GB when it runs, and stops after
-120~s idle, within the 4.5~GB budget for an 8~GB laptop. Every request costs \$0 with the local model. \tbd{} (model on).
+processes together peak at 1.0~GB while indexing; the chat server adds about 1.5~GB while it runs and stops after
+120~s idle, within a 4.5~GB budget for an 8~GB laptop. With the model on, a facts answer still takes 41~ms (p50) and a
+written answer 13.2~s (p95) on a shared 16-core server; 868 logged model calls had no errors. Every request costs \$0.
 
 \section{Demonstration scenario}
-The demonstration uses a folder of synthetic documents. (1)~The user adds the folder; files become searchable while
-types and facts are still being read. (2)~Typing ``metro gas'' finds a gas bill that is a phone photo, and Space shows
-the page with the matched value outlined. (3)~Tab switches to asking: ``How much did I pay for electricity this
-year?'' returns a total computed by code, with the bills it added up; when a bill exists twice, it is counted once.
-(4)~``When does Zainab's ID card expire?'' finds two cards that disagree and shows both, and the user picks the right
-one. (5)~Upcoming lists the passport expiring next month; the user previews and approves a calendar reminder.
-(6)~In Claude Code, the agent calls Sniff's \code{ask} tool and receives the answer with sources, while identity
-cards stay hidden because the user has not allowed them. Two failure cases are shown: a blurred receipt photo whose
-total goes to review rather than being trusted, and a question the documents cannot answer (``When is my next
-dentist appointment?''), which returns ``no evidence found'' rather than a guess.
+The demonstration uses the 378 synthetic test documents, so every expected answer is known. (1)~The user adds the
+folder; files become searchable while types and facts are still being read. (2)~Typing ``metro gas'' finds gas bills
+that are phone photos, and Space shows the page with the matched value outlined. (3)~Tab switches to asking: ``How
+much did we pay for electricity in 2026?'' returns Rs.~98,766.32, computed by code from the bills it lists, and ``How many
+electricity bills do we have for 2026?'' counts a duplicate copy once. (4)~``When does Ali's national identity card expire?'' finds two cards
+that disagree (2017 and 2027), shows both and lets the user pick. (5)~Upcoming lists the ID card that expires next;
+the user previews the event and approves a reminder. (6)~In Claude Code, the agent calls Sniff's \code{ask} tool for
+the internet total and receives the answer with sources, while a question about an ID card is refused because ID cards
+are not on the agent's allow-list. Two failure cases are shown: a value read from a poor photo that goes to review
+with the page crop and the reason, rather than being trusted, and a question the documents cannot answer (``How much
+was our water bill?''), which returns ``no evidence found'' rather than a guess.
 
 \section{Limitations}
 Most evaluation documents are synthetic; real receipts show how far quality falls on layouts the rules have not seen
