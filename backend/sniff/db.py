@@ -1,6 +1,8 @@
+import re
 import sqlite3
 import sys
 from datetime import datetime
+from pathlib import Path
 
 import sqlite_vec
 
@@ -110,15 +112,26 @@ def delete_file_data(conn: sqlite3.Connection, file_id: int) -> None:
     conn.execute("DELETE FROM queue WHERE file_id=?", (file_id,))
 
 
-def release(conn: sqlite3.Connection, file_id: int) -> None:
+BACKUP = re.compile(r"(?<![a-z])(backups?|cop(y|ies)|old|archived?|archives|duplicates?)(?![a-z])", re.I)
+
+
+def main_key(path: str) -> tuple[bool, int]:
+    """Of identical files, the one whose key is lowest is the document that answers cite: a path outside folders that
+    look like backups or old copies, then the shortest. "Old Bills" and "backup_2024" count; "Gold" does not."""
+    return any(BACKUP.search(folder) for folder in Path(path).parent.parts), len(path)
+
+
+def release(conn: sqlite3.Connection, file_id: int) -> int | None:
     """Free a file row's chunks, vectors and facts before it is deleted or re-indexed. If other paths hold copies of
-    it, the first copy takes over the rows (and any corrections), so the document survives."""
-    heir = conn.execute("SELECT id FROM files WHERE copy_of=? ORDER BY id LIMIT 1", (file_id,)).fetchone()
-    if not heir:
+    it, the best copy (main_key) takes over the rows (and any corrections), so the document survives. Returns its id."""
+    heirs = conn.execute("SELECT id, path FROM files WHERE copy_of=? ORDER BY id", (file_id,)).fetchall()
+    if not heirs:
         delete_file_data(conn, file_id)
-        return
+        return None
+    heir = min(heirs, key=lambda r: main_key(r["path"]))
     conn.execute("UPDATE chunks SET file_id=? WHERE file_id=?", (heir["id"], file_id))
     conn.execute("UPDATE facts SET file_id=? WHERE file_id=?", (heir["id"], file_id))
     conn.execute("UPDATE queue SET file_id=? WHERE file_id=?", (heir["id"], file_id))
     conn.execute("UPDATE files SET copy_of=NULL WHERE id=?", (heir["id"],))
     conn.execute("UPDATE files SET copy_of=? WHERE copy_of=?", (heir["id"], file_id))
+    return heir["id"]

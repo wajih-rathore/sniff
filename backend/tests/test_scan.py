@@ -4,6 +4,7 @@ import os
 import pymupdf
 from PIL import Image, ImageDraw, ImageFont
 
+from sniff import db
 from sniff.ingest import ocr, readers, scan
 from sniff.search import search
 
@@ -119,6 +120,26 @@ def test_a_photo_without_text_is_not_read_in_full(conn, tmp_path, monkeypatch):
     assert scan.scan(conn, tmp_path)["indexed"] == 2
     assert len(full) == 1 and search(conn, "electricity", mode="bm25")[0].name == "note.png"
     assert conn.execute("SELECT status FROM files WHERE path LIKE '%garden.jpg'").fetchone()[0] == "indexed"
+
+
+def test_identical_files_cite_the_one_in_a_normal_folder(conn, tmp_path, drain):
+    bill = "Metro Gas bill for September. Amount due 1200."
+    for folder in ("Backup", "Bills", "Docs"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "Backup" / "Metro Gas Sep 2026.txt").write_text(bill)
+    scan.scan(conn, tmp_path / "Backup")  # the backup is indexed first
+    (tmp_path / "Bills" / "Metro Gas Sep 2026.txt").write_text(bill)
+    (tmp_path / "Docs" / "Metro Gas Sep 2026 bill.txt").write_text(bill)
+    scan.scan(conn, tmp_path)
+    drain()
+    hit = search(conn, "metro gas", mode="bm25")[0]
+    assert hit.path.endswith(os.path.join("Bills", "Metro Gas Sep 2026.txt")) and hit.doc_type == "utility_bill"
+    assert count(conn, "facts") == 1 and conn.execute("SELECT count(*) FROM files WHERE copy_of=?", (hit.file_id,)).fetchone()[0] == 2
+    (tmp_path / "Bills" / "Metro Gas Sep 2026.txt").unlink()
+    scan.scan(conn, tmp_path)  # the main copy is deleted: the other one outside Backup takes over, though it is longer
+    assert search(conn, "metro gas", mode="bm25")[0].path.endswith(os.path.join("Docs", "Metro Gas Sep 2026 bill.txt"))
+    assert count(conn, "facts") == 1
+    assert db.main_key("/d/Gold/a.pdf") < db.main_key("/d/Old Bills/a.pdf") and db.main_key("/d/backup_2024/a.pdf")[0]
 
 
 def test_scanning_one_folder_leaves_a_sibling_with_the_same_prefix_alone(conn, tmp_path):
