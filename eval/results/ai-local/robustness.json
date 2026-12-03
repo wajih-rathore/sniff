@@ -1,0 +1,101 @@
+{
+  "component": "robustness",
+  "n": 135,
+  "rows": [
+    {
+      "variant": "photo",
+      "n": 60,
+      "clean_type_accuracy": 1.0,
+      "hard_type_accuracy": 0.9,
+      "type_drop": 0.1,
+      "clean_field_accuracy": 0.931,
+      "hard_field_accuracy": 0.46,
+      "field_drop": 0.471
+    },
+    {
+      "variant": "lowres",
+      "n": 45,
+      "clean_type_accuracy": 0.978,
+      "hard_type_accuracy": 0.911,
+      "type_drop": 0.067,
+      "clean_field_accuracy": 0.926,
+      "hard_field_accuracy": 0.428,
+      "field_drop": 0.498
+    },
+    {
+      "variant": "cutoff",
+      "n": 30,
+      "clean_type_accuracy": 1.0,
+      "hard_type_accuracy": 1.0,
+      "type_drop": 0.0,
+      "clean_field_accuracy": 0.993,
+      "hard_field_accuracy": 0.895,
+      "field_drop": 0.098,
+      "cut_fields_filled": 0.467
+    },
+    {
+      "variant": "all",
+      "n": 135,
+      "clean_type_accuracy": 0.993,
+      "hard_type_accuracy": 0.926,
+      "type_drop": 0.067,
+      "clean_field_accuracy": 0.942,
+      "hard_field_accuracy": 0.539,
+      "field_drop": 0.403
+    }
+  ],
+  "by_effect": {
+    "blur": {
+      "n": 90,
+      "type_drop": 0.067,
+      "field_drop": 0.357
+    },
+    "cut_bottom": {
+      "n": 22,
+      "type_drop": 0.0,
+      "field_drop": 0.084
+    },
+    "cut_top": {
+      "n": 8,
+      "type_drop": 0.0,
+      "field_drop": 0.152
+    },
+    "grey": {
+      "n": 45,
+      "type_drop": 0.067,
+      "field_drop": 0.498
+    },
+    "jpeg": {
+      "n": 135,
+      "type_drop": 0.067,
+      "field_drop": 0.403
+    },
+    "low_light": {
+      "n": 32,
+      "type_drop": 0.156,
+      "field_drop": 0.604
+    },
+    "low_resolution": {
+      "n": 45,
+      "type_drop": 0.067,
+      "field_drop": 0.498
+    },
+    "perspective": {
+      "n": 60,
+      "type_drop": 0.1,
+      "field_drop": 0.471
+    },
+    "rotation": {
+      "n": 90,
+      "type_drop": 0.067,
+      "field_drop": 0.357
+    },
+    "shadow": {
+      "n": 33,
+      "type_drop": 0.152,
+      "field_drop": 0.591
+    }
+  },
+  "failures": 352,
+  "updated": "2026-12-03T11:24:55"
+}

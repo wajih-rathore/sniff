@@ -1,0 +1,188 @@
+[
+  {
+    "set": "test",
+    "file": "test/WhatsApp Images/IMG-20220902-WA0794.jpg",
+    "variant": null,
+    "effects": null,
+    "gold": "id_card",
+    "pred": "fee_voucher",
+    "error": null,
+    "text": "Lakeshore University STUDENTCARD Name Sara Khan Roll No. 22L-3487 Date of Birth 2003-03-21 Issued 2022-09-01 Valid Thru 2026-12-31 Ifound pleaseretumtotheregistrar'soffice"
+  },
+  {
+    "set": "test",
+    "file": "test/WhatsApp Images/IMG-20260816-WA0253.jpg",
+    "variant": null,
+    "effects": null,
+    "gold": "other",
+    "pred": "offer_letter",
+    "error": null,
+    "text": "Job Opening:Operations Executive Harbor Logisticn Pvt Ltd is hiring an Cperations Executive for its Port.Roadofflce, Requirements: a bachelor's degree,two years of experience in We offer a competitive salary, medical cover and paid leave. Send your CV to careersehazborlogistics.example by 30 Novembe"
+  },
+  {
+    "set": "test",
+    "file": "test/Documents/old/Print_2026-02-06.pdf",
+    "variant": null,
+    "effects": null,
+    "gold": "other",
+    "pred": "tenancy_agreement",
+    "error": null,
+    "text": "House for Rent Upper portion of a house near Garden Town Market. 3 bedrooms, 2 bathrooms, kitchen, TV lounge and a small lawn. Rent: Rs. 70,000 per month, two months in advance. Separate electricity and gas meters. Families only. Call the owner after 6 pm."
+  },
+  {
+    "set": "hard",
+    "file": "hard/lowres/Desktop/PXL_20260825_174690.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "gold": "receipt",
+    "pred": "other",
+    "error": null,
+    "text": "ur oocu H HRT PATASUN 14.V."
+  },
+  {
+    "set": "hard",
+    "file": "hard/lowres/Documents/old/photo_29.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "gold": "id_card",
+    "pred": "fee_voucher",
+    "error": null,
+    "text": "Northfield College STUDENTGARD Ali Raza Khan 06L-4822 1978-05-14 2006-09-01 2008-08-31"
+  },
+  {
+    "set": "hard",
+    "file": "hard/lowres/WhatsApp Images/IMG-20260515-WA0708.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "gold": "receipt",
+    "pred": "other",
+    "error": null,
+    "text": "CITTTURL STATION CH--14 1me -/006'6 NTT PAYADLE"
+  },
+  {
+    "set": "hard",
+    "file": "hard/lowres/Documents/old/Document (11).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "gold": "passport",
+    "pred": "other",
+    "error": null,
+    "text": "EASTLAND FS40062I Ai RaraKrun Eastlander 14061678 Llrhore City 00/05/2006 08052011 013000472"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Desktop/Scan 9.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "gold": "certificate",
+    "pred": "other",
+    "error": null,
+    "text": "SUMIMIT ONLINE LEARNING teArcdelc Col coafes opon Sara Khan cifaten Introduction to Machine Learning paormgthere 7y.2018"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Downloads/Scan 13.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "gold": "id_card",
+    "pred": "fee_voucher",
+    "error": null,
+    "text": "Sorthtield College Ayesha Khan 00L-2095 03.09.1982 01.09.2000 31.08.2004"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Documents/old/PXL_20260831_214817.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "gold": "bank_statement",
+    "pred": "other",
+    "error": null,
+    "text": "ESCYNTHANKIIMITED \u4e09"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Documents/old/Screenshot 2025-08-04 at 21.12.47.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "gold": "offer_letter",
+    "pred": "other",
+    "error": null,
+    "text": "Brightwave Systems (Pvt) Ltd PCHR2025294 SaraKhan Subject:Onler ol Emg Dear SarsKon Aaeyties 225-0901 e Mnem Tow"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Desktop/PXL_20190101_205924.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "gold": "passport",
+    "pred": "other",
+    "error": null,
+    "text": "EASTLAND RR7530978 AliRaza Khan Eastlander 14Uay1978 Lakeshore Clty 14Apr2016 14Apr2026 861477116"
+  },
+  {
+    "set": "hard",
+    "file": "hard/photo/Desktop/Scan 22.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "gold": "offer_letter",
+    "pred": "other",
+    "error": null,
+    "text": "Orchard Soflware hictoteet tnploym 06.01.2025 000 11.00 amonts g#dmy a 0.12.2021 HedeHra"
+  }
+]

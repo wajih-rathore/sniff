@@ -1,0 +1,242 @@
+{
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/038.jpg": {
+  "total_ms": 56693,
+  "llm_ms": 42855
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/047.jpg": {
+  "total_ms": 49120,
+  "llm_ms": 41137
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/049.jpg": {
+  "total_ms": 26204,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/050.jpg": {
+  "total_ms": 19795,
+  "llm_ms": 10053
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/059.jpg": {
+  "total_ms": 11441,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/060.jpg": {
+  "total_ms": 57337,
+  "llm_ms": 27532
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/061.jpg": {
+  "total_ms": 54599,
+  "llm_ms": 40724
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/063.jpg": {
+  "total_ms": 41027,
+  "llm_ms": 28940
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/064.jpg": {
+  "total_ms": 81065,
+  "llm_ms": 30296
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/071.jpg": {
+  "total_ms": 52288,
+  "llm_ms": 40150
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/074.jpg": {
+  "total_ms": 62609,
+  "llm_ms": 56103
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/088.jpg": {
+  "total_ms": 12212,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/092.jpg": {
+  "total_ms": 41648,
+  "llm_ms": 30413
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/096.jpg": {
+  "total_ms": 50382,
+  "llm_ms": 43283
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/099.jpg": {
+  "total_ms": 6056,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/105.jpg": {
+  "total_ms": 7891,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/120.jpg": {
+  "total_ms": 12300,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/126.jpg": {
+  "total_ms": 16606,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/136.jpg": {
+  "total_ms": 34619,
+  "llm_ms": 23303
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/147.jpg": {
+  "total_ms": 22365,
+  "llm_ms": 13803
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/154.jpg": {
+  "total_ms": 15244,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/185.jpg": {
+  "total_ms": 55058,
+  "llm_ms": 36580
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/192.jpg": {
+  "total_ms": 51376,
+  "llm_ms": 38663
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/210.jpg": {
+  "total_ms": 17014,
+  "llm_ms": 9262
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/219.jpg": {
+  "total_ms": 27519,
+  "llm_ms": 17271
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/226.jpg": {
+  "total_ms": 28828,
+  "llm_ms": 16929
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/228.jpg": {
+  "total_ms": 36952,
+  "llm_ms": 27710
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/246.jpg": {
+  "total_ms": 19206,
+  "llm_ms": 11056
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/296.jpg": {
+  "total_ms": 50396,
+  "llm_ms": 15690
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/315.jpg": {
+  "total_ms": 34209,
+  "llm_ms": 28359
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/321.jpg": {
+  "total_ms": 59663,
+  "llm_ms": 45819
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/331.jpg": {
+  "total_ms": 71540,
+  "llm_ms": 49607
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/370.jpg": {
+  "total_ms": 53402,
+  "llm_ms": 32567
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/374.jpg": {
+  "total_ms": 90643,
+  "llm_ms": 63523
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/381.jpg": {
+  "total_ms": 97972,
+  "llm_ms": 64165
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/404.jpg": {
+  "total_ms": 59453,
+  "llm_ms": 46631
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/406.jpg": {
+  "total_ms": 37626,
+  "llm_ms": 28158
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/428.jpg": {
+  "total_ms": 25540,
+  "llm_ms": 15630
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/429.jpg": {
+  "total_ms": 46437,
+  "llm_ms": 35317
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/434.jpg": {
+  "total_ms": 46909,
+  "llm_ms": 29809
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/437.jpg": {
+  "total_ms": 35431,
+  "llm_ms": 25781
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/444.jpg": {
+  "total_ms": 34587,
+  "llm_ms": 24555
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/464.jpg": {
+  "total_ms": 22111,
+  "llm_ms": 10759
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/476.jpg": {
+  "total_ms": 7483,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/508.jpg": {
+  "total_ms": 32527,
+  "llm_ms": 21883
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/519.jpg": {
+  "total_ms": 34109,
+  "llm_ms": 18521
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/544.jpg": {
+  "total_ms": 9106,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/548.jpg": {
+  "total_ms": 22071,
+  "llm_ms": 16358
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/553.jpg": {
+  "total_ms": 18118,
+  "llm_ms": 11471
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/560.jpg": {
+  "total_ms": 30320,
+  "llm_ms": 20344
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/564.jpg": {
+  "total_ms": 44850,
+  "llm_ms": 30047
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/570.jpg": {
+  "total_ms": 21867,
+  "llm_ms": 14394
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/573.jpg": {
+  "total_ms": 58027,
+  "llm_ms": 44996
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/577.jpg": {
+  "total_ms": 26872,
+  "llm_ms": 20542
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/579.jpg": {
+  "total_ms": 34708,
+  "llm_ms": 25948
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/584.jpg": {
+  "total_ms": 35307,
+  "llm_ms": 28194
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/590.jpg": {
+  "total_ms": 9031,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/595.jpg": {
+  "total_ms": 7402,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/596.jpg": {
+  "total_ms": 7114,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/real/out/real/sroie/599.jpg": {
+  "total_ms": 9711,
+  "llm_ms": 0
+ }
+}
