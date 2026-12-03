@@ -160,7 +160,7 @@ def extract(doc_type: str, pages: list[tuple[int, str]], boxes: dict | None = No
                 continue
             tried.add(raw)
             value = verify.parse(spec.kind, raw)
-            if value is None or verify.field_problem(spec.kind, value, spec.required):
+            if value is None or verify.field_problem(spec.kind, value, spec.required, spec.header):
                 continue
             found, anchored, *_ = verify.check_anchor(doc_type, field, spec.kind, raw, value, rows)
             if anchored:
