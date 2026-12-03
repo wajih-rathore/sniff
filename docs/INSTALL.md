@@ -209,6 +209,29 @@ The API is `GET` and `PUT /ai/settings` (`provider`: `off`, `anthropic`, `openai
 `allow` and a write-only `key`), `POST /ai/test` and `GET /ai/preview`. `SNIFF_AI=local` overrides the saved provider;
 the evaluation scripts set it.
 
+## AI assistants: Claude Code, Claude Desktop, Cursor (optional)
+
+An assistant can search your documents through Sniff (MCP), limited to the document types you allow. It starts
+Sniff's back end itself (`sniff-backend --mcp`) and talks to it over a pipe; there is no network port.
+
+1. In Sniff, open Settings > Agent access and turn on **Let AI agents read Sniff**. Under *What agents may read*,
+   keep on only the types the assistant may see.
+2. Under *Connect an assistant*:
+   - **Claude Code**: choose *Copy setup for Claude Code*, paste the line into a terminal (PowerShell on Windows,
+     Terminal on macOS) and press Enter. On Windows it reads
+     `claude mcp add --scope user sniff -- "C:\Users\<you>\AppData\Local\Sniff\backend\sniff-backend.exe" --mcp`.
+     `--scope user` makes Sniff available in every folder you start Claude Code in.
+   - **Claude Desktop or Cursor**: choose *Copy setup for Claude Desktop or Cursor* and paste the block into the
+     app's MCP config file (Claude Desktop: Settings > Developer > Edit Config; Cursor: `~/.cursor/mcp.json`). If the
+     file already has `mcpServers`, add the `sniff` entry inside it. Restart the app.
+3. Keep Sniff open while the assistant uses it: search needs the embedding server that the app starts.
+
+Every request, refused or not, is in Settings > Agent access > Access log (`data\mcp_access.log`). A change to the
+switches applies to the next request, without restarting the assistant. ID numbers are masked, and page text goes
+out only for types allowed with every field.
+
+From source, the copy buttons give the uv command for your checkout instead (docs/DEVELOPMENT.md).
+
 ## Known limitations
 
 - Only the Windows build has been run. CI builds the macOS and Linux installers and smoke-tests their back end,
@@ -220,6 +243,8 @@ the evaluation scripts set it.
   keeps running. The next start finds it on port 8081 and reuses it. Windows ends all of them through the job
   object. Quitting normally stops everything on every system.
 - No ARM builds for Linux or Windows. GitHub keeps Intel Mac machines only until August 2027.
+- AI assistants with the AppImage: its back end lives in a folder that changes on every start, so the copied setup
+  works only until Sniff restarts. Use the .deb, or run from source.
 
 ## Run from source (Linux and macOS)
 
