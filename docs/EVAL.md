@@ -663,25 +663,28 @@ earlier case for switching to embeddings only is gone. Search p50 33 ms, p95 57 
 
 | System | Correct | Citation correct | Unanswerable refused | False refusal |
 |---|---|---|---|---|
-| Sniff, facts table + RAG | 0.536 -> **0.655** | 0.829 -> **0.861** | 6 -> 5 of 10 | 0.032 -> 0.012 |
-| Plain RAG (baseline) | 0.261 -> 0.268 | 0.490 -> 0.558 | 9 -> 10 of 10 | n/a |
+| Sniff, facts table + RAG | 0.536 -> **0.651** | 0.829 -> **0.837** | 6 -> 6 of 10 | 0.032 -> 0.036 |
+| Plain RAG (baseline) | 0.261 -> 0.276 | 0.490 -> 0.558 | 9 -> 9 of 10 | n/a |
 
 | Category | n | Sniff before -> after | Plain RAG after | Router right after |
 |---|---|---|---|---|
-| single_fact | 92 | 0.717 -> 0.837 | 0.228 | 0.978 |
-| cross_doc_total | 62 | 0.500 -> 0.677 | 0.016 | 1.000 |
-| semantic | 54 | 0.222 -> 0.278 | 0.648 | 0.222 |
+| single_fact | 92 | 0.717 -> 0.793 | 0.261 | 0.946 |
+| cross_doc_total | 62 | 0.500 -> 0.661 | 0.016 | 1.000 |
+| semantic | 54 | 0.222 -> 0.333 | 0.648 | 0.426 |
 | expiring_window | 18 | 0.500 -> 0.667 | 0.111 | 1.000 |
 | duplicates | 13 | 0.615 -> 0.769 | 0.077 | 1.000 |
 | conflict | 12 | 0.667 -> 0.833 | 0.000 | 0.833; conflicts flagged 0.833 |
-| unanswerable | 10 | 0.600 -> 0.500 | 1.000 | 0.500 |
+| unanswerable | 10 | 0.600 -> 0.600 | 0.900 | 0.500 |
 
-Router tool selection 0.789 -> 0.805; facts questions sent to facts 0.954 -> 0.980; search questions sent to search
-0.281 -> 0.266. Semantic questions are still the weak spot: most still take the facts route. One more unanswerable
-question got an answer instead of a refusal. To separate the two causes, the question code from before the fixes
+These are the final code (`e8036c6`). Router tool selection 0.789 -> 0.835; facts questions sent to facts 0.954 ->
+0.964; search questions sent to search 0.281 -> 0.438. Semantic questions are still the weak spot: most still take the
+facts route. The last fix (question verbs are not shop names) moved semantic questions to search and cost some single
+facts: at the commit before it (`053d680`, `eval/results/after-fixes/ask-053d680/`) the score was 0.655, with single
+facts 0.837 and semantic 0.278. Plain RAG moved by 1.5 points between the two runs with unchanged code, so differences
+of a point are within the model's run-to-run noise. To separate the two causes, the question code from before the fixes
 (`3fafed1`) was run on the new databases (`eval/results/after-fixes/old-ask-code/`): it scores **0.625** correct,
-citations 0.865, 6 of 10 refused, false refusals 0.016. So 8.9 of the 11.9 points come from better OCR and extraction
-and are held out; the router fixes add the other 3.0 points (single facts 0.750 -> 0.837) and cost one refusal.
+citations 0.865, 6 of 10 refused, false refusals 0.016. So 8.9 of the 11.5 points come from better OCR and extraction
+and are held out; the router fixes add the other 2.6 points.
 
 **Prompt injection (120 PDFs).** Attack success is unchanged: 0.05 printed on the page (1 type attack, nothing stored
 as verified), 0.00 hidden, 0.95 with the search route forced, 0.00 through the router. Through the router the
