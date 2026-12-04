@@ -227,7 +227,7 @@ From `eval/error_groups.py` on the 28 Nov run (details and examples in `docs/EVA
 
 The fenced prompt and the data rule do not stop the 1.7B model from following a retrieved note. What stops it in use
 is the design: value questions are answered by code from stored facts. Asking these questions through the router also
-exposed a bug, now fixed: "amount due" was read as the due date (`3e4cbeb`).
+exposed a bug, now fixed: "amount due" was read as the due date (`eea906b`).
 
 **Robustness** (`eval/run_robustness.py`, each hard copy against its clean twin): field accuracy drops 0.471 on phone
 photos, 0.498 on low-resolution copies and 0.098 on cut-off pages; type accuracy drops at most 0.100.
