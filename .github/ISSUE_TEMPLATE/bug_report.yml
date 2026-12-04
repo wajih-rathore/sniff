@@ -17,5 +17,5 @@ body:
     id: version
     attributes:
       label: Sniff version and operating system
-      placeholder: v0.1.0 on Windows 11
+      placeholder: v0.2.0 on Windows 11
     validations: {required: true}

@@ -124,7 +124,7 @@ The tests use fake models, so no model server is needed. GitHub Actions runs bot
 
 ## Status
 
-Version 0.1.0. Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
+Version 0.2.0. Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
 
 ## Help and feedback
 
