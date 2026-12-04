@@ -146,7 +146,10 @@ def test_mcp_mode_uses_the_apps_data_and_writes_only_json_rpc_to_stdout(tmp_path
             {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_documents", "arguments": {}}}]
     env = {k: v for k, v in os.environ.items() if not k.startswith("SNIFF_")} \
         | {"HOME": str(tmp_path), "LOCALAPPDATA": str(tmp_path), "XDG_DATA_HOME": str(tmp_path)}
-    frozen = "import runpy, sys; sys.frozen = True; runpy.run_module('sniff.desktop', run_name='__main__')"
+    # mcp's stdio module is imported before faking sys.frozen: on Windows it loads pywin32, which looks for its DLL where
+    # a real PyInstaller build keeps it once sys.frozen is set (the real build bundles it with PyInstaller's pywin32 hook)
+    frozen = ("import runpy, sys; import mcp.server.stdio; sys.frozen = True; "
+              "runpy.run_module('sniff.desktop', run_name='__main__')")
     p = subprocess.Popen([sys.executable, "-c", frozen, "--mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, env=env, cwd=Path(desktop.__file__).parents[1])
     timer = threading.Timer(60, p.kill)  # a hung server fails the test instead of blocking it
