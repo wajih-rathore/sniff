@@ -161,6 +161,7 @@ the test questions. Details in [EVAL.md](EVAL.md), "After the usability fixes".
 | Verified precision, `test`; `hard`; `real` | 0.983; 0.895; 0.556 | 0.990; 0.930; 0.687 |
 | Search Recall@5 (hybrid) | 0.757 | 0.835 |
 | Questions correct; citations correct (not held out) | 0.536; 0.829 | 0.655; 0.861 |
+| Questions correct with the old question code (held out) | 0.536 | 0.625 |
 | Cut-away fields given a value anyway | 46.7% | 15.0% |
 
 **Prompt injection** (120 PDFs): an instruction printed on the page succeeded 1 time in 20, a hidden one never. A note
