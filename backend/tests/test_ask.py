@@ -340,6 +340,14 @@ def test_two_copies_of_a_persons_id_card_that_disagree_show_the_conflict(cards, 
     assert a.query["filters"]["card"] == "national identity card"
 
 
+def test_a_persons_name_misread_as_a_shop_still_finds_their_card(cards, add_doc, monkeypatch):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)
+    add_doc("/x/hina_letter.jpg", "receipt", {"merchant": "Hina Raza"})  # her job letter, typed as a receipt
+    a = ask.ask(cards, "When does Hina Raza's ID card expire?", today=TODAY)
+    assert {s.name for s in a.sources} == {"hina_cnic.pdf", "hina_cnic_photo.jpg"} and a.query["filters"]["provider"] is None
+
+
 @pytest.mark.parametrize("question, answer", [
     ("When does Hina Raza's student card expire?", "2027-06-30 (hina_student.pdf)."),
     ("When does Bilal Ahmed's driving licence expire?", "2026-12-14 (bilal_licence.png)."),
