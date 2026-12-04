@@ -99,7 +99,17 @@ Open http://localhost:4173. The folder is mounted read-only at `/docs`. Index it
 
 ### Public demo
 
-Public URL: `TBD`
+Public URL: https://permits-modular-chancellor-charity.trycloudflare.com (since 4 Dec 2026). It serves the 378
+synthetic `test` documents (seed 7) with Qwen3-1.7B on, from the team's Linux server (16 cores, no GPU), through a
+Cloudflare quick tunnel. A quick tunnel gets a new address each time it restarts:
+
+```bash
+sudo docker run -d --name sniff-demo-tunnel --restart unless-stopped --network host cloudflare/cloudflared:latest \
+  tunnel --no-autoupdate --http-host-header localhost --url http://localhost:4173
+sudo docker logs sniff-demo-tunnel 2>&1 | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1   # the address
+```
+
+`--http-host-header localhost` is needed because the launcher server accepts only `localhost` as its host.
 
 ```bash
 SNIFF_READ_ONLY=1 docker compose up --build   # launcher on port 4173

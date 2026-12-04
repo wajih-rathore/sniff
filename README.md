@@ -28,6 +28,10 @@ It runs on your computer. It works with AI switched off, and that is how it star
 
 The recordings use made-up documents.
 
+**Try it in your browser:** a read-only demo with 378 made-up documents and the local model switched on runs at
+https://permits-modular-chancellor-charity.trycloudflare.com. It can search and answer, but not add folders or change
+settings. The address changes when the demo server restarts.
+
 ## Download and install
 
 Get the file for your computer from the [latest release](https://github.com/wajih-rathore/sniff/releases/latest):
