@@ -1,6 +1,6 @@
 [project]
 name = "sniff"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local search, facts and reminders for the documents on your laptop"
 requires-python = ">=3.11,<3.13"
 dependencies = [
