@@ -555,21 +555,6 @@
     ]
   },
   {
-    "q": "What is Ali's date of birth?",
-    "category": "single_fact",
-    "gold": "1978-05-14",
-    "got": "The date of birth for Ali Raza Khan is 14 May 1978, as stated in passage [3].",
-    "route": "search",
-    "query": null,
-    "sources": [
-      "test/Downloads/IMG_6043.jpg"
-    ],
-    "counted": [],
-    "skipped_duplicates": [],
-    "unreviewed": [],
-    "conflicts": []
-  },
-  {
     "q": "When was Ali's Master of Business Administration issued?",
     "category": "single_fact",
     "gold": "2008-06-30",
@@ -697,6 +682,66 @@
     "counted": [
       "file_id=100 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 05-03-2026 19.48.pdf' name='CamScanner 05-03-2026 19.48.pdf' page=1 title=''"
     ],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
+    "q": "What is Ayesha's date of birth?",
+    "category": "single_fact",
+    "gold": "1982-09-03",
+    "got": "Ayesha's date of birth is mentioned in passage [1] as 03.09.1982.",
+    "route": "search",
+    "query": null,
+    "sources": [
+      "test/Desktop/CamScanner 04-01-2025 17.48.pdf"
+    ],
+    "counted": [],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
+    "q": "What is Sara's date of birth?",
+    "category": "single_fact",
+    "gold": "2003-03-21",
+    "got": "Sara's date of birth is 21 March 2003 [1].",
+    "route": "search",
+    "query": null,
+    "sources": [
+      "test/WhatsApp Images/IMG-20220902-WA0794.jpg"
+    ],
+    "counted": [],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
+    "q": "What is Hamza's date of birth?",
+    "category": "single_fact",
+    "gold": "2007-11-03",
+    "got": "The date of birth for Hamza Khan is 03 November 2007, as stated in passage [1].",
+    "route": "search",
+    "query": null,
+    "sources": [
+      "test/WhatsApp Images/IMG-20210414-WA0164.jpg"
+    ],
+    "counted": [],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
+    "q": "What is Nusrat's date of birth?",
+    "category": "single_fact",
+    "gold": "1950-01-28",
+    "got": "The date of birth for Nusrat Khan is mentioned in passage [1] as 28 January 1950.",
+    "route": "search",
+    "query": null,
+    "sources": [
+      "test/Downloads/photo_29.png"
+    ],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -891,6 +936,35 @@
     "counted": [
       "file_id=29 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (3).pdf' name='Document (3).pdf' page=1 title=''"
     ],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
+    "q": "How much did I pay at Daily Needs Mart on 11 January 2026?",
+    "category": "single_fact",
+    "gold": "9207",
+    "got": "No matching documents found.",
+    "route": "facts",
+    "query": {
+      "route": "facts",
+      "doc_type": "receipt",
+      "field": "total_amount",
+      "op": "sum",
+      "filters": {
+        "holder": null,
+        "provider": "daily mart",
+        "year": null,
+        "month": null,
+        "date_from": "11 january 2026",
+        "date_to": "11 january 2026",
+        "period": null,
+        "of_document": null,
+        "card": null
+      }
+    },
+    "sources": [],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1102,6 +1176,35 @@
     "conflicts": []
   },
   {
+    "q": "How much did I spend at Daily Needs Mart in 2026?",
+    "category": "cross_doc_total",
+    "gold": "44876",
+    "got": "No matching documents found.",
+    "route": "facts",
+    "query": {
+      "route": "facts",
+      "doc_type": "receipt",
+      "field": "total_amount",
+      "op": "sum",
+      "filters": {
+        "holder": null,
+        "provider": "daily mart",
+        "year": 2026,
+        "month": null,
+        "date_from": null,
+        "date_to": null,
+        "period": null,
+        "of_document": null,
+        "card": null
+      }
+    },
+    "sources": [],
+    "counted": [],
+    "skipped_duplicates": [],
+    "unreviewed": [],
+    "conflicts": []
+  },
+  {
     "q": "How many national identity cards do we have?",
     "category": "duplicates",
     "gold": "7",
@@ -1264,31 +1367,13 @@
     "q": "How many kWh of electricity did we use in February 2026?",
     "category": "semantic",
     "gold": "146",
-    "got": "4,386 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "February 2026",
-        "date_from": "2026-02-01",
-        "date_to": "2026-02-01",
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
+    "got": "The consumption this month for the billing month of February 2026 is listed as 169 kWh, which is found in passage [3]. \n\nTherefore, the answer is 169 kWh.",
+    "route": "search",
+    "query": null,
     "sources": [
-      "test/Desktop/download (27).pdf"
+      "test/Documents/old/Print_2026-04-03.pdf"
     ],
-    "counted": [
-      "file_id=128 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (27).pdf' name='download (27).pdf' page=1 title=''"
-    ],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1327,102 +1412,17 @@
     "conflicts": []
   },
   {
-    "q": "How many kWh of electricity did we use in April 2026?",
-    "category": "semantic",
-    "gold": "172",
-    "got": "7,608.38 (4fb808e0.pdf), from the newest document (2026-04). Left out 1 duplicate copy of documents already counted.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "amount_due",
-      "op": "latest",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "april 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Desktop/4fb808e0.pdf"
-    ],
-    "counted": [
-      "file_id=41 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/4fb808e0.pdf' name='4fb808e0.pdf' page=1 title=''"
-    ],
-    "skipped_duplicates": [
-      "file_id=53 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_1804.pdf' name='scan_1804.pdf' page=1 title=''"
-    ],
-    "unreviewed": [],
-    "conflicts": []
-  },
-  {
     "q": "How many kWh of electricity did we use in May 2026?",
     "category": "semantic",
     "gold": "255",
-    "got": "9,425.58 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "May 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
+    "got": "Passage [1] states \"Consumption this month: 172 kWh\" and passage [2] states \"Consumption this month: 319 kWh\". The answer is 172 kWh [1].",
+    "route": "search",
+    "query": null,
     "sources": [
-      "test/Downloads/file_1056.pdf"
+      "test/Desktop/4fb808e0.pdf",
+      "test/Desktop/Document (2).pdf"
     ],
-    "counted": [
-      "file_id=31 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_1056.pdf' name='file_1056.pdf' page=1 title=''"
-    ],
-    "skipped_duplicates": [],
-    "unreviewed": [],
-    "conflicts": []
-  },
-  {
-    "q": "How many kWh of electricity did we use in June 2026?",
-    "category": "semantic",
-    "gold": "324",
-    "got": "12,743 (Print_2026-07-02.pdf), from the newest document (2026-06).",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "amount_due",
-      "op": "latest",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "june 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Downloads/Print_2026-07-02.pdf"
-    ],
-    "counted": [
-      "file_id=157 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-07-02.pdf' name='Print_2026-07-02.pdf' page=1 title=''"
-    ],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1461,10 +1461,10 @@
     "conflicts": []
   },
   {
-    "q": "How many kWh of electricity did we use in August 2026?",
+    "q": "How many kWh of electricity did we use in September 2026?",
     "category": "semantic",
-    "gold": "318",
-    "got": "12,376.91 in total, from 1 documents.",
+    "gold": "272",
+    "got": "10,528 in total, from 1 documents.",
     "route": "facts",
     "query": {
       "route": "facts",
@@ -1475,40 +1475,7 @@
         "holder": null,
         "provider": "electric",
         "year": null,
-        "month": "August 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Downloads/download (17).pdf"
-    ],
-    "counted": [
-      "file_id=1 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (17).pdf' name='download (17).pdf' page=1 title=''"
-    ],
-    "skipped_duplicates": [],
-    "unreviewed": [],
-    "conflicts": []
-  },
-  {
-    "q": "How many kWh of electricity did we use in September 2026?",
-    "category": "semantic",
-    "gold": "272",
-    "got": "10,528 (Scan 16.pdf), from the newest document (2026-09).",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "amount_due",
-      "op": "latest",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "september 2026",
+        "month": "September 2026",
         "date_from": null,
         "date_to": null,
         "period": null,
@@ -1530,31 +1497,11 @@
     "q": "How many kWh of electricity did we use in October 2026?",
     "category": "semantic",
     "gold": "167",
-    "got": "7,356 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "October 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Documents/old/scan_4713.pdf"
-    ],
-    "counted": [
-      "file_id=20 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_4713.pdf' name='scan_4713.pdf' page=1 title=''"
-    ],
+    "got": "I couldn't find this in your documents.",
+    "route": "none",
+    "query": null,
+    "sources": [],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1563,31 +1510,11 @@
     "q": "How many kWh of electricity did we use in November 2026?",
     "category": "semantic",
     "gold": "162",
-    "got": "4,940.28 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "November 2026",
-        "date_from": "2026-11-01",
-        "date_to": "2026-11-30",
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Documents/old/be841ff1.pdf"
-    ],
-    "counted": [
-      "file_id=52 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/be841ff1.pdf' name='be841ff1.pdf' page=1 title=''"
-    ],
+    "got": "I couldn't find this in your documents.",
+    "route": "none",
+    "query": null,
+    "sources": [],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1596,31 +1523,11 @@
     "q": "How many kWh of electricity did we use in December 2026?",
     "category": "semantic",
     "gold": "145",
-    "got": "5,178.18 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "electric",
-        "year": null,
-        "month": "December 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
-    "sources": [
-      "test/Desktop/af0e1c1a.pdf"
-    ],
-    "counted": [
-      "file_id=139 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/af0e1c1a.pdf' name='af0e1c1a.pdf' page=1 title=''"
-    ],
+    "got": "I couldn't find this in your documents.",
+    "route": "none",
+    "query": null,
+    "sources": [],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1662,31 +1569,13 @@
     "q": "How many m3 of gas did we use in April 2026?",
     "category": "semantic",
     "gold": "320",
-    "got": "3,311 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "gas",
-        "year": null,
-        "month": "April 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
+    "got": "The consumption this month for April 2026 is mentioned as 32 m\u00b3 in passage [1]. \n\n[1] Consumption this month: 32",
+    "route": "search",
+    "query": null,
     "sources": [
-      "test/Downloads/CamScanner 05-03-2026 19.48.pdf"
+      "test/Downloads/download (7).pdf"
     ],
-    "counted": [
-      "file_id=100 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 05-03-2026 19.48.pdf' name='CamScanner 05-03-2026 19.48.pdf' page=1 title=''"
-    ],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -1796,31 +1685,13 @@
     "q": "How many m3 of gas did we use in December 2026?",
     "category": "semantic",
     "gold": "251",
-    "got": "8,962 in total, from 1 documents.",
-    "route": "facts",
-    "query": {
-      "route": "facts",
-      "doc_type": "utility_bill",
-      "field": "current_charges",
-      "op": "sum",
-      "filters": {
-        "holder": null,
-        "provider": "gas",
-        "year": null,
-        "month": "December 2026",
-        "date_from": null,
-        "date_to": null,
-        "period": null,
-        "of_document": null,
-        "card": null
-      }
-    },
+    "got": "The consumption this month for the statement period of December 2026 is 32 m\u00b3, as stated in passage [1]. \n\n[1] Consumption this month: 32",
+    "route": "search",
+    "query": null,
     "sources": [
-      "test/Documents/old/file_2346.pdf"
+      "test/Downloads/download (7).pdf"
     ],
-    "counted": [
-      "file_id=8 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_2346.pdf' name='file_2346.pdf' page=1 title=''"
-    ],
+    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []
@@ -2089,7 +1960,7 @@
     "q": "What did I buy at Metro Electronics Mart on 6 September 2026?",
     "category": "semantic",
     "gold": "Smartphone 8/256GB",
-    "got": "The user bought a Monitor 24in IPS (x1) at Metro Electronics Mart on 6 September 2026, as indicated in passage [3].",
+    "got": "On 6 September 2026, I bought a Monitor 24in IPS (x1) for Rs. 37,100. [3]",
     "route": "search",
     "query": null,
     "sources": [
@@ -2104,12 +1975,10 @@
     "q": "What did I buy at Metro Electronics Mart on 27 August 2026?",
     "category": "semantic",
     "gold": "Monitor 24in IPS",
-    "got": "The user purchased a laptop i5 16GB 512GB for 159,800/- at Metro Electronics Mart on 11 June 2026 [2].",
-    "route": "search",
+    "got": "I couldn't find this in your documents.",
+    "route": "none",
     "query": null,
-    "sources": [
-      "test/WhatsApp Images/IMG-20260612-WA0839.jpg"
-    ],
+    "sources": [],
     "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
@@ -3758,21 +3627,6 @@
       "file_id=139 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/af0e1c1a.pdf' name='af0e1c1a.pdf' page=1 title=''",
       "file_id=155 path='/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/d3b46165.pdf' name='d3b46165.pdf' page=1 title=''"
     ],
-    "skipped_duplicates": [],
-    "unreviewed": [],
-    "conflicts": []
-  },
-  {
-    "q": "How much did we pay for the wedding hall?",
-    "category": "unanswerable",
-    "gold": "",
-    "got": "The amount paid for the wedding hall is not found in the provided passages.",
-    "route": "search",
-    "query": null,
-    "sources": [
-      "test/Documents/old/Document (26).pdf"
-    ],
-    "counted": [],
     "skipped_duplicates": [],
     "unreviewed": [],
     "conflicts": []

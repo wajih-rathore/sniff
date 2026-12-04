@@ -4,9 +4,9 @@
   "rows": [
     {
       "system": "Sniff router (LLM fills a query template)",
-      "tool_selection_accuracy": 0.805,
-      "facts_recall": 0.98,
-      "search_recall": 0.266
+      "tool_selection_accuracy": 0.835,
+      "facts_recall": 0.964,
+      "search_recall": 0.438
     },
     {
       "system": "Keyword rules (baseline)",
@@ -15,6 +15,6 @@
       "search_recall": 0.531
     }
   ],
-  "failures": 51,
-  "updated": "2026-12-04T00:08:05"
+  "failures": 43,
+  "updated": "2026-12-04T02:06:57"
 }
