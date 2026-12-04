@@ -100,7 +100,7 @@ or correct it in one key.
 fills what rules miss. Every total, count and date is computed by code from a table of facts, so numbers are exact
 and a document cannot talk the system into a different answer.}\hfill
 \card{0.48\textwidth}{Every fact has proof}{A value is marked \emph{verified} only when it is found on its page next to
-its label: \hi{98.3\%} of verified values are correct on held-out documents. The rest go to a review queue.}
+its label: \hi{99.0\%} of verified values are correct on held-out documents. The rest go to a review queue.}
 \par\vspace{4mm}\cardrow
 \card{0.48\textwidth}{Private by default}{Runs on an 8 GB laptop with no GPU. Nothing leaves it unless the user turns
 on a cloud model, and then ID numbers are masked and a preview shows exactly what is sent.}\hfill
@@ -167,7 +167,7 @@ Claude Cowork, Gemini in Drive & Cloud AI that reads your files & Paid; files le
 \begin{columns}[T]
 \begin{column}{0.40\textwidth}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item \textbf{Shipped:} v0.1.0 installers for Windows, macOS and Linux; 46 MB first download.
+\item \textbf{Shipped:} v0.1.0 installers for Windows, macOS and Linux; 54 MB first download.
 \item \textbf{Measured} on 593 labelled documents and 368 queries and questions; every number re-runs from a script
 in the repository.
 \item \textbf{Open source}, MIT licence.
@@ -175,19 +175,20 @@ in the repository.
 \end{column}
 \begin{column}{0.58\textwidth}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}lrr@{}}
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-On held-out documents & AI off & Local AI \\
+On held-out documents & AI off & Local AI & Now \\
 \midrule
-Document type accuracy & 0.926 & 0.992 \\
-Field accuracy (regex 0.311) & 0.849 & 0.937 \\
-Verified values correct & 0.983 & 0.983 \\
-Questions right (plain RAG 0.261) & 0.406 & 0.536 \\
-OCR error rate (Tesseract 0.412) & 0.207 & \\
-Search Recall@5 (file names 0.002) & 0.757 & \\
+Document type accuracy & 0.926 & 0.992 & 0.995 \\
+Field accuracy (regex 0.311) & 0.849 & 0.937 & 0.976 \\
+Verified values correct & 0.983 & 0.983 & 0.990 \\
+Questions right (RAG 0.261) & 0.406 & 0.536 & 0.655* \\
+OCR error rate (Tesseract 0.412) & 0.207 & & 0.154 \\
+Search Recall@5 (names 0.002) & 0.757 & & 0.835 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[1mm]
+{\scriptsize Now: local AI after the 3 Dec fixes. *Not held out: some fixes came from these questions.}
 \end{column}
 \end{columns}
 \end{frame}
