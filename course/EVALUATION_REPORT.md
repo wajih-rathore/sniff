@@ -11,10 +11,10 @@ and the method is in `docs/EVAL.md`. Repository: https://github.com/wajih-rathor
 | | |
 |---|---|
 | Machines | **Laptop:** Intel i5-8250U (4 cores, 8 threads), 32 GB RAM, Windows 11, no GPU (the target class of machine). **VM:** 16 vCPU, 46 GB RAM, Debian 13, no GPU, used for the model-on runs because they are long. Speed is reported from the laptop unless marked VM. |
-| Models | OCR: RapidOCR 1.4.4 (PP-OCRv4). Embeddings: all-MiniLM-L6-v2 (GGUF, 46 MB). Chat: Qwen3-1.7B Q4_K_M (1.36 GB) on llama.cpp b12628, thinking off. Reference: Qwen3-8B Q4_K_M. |
+| Models | OCR: RapidOCR 1.4.4, PP-OCRv4 detector; text reader PP-OCRv4 until 3 Dec, PP-OCRv5 English after the usability fixes (section 3.3b). Embeddings: all-MiniLM-L6-v2 (GGUF, 46 MB). Chat: Qwen3-1.7B Q4_K_M (1.36 GB) on llama.cpp b12628, thinking off. Reference: Qwen3-8B Q4_K_M. |
 | Settings | **AI off**: no chat model, as a new install starts. **AI on**: Qwen3-1.7B on the same machine (Settings > AI > This laptop). |
 | Data | `data/synth/generate.py --seed 7` (dev 72 and test 378 documents, 12 types plus other), `data/hard/make_hard.py`, `data/real/fetch_sroie.py` (60 SROIE receipts), `data/injection/make_injection.py` (120 PDFs), `data/eval/search.jsonl` (107 queries), `data/eval/ask.jsonl` (261 questions). |
-| No tuning on test | Every prompt, rule, threshold and model choice was made on the dev split; test, hard and real are used for scoring only. |
+| No tuning on test | Every prompt, rule, threshold and model choice was made on the dev split; test, hard and real are used for scoring only. One exception, marked where it applies: the question-routing fixes of 3 Dec evening came from failures on the test questions (section 3.3b). |
 
 Note on the hard set: its handwriting variant draws receipts in Windows handwriting fonts. On Linux those fonts are
 missing, so the VM's hard set has 135 documents (cut-off, low-resolution and photo copies) and the laptop's has 155.
@@ -24,7 +24,7 @@ Model-on and AI-off results on the VM are compared on the same 135 documents.
 
 ### 2.1 Automated tests (every push, GitHub Actions)
 
-`cd backend && uv run pytest -q`: **330 passed, 1 skipped, 0 failed** (VM, 3 Dec 2026). The front end is type-checked
+`cd backend && uv run pytest -q`: **427 passed, 1 skipped, 0 failed** (VM, 3 Dec 2026, after the usability fixes). The front end is type-checked
 and built on every push (`npm run build`). The tests use fake models, so they check the code paths, not model quality.
 
 | Area | Test file | Tests |
@@ -125,6 +125,31 @@ Questions by category (Sniff with the model on / plain RAG): single fact 0.717 /
 unanswerable 0.600 / 0.900. Against the proposal's targets: type macro-F1 >= 0.85 and field accuracy >= 0.85 are met
 on `test`; schema-valid >= 98% is met; Recall@5 >= 0.85 and >= 80% correct answers are not.
 
+### 3.3b After the usability fixes (VM, 3 Dec evening)
+
+On 3 Dec evening the product was changed so that people who are not technical can use it: faster first indexing, a
+better OCR text reader, no stored value without evidence on the page, plainer answers and settings. Everything was
+measured again with the same scripts and setup; results in `eval/results/after-fixes/`, details in `docs/EVAL.md`
+("After the usability fixes"). The OCR reader and the extraction checks were chosen on the dev split, so the test,
+hard and real numbers below are still held out. The question-routing fixes came from failures on the test questions,
+so the question results are **not** held out: they show the fixes work on the cases they were made for.
+
+| Component | Metric | test | hard (135) | real |
+|---|---|---|---|---|
+| Document type | accuracy | 0.992 -> **0.995** | 0.926 -> **0.948** | 1.000 -> 1.000 |
+| Fact extraction | field accuracy | 0.937 -> **0.976** | 0.539 -> **0.645** | 0.511 -> **0.578** |
+| Fact extraction | precision / recall of verified values | 0.983 / 0.943 -> **0.990 / 0.985** | 0.895 / 0.721 -> **0.930 / 0.821** | 0.556 / 0.815 -> **0.687 / 0.865** |
+| Fact extraction | sent to review | 6.5% -> 1.7% | 42.8% -> 25.7% | 14.6% -> 14.9% |
+| OCR | character error rate | 0.207 -> **0.154** | 0.456 -> **0.380** (same 135, VM) | |
+| Search (107 queries) | Recall@5 / MRR, hybrid | 0.757 / 0.806 -> **0.835 / 0.834** | | |
+| Indexing | sum of per-file times, three sets at once | 62.5 -> 33.1 min | 66.9 -> 42.0 min | 35.7 -> 25.7 min |
+| Answers (not held out) | correct; citation correct | 0.536; 0.829 -> **0.655; 0.861** | | |
+| Answers (not held out) | unanswerable refused; false refusals | 6 -> 5 of 10; 0.032 -> 0.012 | | |
+
+Search gained most from the OCR reader keeping the spaces between words on scans, which lets keyword search match
+them; hybrid search is now 4.9 points of Recall@5 ahead of embeddings alone. Against the proposal's targets, Recall@5
+(0.835) and correct answers (0.655) are still below 0.85 and 80%.
+
 ### 3.4 Comparison of alternatives
 
 Chat models on the 72 dev documents (`eval/run_fastindex.py run --split dev --mode fast`, one at a time on the VM,
@@ -143,7 +168,9 @@ The stronger reference model adds nothing over Qwen3-1.7B on these documents, at
 selection rule (the simplest option within 2 points of the best), both Qwen models qualify and the smaller Qwen3.5-0.8B
 would be chosen; Qwen3-1.7B stays shipped until the switch is confirmed on test. Gemma 3 1B is slower and, on types,
 weaker. Also measured: OCR engines
-(RapidOCR PP-OCRv4 0.207 CER against Tesseract 0.412 on test; PP-OCRv5 mobile and server on dev), retrieval
+(RapidOCR PP-OCRv4 0.207 CER against Tesseract 0.412 on test; on dev, six OCR settings: the PP-OCRv4 detector with
+PP-OCRv5's English reader had the lowest CER, 0.140 against 0.181, at the same speed, and raised AI-off field accuracy
+from 0.932 to 0.979, so it was adopted and then measured on test at 0.154), retrieval
 configurations (table above), embeddings (all-MiniLM against EmbeddingGemma, `eval/run_embeddings.py`), type
 classifier against keyword rules, rules against regex baselines.
 
@@ -198,7 +225,7 @@ photos, 0.498 on low-resolution copies and 0.098 on cut-off pages; type accuracy
 **Out-of-scope questions**: 6 of the 10 unanswerable questions are refused ("no evidence"); 0.032 of answerable
 questions are refused wrongly.
 
-**Hallucination**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away. In written answers,
+**Hallucination**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away; after the check that a stored value is printed on its page (3 Dec evening), 15.0%. In written answers,
 code checks every number and date against the passages and marks any it cannot find "(not in your documents)"
 (`ask.ungrounded`); citations are correct for 0.829 of answers.
 
