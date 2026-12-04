@@ -160,7 +160,7 @@ the test questions. Details in [EVAL.md](EVAL.md), "After the usability fixes".
 | Fields, `test`; `hard`; `real` accuracy | 0.937; 0.539; 0.511 | 0.976; 0.645; 0.578 |
 | Verified precision, `test`; `hard`; `real` | 0.983; 0.895; 0.556 | 0.990; 0.930; 0.687 |
 | Search Recall@5 (hybrid) | 0.757 | 0.835 |
-| Questions correct; citations correct (not held out) | 0.536; 0.829 | 0.655; 0.861 |
+| Questions correct; citations correct (not held out) | 0.536; 0.829 | 0.651; 0.837 |
 | Questions correct with the old question code (held out) | 0.536 | 0.625 |
 | Cut-away fields given a value anyway | 46.7% | 15.0% |
 
