@@ -1,0 +1,25 @@
+{
+  "component": "ask",
+  "n": 261,
+  "rows": [
+    {
+      "system": "Sniff (facts table + RAG)",
+      "correct": 0.625,
+      "citation_correct": 0.865,
+      "abstention_on_unanswerable": 0.6,
+      "false_abstention": 0.016
+    },
+    {
+      "system": "Plain RAG (baseline)",
+      "correct": 0.264,
+      "citation_correct": 0.55,
+      "abstention_on_unanswerable": 0.9
+    }
+  ],
+  "latency_ms": {
+    "p50": 43,
+    "p95": 23458
+  },
+  "failures": 98,
+  "updated": "2026-12-04T02:02:12"
+}

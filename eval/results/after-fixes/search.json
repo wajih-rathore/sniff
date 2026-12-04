@@ -1,0 +1,32 @@
+{
+  "component": "search",
+  "n": 107,
+  "rows": [
+    {
+      "system": "Sniff (hybrid BM25 + embeddings)",
+      "Recall@5 (capped)": 0.835202492211838,
+      "MRR": 0.834423676012461
+    },
+    {
+      "system": "Keyword only (BM25)",
+      "Recall@5 (capped)": 0.7210280373831777,
+      "MRR": 0.7113707165109033
+    },
+    {
+      "system": "Embeddings only",
+      "Recall@5 (capped)": 0.7855140186915888,
+      "MRR": 0.8367601246105919
+    },
+    {
+      "system": "File-name search (baseline)",
+      "Recall@5 (capped)": 0.001869158878504673,
+      "MRR": 0.003115264797507788
+    }
+  ],
+  "latency_ms": {
+    "p50": 33,
+    "p95": 57
+  },
+  "failures": 31,
+  "updated": "2026-12-03T23:13:44"
+}
