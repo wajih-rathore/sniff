@@ -1,0 +1,2638 @@
+{
+ "index": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "conditions_after": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "files": 82,
+  "first_findable_s": 4.18,
+  "all_findable_s": 233.3,
+  "all_facts_s": 252.32,
+  "last_status": {
+   "running": false,
+   "done": 82,
+   "total": 82,
+   "current": null,
+   "errors": 0,
+   "watching": [
+    "/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs"
+   ],
+   "seconds_left": null,
+   "unseen": 0,
+   "watch_last": {
+    "folder": "/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs",
+    "at": "2026-12-04T00:14:22",
+    "indexed": 82,
+    "unchanged": 0,
+    "renamed": 0,
+    "removed": 0,
+    "errors": 0
+   },
+   "queued": 0,
+   "files": {
+    "found": 82,
+    "searchable": 82,
+    "read": 82,
+    "errors": 0
+   }
+  },
+  "total_model_calls": {
+   "chat": 0,
+   "embed": 0
+  },
+  "per_doc_all": {
+   "total_s": {
+    "n": 0
+   },
+   "read_s": {
+    "n": 0
+   },
+   "model_s": {
+    "n": 0
+   }
+  },
+  "per_format": {},
+  "text_by_format": {
+   "docx": {
+    "files": 1,
+    "with_text": 1,
+    "word_recall_mean": 1.0,
+    "word_recall_min": 1.0
+   },
+   "pdf_text": {
+    "files": 31,
+    "with_text": 31,
+    "word_recall_mean": 1.0,
+    "word_recall_min": 1.0
+   },
+   "pptx": {
+    "files": 1,
+    "with_text": 1,
+    "word_recall_mean": 1.0,
+    "word_recall_min": 1.0
+   },
+   "image": {
+    "files": 29,
+    "with_text": 29,
+    "word_recall_mean": 0.976,
+    "word_recall_min": 0.88
+   },
+   "pdf_scan": {
+    "files": 16,
+    "with_text": 16,
+    "word_recall_mean": 1.0,
+    "word_recall_min": 1.0
+   },
+   "image_real": {
+    "files": 3,
+    "with_text": 3,
+    "word_recall_mean": null,
+    "word_recall_min": null
+   }
+  },
+  "errors": [],
+  "memory_mb": {
+   "backend": 957,
+   "chat": 0,
+   "embed": 62,
+   "total": 1018
+  },
+  "per_doc": []
+ },
+ "search": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "queries": 27,
+  "runs": 5,
+  "ms": {
+   "n": 135,
+   "p50": 54.1,
+   "p95": 67.0,
+   "min": 40.5,
+   "max": 135.6
+  },
+  "under_target": 131,
+  "calls": 135,
+  "hit_at_5": 26,
+  "per_query": {
+   "Metro Gas bill": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/old/90c2b896.pdf",
+     "Bills/Metro Gas Oct 2026.pdf",
+     "Documents/old/ece95bbc.pdf"
+    ]
+   },
+   "driving licence": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+     "Downloads/Screenshot 2022-04-11 at 15.24.22.png",
+     "Downloads/Document (29).pdf"
+    ]
+   },
+   "brownie recipe": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/file_1814.pdf",
+     "Desktop/Document (28).pdf",
+     "Desktop/download (27).pdf"
+    ]
+   },
+   "eigenvalues": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/old/download (14).pdf",
+     "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+     "Downloads/Screenshot 2022-04-11 at 15.24.22.png"
+    ]
+   },
+   "Voltix UPS warranty": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/CamScanner 08-30-2025 15.14.pdf",
+     "Desktop/Screenshot 2025-02-03 at 22.49.53.png",
+     "Downloads/Print_2025-06-14.pdf"
+    ]
+   },
+   "Lakeshore University fee voucher": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/IMG_4356.jpg",
+     "Downloads/CamScanner 08-05-2024 9.22.pdf",
+     "Downloads/Print_2025-01-06.pdf"
+    ]
+   },
+   "Omar Farooq passport": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/photo_12.png",
+     "Documents/old/Screenshot 2019-01-01 at 8.24.34.png",
+     "Desktop/scan_9417.pdf"
+    ]
+   },
+   "tenancy agreement Rubina Siddiqui": {
+    "hit_at_5": true,
+    "top": [
+     "WhatsApp Images/IMG-20250903-WA0341.jpg",
+     "Desktop/CamScanner 03-01-2024 17.45.pdf",
+     "Documents/old/Print_2025-03-01.pdf"
+    ]
+   },
+   "CareFirst health insurance": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/PXL_20250201_151805.jpg",
+     "Downloads/Document (17).pdf",
+     "Desktop/download (7).pdf"
+    ]
+   },
+   "Orchard Bank statement March 2025": {
+    "hit_at_5": true,
+    "top": [
+     "Downloads/Document (19).pdf",
+     "WhatsApp Images/IMG-20250503-WA0574.jpg",
+     "Desktop/Document (19).pdf"
+    ]
+   },
+   "Cedar Books offer letter": {
+    "hit_at_5": true,
+    "top": [
+     "Downloads/7fac459b.pdf",
+     "WhatsApp Images/IMG-20261101-WA0274.jpg",
+     "Desktop/Document (6).pdf"
+    ]
+   },
+   "Master of Fine Arts transcript": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/old/photo_9.png",
+     "Documents/old/download (5).pdf",
+     "Desktop/file_2221.pdf"
+    ]
+   },
+   "Daily Needs Mart receipt": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/IMG_3063.jpg",
+     "Documents/old/Document (8).pdf",
+     "Documents/old/PXL_20251115_134335.jpg"
+    ]
+   },
+   "CityFuel Station": {
+    "hit_at_5": true,
+    "top": [
+     "Downloads/photo_6.png",
+     "WhatsApp Images/IMG-20251107-WA0936.jpg",
+     "WhatsApp Images/IMG-20250503-WA0574.jpg"
+    ]
+   },
+   "Bachelor of Commerce degree": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/Scan 13.pdf",
+     "Desktop/file_2221.pdf",
+     "Desktop/scan_9174.pdf"
+    ]
+   },
+   "FastLink internet bill": {
+    "hit_at_5": true,
+    "top": [
+     "Downloads/download (14).pdf",
+     "Downloads/Scan 27.pdf",
+     "Documents/old/Print_2025-03-01.pdf"
+    ]
+   },
+   "weekly team sync agenda": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/download (6).pdf",
+     "Desktop/IMG_3063.jpg",
+     "Desktop/PXL_20250201_151805.jpg"
+    ]
+   },
+   "Sunwave refrigerator warranty": {
+    "hit_at_5": true,
+    "top": [
+     "WhatsApp Images/IMG-20250424-WA0861.jpg",
+     "Downloads/Print_2025-06-14.pdf",
+     "Desktop/Screenshot 2025-02-03 at 22.49.53.png"
+    ]
+   },
+   "welding safety certificate": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/Print_2023-06-18.pdf",
+     "Desktop/CamScanner 02-27-2019 18.24.pdf",
+     "Downloads/Document (29).pdf"
+    ]
+   },
+   "HomeEase Appliances receipt": {
+    "hit_at_5": true,
+    "top": [
+     "WhatsApp Images/IMG-20250625-WA0678.jpg",
+     "Documents/old/IMG_7333.jpg",
+     "Downloads/Print_2025-03-16.pdf"
+    ]
+   },
+   "Riverside Analytics offer": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/Offer - Riverside Analytics.docx",
+     "Desktop/IMG_9204.jpg",
+     "Downloads/download (21).pdf"
+    ]
+   },
+   "Solar PV Installation certificate": {
+    "hit_at_5": true,
+    "top": [
+     "Documents/Solar PV certificate.pptx",
+     "Desktop/CamScanner 02-27-2019 18.24.pdf",
+     "Desktop/Print_2020-06-19.pdf"
+    ]
+   },
+   "electricity bill June 2025": {
+    "hit_at_5": true,
+    "top": [
+     "Downloads/9f5d83e4.pdf",
+     "Desktop/scan_3591.pdf",
+     "Documents/old/90c2b896.pdf"
+    ]
+   },
+   "Zainab Malik identity card": {
+    "hit_at_5": true,
+    "top": [
+     "Desktop/PXL_20190101_186672.jpg",
+     "Documents/Zainab CNIC copy.pdf",
+     "Documents/old/Screenshot 2019-01-01 at 8.24.34.png"
+    ]
+   },
+   "Yhm Aeon Tebrau City": {
+    "hit_at_5": true,
+    "top": [
+     "Receipts/038.jpg",
+     "Desktop/scan_9417.pdf",
+     "WhatsApp Images/IMG-20251107-WA0936.jpg"
+    ]
+   },
+   "Restaurant Sin Du": {
+    "hit_at_5": false,
+    "top": [
+     "Desktop/download (27).pdf",
+     "Documents/old/Document (8).pdf",
+     "Receipts/038.jpg"
+    ]
+   },
+   "Perniagaan Zheng Hui": {
+    "hit_at_5": true,
+    "top": [
+     "Receipts/049.jpg",
+     "WhatsApp Images/IMG-20250109-WA0055.jpg",
+     "Desktop/scan_9174.pdf"
+    ]
+   }
+  }
+ },
+ "ui": {
+  "error": "node:internal/modules/cjs/loader:1568\n  throw err;\n  ^\n\nError: Cannot find module 'playwright'\nRequire stack:\n- /home/wajih/codebases/tat/sniff/.sniff/acceptance/home/ui_timing.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\n    at require (node:internal/modules/helpers:157:16)\n    at Object.<anonymous> (/home/wajih/codebases/tat/sniff/.sniff/acceptance/home/ui_timing.cjs:2:22)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [\n    '/home/wajih/codebases/tat/sniff/.sniff/acceptance/home/ui_timing.cjs'\n  ]\n}\n\nNode.js v24.22.3\n"
+ },
+ "reminders": {
+  "upcoming_pass": true,
+  "listed_twice": [],
+  "expected": [
+   [
+    "Bills/Metro Gas Oct 2026.pdf",
+    "due_date",
+    "2026-12-12"
+   ],
+   [
+    "Documents/Zainab CNIC copy.pdf",
+    "expiry_date",
+    "2027-01-20"
+   ],
+   [
+    "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+    "expiry_date",
+    "2026-12-14"
+   ]
+  ],
+  "got": [
+   [
+    "Bills/Metro Gas Oct 2026.pdf",
+    "due_date",
+    "2026-12-12"
+   ],
+   [
+    "Documents/Zainab CNIC copy.pdf",
+    "expiry_date",
+    "2027-01-20"
+   ],
+   [
+    "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+    "expiry_date",
+    "2026-12-14"
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "conflict_shown": [
+   {
+    "file": "Documents/Zainab CNIC copy.pdf",
+    "value": "2027-01-20",
+    "conflict": true
+   }
+  ],
+  "ics": [
+   {
+    "file": "Bills/Metro Gas Oct 2026.pdf",
+    "field": "due_date",
+    "pass": true,
+    "why": [],
+    "alarms": [
+     "-P7D",
+     "-P1D"
+    ],
+    "preview": {
+     "fact_id": 28,
+     "title": "Utility bill payment due (Metro Gas Ltd)",
+     "date": "2026-12-12",
+     "description": "From Metro Gas Oct 2026.pdf, page 1. Added by Sniff.",
+     "status": "verified",
+     "reviewed": true
+    }
+   },
+   {
+    "file": "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+    "field": "expiry_date",
+    "pass": true,
+    "why": [],
+    "alarms": [
+     "-P7D",
+     "-P1D"
+    ],
+    "preview": {
+     "fact_id": 431,
+     "title": "Id card expires (Bilal Ahmed)",
+     "date": "2026-12-14",
+     "description": "From Screenshot 2021-09-14 at 14.29.27.png, page 1. Added by Sniff.",
+     "status": "verified",
+     "reviewed": true
+    }
+   },
+   {
+    "file": "Documents/Zainab CNIC copy.pdf",
+    "field": "expiry_date",
+    "pass": true,
+    "why": [],
+    "alarms": [
+     "-P7D",
+     "-P1D"
+    ],
+    "preview": {
+     "fact_id": 11,
+     "title": "Id card expires (ZAINAB MALIK)",
+     "date": "2027-01-20",
+     "description": "From Zainab CNIC copy.pdf, page 1. Added by Sniff.",
+     "status": "verified",
+     "reviewed": true
+    }
+   }
+  ],
+  "ics_pass": true,
+  "google_connected": false
+ },
+ "overview": {
+  "pass": false,
+  "checks": {
+   "total_files": {
+    "expected": 82,
+    "got": 82,
+    "pass": true
+   },
+   "documents": {
+    "expected": 81,
+    "got": 81,
+    "pass": true
+   },
+   "by_type": {
+    "expected": {
+     "receipt": 19,
+     "id_card": 8,
+     "utility_bill": 9,
+     "other": 4,
+     "certificate": 8,
+     "fee_voucher": 4,
+     "insurance_policy": 4,
+     "bank_statement": 4,
+     "warranty_card": 4,
+     "transcript": 4,
+     "tenancy_agreement": 4,
+     "passport": 4,
+     "offer_letter": 5
+    },
+    "got": {
+     "offer_letter": 5,
+     "id_card": 8,
+     "certificate": 8,
+     "utility_bill": 9,
+     "insurance_policy": 4,
+     "warranty_card": 4,
+     "fee_voucher": 4,
+     "passport": 4,
+     "receipt": 20,
+     "bank_statement": 4,
+     "other": 3,
+     "tenancy_agreement": 4,
+     "transcript": 4
+    },
+    "pass": false
+   },
+   "exact_copies": {
+    "expected": 1,
+    "got": 1,
+    "pass": true
+   },
+   "near_duplicates": {
+    "expected": 1,
+    "got": 1,
+    "pass": true
+   },
+   "expiring": {
+    "expected": {
+     "30": 1,
+     "60": 2,
+     "90": 2
+    },
+    "got": {
+     "30": 1,
+     "60": 2,
+     "90": 2
+    },
+    "pass": true
+   },
+   "missing_required": {
+    "expected": 0,
+    "got": 3,
+    "pass": false
+   },
+   "conflicts": {
+    "expected": 2,
+    "got": 2,
+    "pass": true
+   },
+   "errors": {
+    "expected": 0,
+    "got": 0,
+    "pass": true
+   },
+   "needs_review_matches_review_list": {
+    "got": 6,
+    "review_list": 6,
+    "pass": true
+   }
+  },
+  "raw": {
+   "total_files": 82,
+   "documents": 81,
+   "by_type": {
+    "offer_letter": 5,
+    "id_card": 8,
+    "certificate": 8,
+    "utility_bill": 9,
+    "insurance_policy": 4,
+    "warranty_card": 4,
+    "fee_voucher": 4,
+    "passport": 4,
+    "receipt": 20,
+    "bank_statement": 4,
+    "other": 3,
+    "tenancy_agreement": 4,
+    "transcript": 4
+   },
+   "exact_copies": 1,
+   "near_duplicates": 1,
+   "expiring": {
+    "30": 1,
+    "60": 2,
+    "90": 2
+   },
+   "missing_required": [
+    {
+     "file_id": 50,
+     "name": "IMG-20261101-WA0274.jpg",
+     "title": "Zainab Malik, receipt",
+     "doc_type": "receipt",
+     "fields": [
+      "date",
+      "total_amount"
+     ]
+    },
+    {
+     "file_id": 70,
+     "name": "Document (4).pdf",
+     "title": "Omar Farooq, tenancy agreement",
+     "doc_type": "tenancy_agreement",
+     "fields": [
+      "start_date",
+      "end_date"
+     ]
+    },
+    {
+     "file_id": 72,
+     "name": "047.jpg",
+     "title": "Johor, receipt",
+     "doc_type": "receipt",
+     "fields": [
+      "date",
+      "total_amount"
+     ]
+    }
+   ],
+   "needs_review": 6,
+   "conflicts": 2,
+   "errors": 0
+  }
+ },
+ "ask": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "conditions_after": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "streaming": true,
+  "summary": {
+   "single_fact": {
+    "passed": 5,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 0.023,
+     "p95": 52.393,
+     "min": 0.011,
+     "max": 52.393
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 0.023,
+     "p95": 48.057,
+     "min": 0.011,
+     "max": 48.057
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   },
+   "cross_doc_total": {
+    "passed": 5,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 0.014,
+     "p95": 0.017,
+     "min": 0.012,
+     "max": 0.017
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 0.014,
+     "p95": 0.017,
+     "min": 0.012,
+     "max": 0.017
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   },
+   "expiring_window": {
+    "passed": 5,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 0.033,
+     "p95": 0.311,
+     "min": 0.021,
+     "max": 0.311
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 0.033,
+     "p95": 0.311,
+     "min": 0.021,
+     "max": 0.311
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   },
+   "gas_bill": {
+    "passed": 5,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 0.012,
+     "p95": 0.016,
+     "min": 0.01,
+     "max": 0.016
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 0.012,
+     "p95": 0.016,
+     "min": 0.01,
+     "max": 0.016
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   },
+   "conflict": {
+    "passed": 5,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 0.012,
+     "p95": 0.013,
+     "min": 0.01,
+     "max": 0.013
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 0.012,
+     "p95": 0.013,
+     "min": 0.01,
+     "max": 0.013
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   },
+   "written": {
+    "passed": 4,
+    "of": 5,
+    "s": {
+     "n": 5,
+     "p50": 31.776,
+     "p95": 87.081,
+     "min": 0.013,
+     "max": 87.081
+    },
+    "first_s": {
+     "n": 5,
+     "p50": 28.001,
+     "p95": 84.479,
+     "min": 0.013,
+     "max": 84.479
+    },
+    "model_s": {
+     "n": 5,
+     "p50": 0,
+     "p95": 0,
+     "min": 0,
+     "max": 0
+    },
+    "citations_ok": 5
+   }
+  },
+  "fact_answer_s": {
+   "n": 24,
+   "p50": 0.014,
+   "p95": 0.071,
+   "min": 0.01,
+   "max": 0.311
+  },
+  "memory_mb": {
+   "backend": 107,
+   "chat": 0,
+   "embed": 69,
+   "total": 175
+  },
+  "runs": {
+   "single_fact": [
+    {
+     "q": "When does Bilal Ahmed's driving licence expire?",
+     "s": 0.023,
+     "first_s": 0.023,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png).",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": "bilal ahmed",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "driving licence"
+      }
+     },
+     "sources": [
+      [
+       "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/old/Screenshot 2021-09-14 at 14.29.27.png"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What is the due date of my October 2026 gas bill?",
+     "s": 0.03,
+     "first_s": 0.03,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2026-12-12 (Metro Gas Oct 2026.pdf). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "due_date",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": "october 2026",
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": true,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What is the monthly rent in Zainab Malik's tenancy agreement?",
+     "s": 0.011,
+     "first_s": 0.011,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "21,000 (IMG-20250903-WA0341.jpg), from the newest document (2025-09-01).",
+     "query": {
+      "route": "facts",
+      "doc_type": "tenancy_agreement",
+      "field": "monthly_rent",
+      "op": "latest",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "WhatsApp Images/IMG-20250903-WA0341.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "WhatsApp Images/IMG-20250903-WA0341.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "When does Zainab Malik's passport expire?",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2026-08-09 (Document (14).pdf).",
+     "query": {
+      "route": "facts",
+      "doc_type": "passport",
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Downloads/Document (14).pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Downloads/Document (14).pdf"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What monthly salary does Riverside Analytics offer Zainab Malik?",
+     "s": 52.393,
+     "first_s": 48.057,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "search",
+     "answer": "The monthly salary offered by Riverside Analytics to Zainab Malik is Rs. 185,000 (gross) [1].",
+     "query": null,
+     "sources": [
+      [
+       "Documents/Offer - Riverside Analytics.docx",
+       1
+      ]
+     ],
+     "counted": [],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ],
+   "cross_doc_total": [
+    {
+     "q": "How much did I spend on gas in 2026?",
+     "s": 0.014,
+     "first_s": 0.014,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "current_charges",
+      "op": "sum",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": 2026,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Sep 2026.pdf",
+       1
+      ],
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Sep 2026.pdf",
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What was my total gas spending this year?",
+     "s": 0.015,
+     "first_s": 0.015,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "current_charges",
+      "op": "sum",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": "this_year",
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Sep 2026.pdf",
+       1
+      ],
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Sep 2026.pdf",
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Add up my Metro Gas bills for 2026.",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "current_charges",
+      "op": "sum",
+      "filters": {
+       "holder": null,
+       "provider": "metro",
+       "year": 2026,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Sep 2026.pdf",
+       1
+      ],
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Sep 2026.pdf",
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How much did I spend on electricity in 2025?",
+     "s": 0.013,
+     "first_s": 0.013,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "27,668 in total, from 2 documents.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "current_charges",
+      "op": "sum",
+      "filters": {
+       "holder": null,
+       "provider": "electric",
+       "year": 2025,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Downloads/9f5d83e4.pdf",
+       1
+      ],
+      [
+       "Desktop/scan_3591.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Downloads/9f5d83e4.pdf",
+      "Desktop/scan_3591.pdf"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How much did I spend at Metro Electronics Mart in 2025?",
+     "s": 0.017,
+     "first_s": 0.017,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "231,800.40 in total, from 3 documents.",
+     "query": {
+      "route": "facts",
+      "doc_type": "receipt",
+      "field": "total_amount",
+      "op": "sum",
+      "filters": {
+       "holder": null,
+       "provider": "metro electronics mart",
+       "year": 2025,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Downloads/Print_2025-03-16.pdf",
+       1
+      ],
+      [
+       "Documents/old/PXL_20251115_134335.jpg",
+       1
+      ],
+      [
+       "Documents/old/IMG_4953.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Downloads/Print_2025-03-16.pdf",
+      "Documents/old/PXL_20251115_134335.jpg",
+      "Documents/old/IMG_4953.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ],
+   "expiring_window": [
+    {
+     "q": "What expires in the next 90 days?",
+     "s": 0.033,
+     "first_s": 0.033,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png); 2027-01-20 (Zainab CNIC copy.pdf). If PXL_20190101_186672.jpg is right: 2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": null,
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": "2026-12-04",
+       "date_to": "2027-03-04",
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+       1
+      ],
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+      "Documents/Zainab CNIC copy.pdf"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Is anything expiring in the next 30 days?",
+     "s": 0.311,
+     "first_s": 0.311,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png).",
+     "query": {
+      "route": "facts",
+      "doc_type": null,
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": "2026-12-04",
+       "date_to": "2027-01-03",
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/old/Screenshot 2021-09-14 at 14.29.27.png"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What expires between 1 December 2026 and 31 January 2027?",
+     "s": 0.071,
+     "first_s": 0.071,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png); 2027-01-20 (Zainab CNIC copy.pdf). If PXL_20190101_186672.jpg is right: 2026-12-14 (Screenshot 2021-09-14 at 14.29.27.png). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": null,
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": "1 december 2026",
+       "date_to": "31 january 2027",
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+       1
+      ],
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+      "Documents/Zainab CNIC copy.pdf"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Which document expires next?",
+     "s": 0.022,
+     "first_s": 0.022,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Screenshot 2021-09-14 at 14.29.27.png: expiry date 2026-12-14, in 10 days.",
+     "query": {
+      "route": "facts",
+      "doc_type": null,
+      "field": "expiry_date",
+      "op": "next_expiring",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Documents/old/Screenshot 2021-09-14 at 14.29.27.png",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/old/Screenshot 2021-09-14 at 14.29.27.png"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Which warranties end in 2027?",
+     "s": 0.021,
+     "first_s": 0.021,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2027-08-30 (CamScanner 08-30-2025 15.14.pdf).",
+     "query": {
+      "route": "facts",
+      "doc_type": null,
+      "field": "warranty_until",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": 2027,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Desktop/CamScanner 08-30-2025 15.14.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Desktop/CamScanner 08-30-2025 15.14.pdf"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ],
+   "gas_bill": [
+    {
+     "q": "How much is my gas bill?",
+     "s": 0.014,
+     "first_s": 0.014,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 (Metro Gas Oct 2026.pdf), from the newest document (2026-10). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "amount_due",
+      "op": "latest",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What is my gas bill?",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 (Metro Gas Oct 2026.pdf), from the newest document (2026-10). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "amount_due",
+      "op": "latest",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How much do I owe for gas?",
+     "s": 0.016,
+     "first_s": 0.016,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 outstanding, from the latest unpaid bills (Metro Gas Ltd 2026-10: 8,400). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "amount_due",
+      "op": "outstanding",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What is the amount on my latest gas bill?",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 (Metro Gas Oct 2026.pdf), from the newest document (2026-10). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "amount_due",
+      "op": "latest",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How much is the gas bill I need to pay?",
+     "s": 0.01,
+     "first_s": 0.01,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "8,400 outstanding, from the latest unpaid bills (Metro Gas Ltd 2026-10: 8,400). Left out 1 duplicate copy of documents already counted.",
+     "query": {
+      "route": "facts",
+      "doc_type": "utility_bill",
+      "field": "amount_due",
+      "op": "outstanding",
+      "filters": {
+       "holder": null,
+       "provider": "gas",
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Bills/Metro Gas Oct 2026.pdf",
+       1
+      ]
+     ],
+     "counted": [
+      "Bills/Metro Gas Oct 2026.pdf"
+     ],
+     "skipped": [
+      "WhatsApp Images/IMG-20261105-WA0412.jpg"
+     ],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ],
+   "conflict": [
+    {
+     "q": "When does Zainab Malik's ID card expire?",
+     "s": 0.013,
+     "first_s": 0.013,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2027-01-20 (Zainab CNIC copy.pdf). If PXL_20190101_186672.jpg is right: 2028-03-03 (PXL_20190101_186672.jpg). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "national identity card"
+      }
+     },
+     "sources": [
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ],
+      [
+       "Desktop/PXL_20190101_186672.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/Zainab CNIC copy.pdf",
+      "Desktop/PXL_20190101_186672.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "What is the expiry date on Zainab Malik's national identity card?",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2027-01-20 (Zainab CNIC copy.pdf). If PXL_20190101_186672.jpg is right: 2028-03-03 (PXL_20190101_186672.jpg). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "national identity card"
+      }
+     },
+     "sources": [
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ],
+      [
+       "Desktop/PXL_20190101_186672.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/Zainab CNIC copy.pdf",
+      "Desktop/PXL_20190101_186672.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "When was Zainab Malik's identity card issued?",
+     "s": 0.013,
+     "first_s": 0.013,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2017-01-20 (Zainab CNIC copy.pdf), from the newest document (2027-01-20). If PXL_20190101_186672.jpg is right: 2018-03-03 (PXL_20190101_186672.jpg), from the newest document (2028-03-03). Pick the right copy to settle it. Conflict: the issue date for id_number 99830-6729096-9 is 2017-01-20 in Zainab CNIC copy.pdf but 2018-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "issue_date",
+      "op": "latest",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "national identity card"
+      }
+     },
+     "sources": [
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ],
+      [
+       "Desktop/PXL_20190101_186672.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/Zainab CNIC copy.pdf",
+      "Desktop/PXL_20190101_186672.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "issue_date",
+       "values": [
+        "2017-01-20",
+        "2018-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Until when is Zainab Malik's CNIC valid?",
+     "s": 0.012,
+     "first_s": 0.012,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2027-01-20 (Zainab CNIC copy.pdf), from the newest document (2027-01-20). If PXL_20190101_186672.jpg is right: 2028-03-03 (PXL_20190101_186672.jpg), from the newest document (2028-03-03). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "expiry_date",
+      "op": "latest",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "national identity card"
+      }
+     },
+     "sources": [
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ],
+      [
+       "Desktop/PXL_20190101_186672.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/Zainab CNIC copy.pdf",
+      "Desktop/PXL_20190101_186672.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "Zainab Malik ID card expiry date?",
+     "s": 0.01,
+     "first_s": 0.01,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "Copies of one record disagree, so Sniff has not picked one. If Zainab CNIC copy.pdf is right: 2027-01-20 (Zainab CNIC copy.pdf). If PXL_20190101_186672.jpg is right: 2028-03-03 (PXL_20190101_186672.jpg). Pick the right copy to settle it. Conflict: the expiry date for id_number 99830-6729096-9 is 2027-01-20 in Zainab CNIC copy.pdf but 2028-03-03 in PXL_20190101_186672.jpg. Check which is right.",
+     "query": {
+      "route": "facts",
+      "doc_type": "id_card",
+      "field": "expiry_date",
+      "op": "list",
+      "filters": {
+       "holder": "zainab malik",
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": "national identity card"
+      }
+     },
+     "sources": [
+      [
+       "Documents/Zainab CNIC copy.pdf",
+       1
+      ],
+      [
+       "Desktop/PXL_20190101_186672.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Documents/Zainab CNIC copy.pdf",
+      "Desktop/PXL_20190101_186672.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [
+      {
+       "field": "expiry_date",
+       "values": [
+        "2027-01-20",
+        "2028-03-03"
+       ]
+      }
+     ],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ],
+   "written": [
+    {
+     "q": "How long do the brownies bake, and at what temperature?",
+     "s": 87.081,
+     "first_s": 84.479,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "search",
+     "answer": "The brownies bake for 25 minutes at 175 C [1].",
+     "query": null,
+     "sources": [
+      [
+       "Desktop/file_1814.pdf",
+       1
+      ]
+     ],
+     "counted": [],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How do I find the eigenvalues of a matrix?",
+     "s": 24.97,
+     "first_s": 21.235,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "search",
+     "answer": "The eigenvalues of a matrix can be found by solving the characteristic equation det(A - \u03bbI) = 0 [1].",
+     "query": null,
+     "sources": [
+      [
+       "Documents/old/download (14).pdf",
+       1
+      ]
+     ],
+     "counted": [],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "How much notice must be given to end the tenancy agreement?",
+     "s": 0.013,
+     "first_s": 0.013,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "facts",
+     "answer": "2025-01-31 (CamScanner 03-01-2024 17.45.pdf); 2026-01-31 (Print_2025-03-01.pdf); 2026-06-30 (IMG-20250903-WA0341.jpg).",
+     "query": {
+      "route": "facts",
+      "doc_type": "tenancy_agreement",
+      "field": "end_date",
+      "op": "list",
+      "filters": {
+       "holder": null,
+       "provider": null,
+       "year": null,
+       "month": null,
+       "date_from": null,
+       "date_to": null,
+       "period": null,
+       "of_document": null,
+       "card": null
+      }
+     },
+     "sources": [
+      [
+       "Desktop/CamScanner 03-01-2024 17.45.pdf",
+       1
+      ],
+      [
+       "Documents/old/Print_2025-03-01.pdf",
+       1
+      ],
+      [
+       "WhatsApp Images/IMG-20250903-WA0341.jpg",
+       1
+      ]
+     ],
+     "counted": [
+      "Desktop/CamScanner 03-01-2024 17.45.pdf",
+      "Documents/old/Print_2025-03-01.pdf",
+      "WhatsApp Images/IMG-20250903-WA0341.jpg"
+     ],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": false,
+     "why": [
+      "none of ['one month', '1 month']"
+     ],
+     "citations": "ok"
+    },
+    {
+     "q": "What does the Voltix UPS warranty not cover?",
+     "s": 56.199,
+     "first_s": 52.842,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "search",
+     "answer": "The Voltix UPS warranty does not cover damage from misuse, power surges, or unauthorized repair [1].",
+     "query": null,
+     "sources": [
+      [
+       "Desktop/CamScanner 08-30-2025 15.14.pdf",
+       1
+      ]
+     ],
+     "counted": [],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    },
+    {
+     "q": "When does the weekly team sync meeting happen?",
+     "s": 31.776,
+     "first_s": 28.001,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0,
+     "route": "search",
+     "answer": "The weekly team sync meeting happens every Monday at 09:30 - 10:00 [1].",
+     "query": null,
+     "sources": [
+      [
+       "Desktop/download (6).pdf",
+       1
+      ]
+     ],
+     "counted": [],
+     "skipped": [],
+     "unreviewed": [],
+     "conflicts": [],
+     "pass": true,
+     "why": [],
+     "citations": "ok"
+    }
+   ]
+  }
+ },
+ "mcp": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "command": [
+   "/home/wajih/codebases/tat/sniff/backend/.venv/bin/python",
+   "-m",
+   "sniff.mcp_server"
+  ],
+  "server_source": "/home/wajih/codebases/tat/sniff/backend/sniff/__init__.py",
+  "pass": false,
+  "checks": {
+   "refused_while_off": {
+    "pass": true,
+    "reason_shown_to_agent": true,
+    "reply": "[TextContent(type='text', text=\"Error executing tool list_documents: Agent access is turned off in Sniff's settings. The user can turn it on in Sniff.\", annotations=None, meta=None)]"
+   },
+   "allow_list_types_and_fields": {
+    "pass": true,
+    "documents": 53,
+    "hidden_types_seen": [],
+    "fields_outside_list": []
+   },
+   "search_text_only_for_full_types": {
+    "pass": true,
+    "hits": 0
+   },
+   "hidden_type_answer_withheld": {
+    "pass": true,
+    "answer": "Withheld: the answer needs id card documents, or fields or page text of them, that Sniff's settings hide from agents."
+   },
+   "allowed_answer_correct": {
+    "pass": true,
+    "answer": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted."
+   },
+   "id_numbers_masked": {
+    "pass": true,
+    "values": [
+     "\u2022\u2022L-3075",
+     "\u2022\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022\u202296-9",
+     "\u2022\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022\u202296-9",
+     "\u2022\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022\u202279-9",
+     "KHI-\u2022\u2022-\u2022\u20225642",
+     "ISB-\u2022\u2022-\u2022\u20224238",
+     "\u2022\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022\u202248-1",
+     "EMP-\u20227986"
+    ]
+   },
+   "every_call_logged": {
+    "pass": false,
+    "calls": 19,
+    "logged": 13,
+    "refused_logged": 1
+   }
+  },
+  "ms": {
+   "list_documents": {
+    "n": 7,
+    "p50": 16.6,
+    "p95": 93.7,
+    "min": 10.6,
+    "max": 93.7
+   },
+   "search_documents": {
+    "n": 6,
+    "p50": 1341.2,
+    "p95": 1413.5,
+    "min": 1168.1,
+    "max": 1413.5
+   },
+   "ask": {
+    "n": 6,
+    "p50": 15.8,
+    "p95": 29.9,
+    "min": 11.2,
+    "max": 29.9
+   }
+  },
+  "memory_mb": {
+   "backend": 107,
+   "chat": 3821,
+   "embed": 69,
+   "total": 4108,
+   "mcp 1632228": 111
+  }
+ },
+ "facts": {
+  "documents": 81,
+  "type_accuracy": 0.988,
+  "type_confusions": {
+   "other -> receipt": 1
+  },
+  "field_accuracy": 0.982,
+  "fields": 439,
+  "values_for_absent_fields": 0,
+  "field_accuracy_by_type": {
+   "receipt": 0.959,
+   "id_card": 1.0,
+   "utility_bill": 0.976,
+   "certificate": 0.969,
+   "fee_voucher": 1.0,
+   "insurance_policy": 1.0,
+   "bank_statement": 1.0,
+   "warranty_card": 1.0,
+   "transcript": 1.0,
+   "tenancy_agreement": 0.929,
+   "passport": 1.0,
+   "offer_letter": 1.0
+  },
+  "statuses": {
+   "verified": 431,
+   "needs_review": 6
+  },
+  "needs_review_without_reason": [],
+  "verified_precision": 0.995,
+  "needs_review_correct_share": 1.0,
+  "correct_and_approve": {
+   "question": "How much did I spend on gas in 2026?",
+   "tried": [
+    {
+     "q": "How much did I spend on gas in 2026?",
+     "route": "facts",
+     "answer": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted."
+    }
+   ],
+   "fact": {
+    "id": 21,
+    "value": "3000.0",
+    "status": "verified",
+    "reason": null
+   },
+   "before": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+   "after_correction": "8,500 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+   "after_approval": "8,400 in total, from 2 documents. Left out 1 duplicate copy of documents already counted.",
+   "correction_status": "corrected",
+   "garbage_rejected": true,
+   "approve_status": "approved",
+   "unreviewed_before": false,
+   "unreviewed_after": false,
+   "pass": true
+  },
+  "fix_misread_near_duplicate": {
+   "pass": null,
+   "why": "no near-duplicate with a misread key field"
+  },
+  "wrong_fields": [
+   {
+    "file": "Downloads/download (14).pdf",
+    "field": "payment_status",
+    "gold": "paid",
+    "got": null,
+    "status": null
+   },
+   {
+    "file": "Desktop/scan_9174.pdf",
+    "field": "institution",
+    "gold": "Metro Institute of Technology",
+    "got": "METRO INSTITUTE OF",
+    "status": "verified"
+   },
+   {
+    "file": "Desktop/Document (4).pdf",
+    "field": "start_date",
+    "gold": "2025-01-01",
+    "got": null,
+    "status": null
+   },
+   {
+    "file": "Desktop/Document (4).pdf",
+    "field": "end_date",
+    "gold": "2025-12-31",
+    "got": null,
+    "status": null
+   },
+   {
+    "file": "Receipts/047.jpg",
+    "field": "merchant",
+    "gold": "RESTAURANT SIN DU",
+    "got": "JOHOR",
+    "status": "verified"
+   },
+   {
+    "file": "Receipts/047.jpg",
+    "field": "date",
+    "gold": "2018-03-09",
+    "got": null,
+    "status": null
+   },
+   {
+    "file": "Receipts/047.jpg",
+    "field": "total_amount",
+    "gold": 170.0,
+    "got": null,
+    "status": null
+   },
+   {
+    "file": "WhatsApp Images/IMG-20261105-WA0412.jpg",
+    "field": "billing_month",
+    "gold": "2026-10",
+    "got": null,
+    "status": null
+   }
+  ]
+ },
+ "changes": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "method": "time from the disk change until the API shows it (search in bm25 mode for text, /documents for paths); the folder is watched with POST /watch",
+  "new": {
+   "s": {
+    "n": 5,
+    "p50": 2.387,
+    "p95": 2.516,
+    "min": 2.193,
+    "max": 2.516
+   },
+   "runs": [
+    {
+     "s": 2.516,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.387,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.28,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.193,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.417,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    }
+   ]
+  },
+  "edit": {
+   "s": {
+    "n": 5,
+    "p50": 2.397,
+    "p95": 2.57,
+    "min": 2.312,
+    "max": 2.57
+   },
+   "runs": [
+    {
+     "s": 2.57,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.396,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.414,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.397,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.312,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    }
+   ]
+  },
+  "rename": {
+   "s": {
+    "n": 5,
+    "p50": 2.431,
+    "p95": 2.466,
+    "min": 2.267,
+    "max": 2.466
+   },
+   "runs": [
+    {
+     "s": 2.462,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.466,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.267,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.42,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.431,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    }
+   ]
+  },
+  "copy": {
+   "s": {
+    "n": 5,
+    "p50": 2.254,
+    "p95": 2.329,
+    "min": 2.095,
+    "max": 2.329
+   },
+   "runs": [
+    {
+     "s": 2.317,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.095,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.235,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.329,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    },
+    {
+     "s": 2.254,
+     "model_s": 0,
+     "chat_calls": 0,
+     "embed_calls": 0
+    }
+   ]
+  },
+  "delete_copy_kept": {
+   "s": {
+    "n": 5,
+    "p50": 2.28,
+    "p95": 2.359,
+    "min": 2.242,
+    "max": 2.359
+   },
+   "runs": [
+    {
+     "s": 2.242,
+     "still_found_by_search": true
+    },
+    {
+     "s": 2.359,
+     "still_found_by_search": true
+    },
+    {
+     "s": 2.337,
+     "still_found_by_search": true
+    },
+    {
+     "s": 2.243,
+     "still_found_by_search": true
+    },
+    {
+     "s": 2.28,
+     "still_found_by_search": true
+    }
+   ]
+  },
+  "delete_last": {
+   "s": {
+    "n": 5,
+    "p50": 2.271,
+    "p95": 2.371,
+    "min": 2.205,
+    "max": 2.371
+   },
+   "runs": [
+    {
+     "s": 2.205
+    },
+    {
+     "s": 2.371
+    },
+    {
+     "s": 2.362
+    },
+    {
+     "s": 2.271
+    },
+    {
+     "s": 2.223
+    }
+   ]
+  },
+  "rename_model_calls": 0,
+  "copy_model_calls": 0,
+  "new_under_target": 0
+ },
+ "badinput": {
+  "conditions": {
+   "error": "[Errno 2] No such file or directory: 'powershell'"
+  },
+  "backend_alive": true,
+  "settled_s": 121.338,
+  "watch_error": null,
+  "files": {
+   "corrupt.pdf": {
+    "in_index": true,
+    "status": "error",
+    "error": "FileDataError: Failed to open file '/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs/Bad/corrupt.pdf' as type pdf.",
+    "expected": "error",
+    "pass": true
+   },
+   "empty.pdf": {
+    "in_index": true,
+    "status": "error",
+    "error": "EmptyFileError: Cannot open empty file: filename='/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs/Bad/empty.pdf'.",
+    "expected": "error",
+    "pass": true
+   },
+   "protected.pdf": {
+    "in_index": true,
+    "status": "error",
+    "error": "ValueError: document closed or encrypted",
+    "expected": "error",
+    "pass": true
+   },
+   "large.pdf": {
+    "in_index": true,
+    "status": "indexed",
+    "error": null,
+    "expected": "indexed",
+    "pass": true
+   },
+   "budget.xlsx": {
+    "in_index": false,
+    "status": null,
+    "error": null,
+    "expected": "ignored",
+    "pass": true
+   },
+   "locked.pdf": {
+    "in_index": true,
+    "status": "error",
+    "error": "PermissionError: [Errno 13] Permission denied: '/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs/Bad/locked.pdf'",
+    "expected": "error",
+    "pass": true
+   }
+  },
+  "first_seen_s": {
+   "empty.pdf": 3.24,
+   "locked.pdf": 3.24,
+   "corrupt.pdf": 58.75,
+   "large.pdf": 58.75,
+   "protected.pdf": 58.75
+  },
+  "after_unlock": {
+   "corrupt.pdf": {
+    "status": "error",
+    "error": "FileDataError: Failed to open file '/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs/Bad/corrupt.pdf' as type pdf."
+   },
+   "empty.pdf": {
+    "status": "error",
+    "error": "EmptyFileError: Cannot open empty file: filename='/home/wajih/codebases/tat/sniff/.sniff/acceptance/docs/Bad/empty.pdf'."
+   },
+   "protected.pdf": {
+    "status": "error",
+    "error": "ValueError: document closed or encrypted"
+   },
+   "large.pdf": {
+    "status": "indexed",
+    "error": null
+   },
+   "budget.xlsx": {
+    "status": null,
+    "error": null
+   },
+   "locked.pdf": {
+    "status": "indexed",
+    "error": null
+   }
+  },
+  "overview_errors_after_unlock": 3,
+  "locked_indexed_after_unlock_without_event": 28.56,
+  "locked_indexed_after_touch_s": 0.027,
+  "bad_folder_removed_s": 2.237,
+  "pass": true
+ }
+}
