@@ -5,11 +5,11 @@ terminal or a manual model download.
 
 | System | File | Status |
 |---|---|---|
-| Windows 10/11, x64 | `Sniff_0.1.0_x64-setup.exe` | Built and tested on our laptop |
-| macOS, Apple Silicon | `Sniff_0.1.0_aarch64.dmg` | Built by CI, not run yet |
-| macOS, Intel | `Sniff_0.1.0_x64.dmg` | Built by CI, not run yet |
-| Linux x64, any distribution | `Sniff_0.1.0_amd64.AppImage` | Built by CI, not run yet |
-| Debian, Ubuntu 22.04 or newer | `Sniff_0.1.0_amd64.deb` | Built by CI, not run yet |
+| Windows 10/11, x64 | `Sniff_0.2.0_x64-setup.exe` | Built by CI; v0.1.0 tested on our laptop |
+| macOS, Apple Silicon | `Sniff_0.2.0_aarch64.dmg` | Built by CI, not run yet |
+| macOS, Intel | `Sniff_0.2.0_x64.dmg` | Built by CI, not run yet |
+| Linux x64, any distribution | `Sniff_0.2.0_amd64.AppImage` | Built by CI, not run yet |
+| Debian, Ubuntu 22.04 or newer | `Sniff_0.2.0_amd64.deb` | Built by CI, not run yet |
 
 The macOS and Linux files come from `.github/workflows/release.yml`, which builds every installer on GitHub's
 machines and starts each one's back end once as a smoke test (the file names above are the ones it produced).
@@ -146,8 +146,8 @@ Uninstall: quit Sniff from its menu bar icon, drag `/Applications/Sniff.app` to 
 Not run on Linux yet: everything in this section is what the build is set up to do. Only x86-64 is built.
 
 - **AppImage** (any distribution with glibc 2.35 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 36 and
-  later): `chmod +x Sniff_0.1.0_amd64.AppImage`, then run it.
-- **.deb** (Debian and Ubuntu): `sudo apt install ./Sniff_0.1.0_amd64.deb`. apt also installs WebKitGTK 4.1.
+  later): `chmod +x Sniff_0.2.0_amd64.AppImage`, then run it.
+- **.deb** (Debian and Ubuntu): `sudo apt install ./Sniff_0.2.0_amd64.deb`. apt also installs WebKitGTK 4.1.
   The command is then `sniff`, and Sniff appears in the app menu.
 
 Data, models and logs go to `$XDG_DATA_HOME/sniff`, which is `~/.local/share/sniff` on most systems. The Google
