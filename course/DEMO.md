@@ -14,7 +14,10 @@ Every member presents one part and must be able to answer questions on all of it
 3. Open a terminal in `backend/` with the evaluation database ready, for re-running a metric on request:
    `uv run python ../eval/run_search.py` (seconds).
 4. Claude Code with Sniff's MCP server connected (`docs/DEVELOPMENT.md`), with ID cards *not* allowed.
-5. Have the public demo link and the GitHub repository open in a browser tab.
+5. Have the public demo link and the GitHub repository open in a browser tab. The demo's address changes when its
+   tunnel restarts; read the current one on the server with
+   `sudo docker logs sniff-demo-tunnel 2>&1 | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1`
+   (on 4 Dec: https://permits-modular-chancellor-charity.trycloudflare.com).
 
 ## 1. Finding (Ibraheem, 2 min)
 
