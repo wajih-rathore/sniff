@@ -15,9 +15,9 @@
     {
       "category": "cross_doc_total",
       "n": 62,
-      "Sniff_correct": 0.677,
+      "Sniff_correct": 0.661,
       "plain_RAG_correct": 0.016,
-      "citation_correct": 0.887,
+      "citation_correct": 0.871,
       "router_accuracy": 1.0,
       "keyword_router_accuracy": 1.0
     },
@@ -42,31 +42,31 @@
     {
       "category": "semantic",
       "n": 54,
-      "Sniff_correct": 0.278,
+      "Sniff_correct": 0.333,
       "plain_RAG_correct": 0.648,
-      "citation_correct": 0.704,
-      "router_accuracy": 0.222,
+      "citation_correct": 0.574,
+      "router_accuracy": 0.426,
       "keyword_router_accuracy": 0.593
     },
     {
       "category": "single_fact",
       "n": 92,
-      "Sniff_correct": 0.837,
-      "plain_RAG_correct": 0.228,
-      "citation_correct": 0.88,
-      "router_accuracy": 0.978,
+      "Sniff_correct": 0.793,
+      "plain_RAG_correct": 0.261,
+      "citation_correct": 0.902,
+      "router_accuracy": 0.946,
       "keyword_router_accuracy": 0.739
     },
     {
       "category": "unanswerable",
       "n": 10,
-      "Sniff_correct": 0.5,
-      "plain_RAG_correct": 1.0,
+      "Sniff_correct": 0.6,
+      "plain_RAG_correct": 0.9,
       "citation_correct": null,
       "router_accuracy": 0.5,
       "keyword_router_accuracy": 0.2
     }
   ],
   "failures": 0,
-  "updated": "2026-12-04T00:08:05"
+  "updated": "2026-12-04T02:06:57"
 }
