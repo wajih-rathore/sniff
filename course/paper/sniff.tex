@@ -252,9 +252,9 @@ conflicts, and wins only where one passage states the answer (semantic questions
 Sniff's weak spot is routing: 37 of its 42 semantic failures took the facts route, for example ``How many kWh did we
 use in January?'' read as a document count. Only 21 of the 261 questions needed the language model to route them.
 We later fixed four such routing errors and the kind of ID card a question means; with the better facts this gives
-65.5\% (column ``Fixed''), but because the fixes came from these questions that figure is not a held-out result.
+65.1\% (column ``Fixed''), but because the fixes came from these questions that figure is not a held-out result.
 The question code from before those fixes, run on the documents as the improved pipeline reads them, already
-scores 62.5\%: 8.9 of the 11.9 points come from better OCR and extraction and are held out.
+scores 62.5\%: 8.9 of the 11.5 points come from better OCR and extraction and are held out.
 
 \begin{table}[t]
 \caption{Questions by category: share answered correctly}
@@ -265,16 +265,16 @@ scores 62.5\%: 8.9 of the 11.9 points come from better OCR and extraction and ar
 \toprule
 Category & $n$ & AI off & AI on & Fixed\textsuperscript{d} & Plain RAG \\
 \midrule
-Single fact & 92 & 0.652 & \textbf{0.717} & 0.837 & 0.250 \\
-Cross-doc.\ totals & 62 & 0.419 & \textbf{0.500} & 0.677 & 0.016 \\
+Single fact & 92 & 0.652 & \textbf{0.717} & 0.793 & 0.250 \\
+Cross-doc.\ totals & 62 & 0.419 & \textbf{0.500} & 0.661 & 0.016 \\
 Expiring soon & 18 & 0.167 & \textbf{0.500} & 0.667 & 0.056 \\
 Duplicates & 13 & 0.154 & \textbf{0.615} & 0.769 & 0.077 \\
 Conflicts & 12 & 0.500 & \textbf{0.667} & 0.833 & 0.000 \\
-Semantic & 54 & 0.056 & 0.222 & 0.278 & \textbf{0.611} \\
-Unanswerable & 10 & 0.600 & 0.600 & 0.500 & \textbf{0.900} \\
+Semantic & 54 & 0.056 & 0.222 & 0.333 & \textbf{0.611} \\
+Unanswerable & 10 & 0.600 & 0.600 & 0.600 & \textbf{0.900} \\
 \midrule
-All & 261 & 0.406 & \textbf{0.536} & 0.655 & 0.261 \\
-Citation correct & & 0.797 & \textbf{0.829} & 0.861 & 0.490 \\
+All & 261 & 0.406 & \textbf{0.536} & 0.651 & 0.261 \\
+Citation correct & & 0.797 & \textbf{0.829} & 0.837 & 0.490 \\
 \bottomrule
 \multicolumn{6}{@{}l}{\scriptsize d: after the 3~Dec fixes, some drawn from these questions: not held out.}
 \end{tabular}
