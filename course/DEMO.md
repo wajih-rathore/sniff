@@ -61,7 +61,7 @@ Press Tab to ask.
 
 - *Why not let the model add up the bills?* Small models get arithmetic wrong and can be talked into a different number
   by text inside a document. Code is exact; the model only fills a fixed query template.
-- *What does "verified" mean?* The value was found on its page next to its label; 98.3% of verified values are correct
+- *What does "verified" mean?* The value was found on its page next to its label; 99.0% of verified values are correct
   on held-out documents.
 - *What leaves the laptop?* Nothing by default. With a cloud model switched on, ID numbers are masked and Settings shows
   exactly what would be sent.
