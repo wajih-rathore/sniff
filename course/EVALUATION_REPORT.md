@@ -152,6 +152,10 @@ so the question results are **not** held out: they show the fixes work on the ca
 | Answers (not held out) | correct; citation correct | 0.536; 0.829 -> **0.655; 0.861** | | |
 | Answers (not held out) | unanswerable refused; false refusals | 6 -> 5 of 10; 0.032 -> 0.012 | | |
 
+The question code from before the fixes, run on the new databases, scores 0.625 correct (citations 0.865): 8.9 of the
+11.9 points are held out and come from better OCR and extraction; the routing fixes add 3.0 points
+(`eval/results/after-fixes/old-ask-code/`).
+
 Search gained most from the OCR reader keeping the spaces between words on scans, which lets keyword search match
 them; hybrid search is now 4.9 points of Recall@5 ahead of embeddings alone. Against the proposal's targets, Recall@5
 (0.835) and correct answers (0.655) are still below 0.85 and 80%.

@@ -615,7 +615,91 @@ Answer latency over the 261 questions: p50 41 ms (facts route, no model), p95 13
 | Real receipts: verified values wrong | precision 0.556 | as with AI off: the merchant taken from another line, wrong totals | Planned: stricter checks before "verified" on receipts |
 
 These were found on test sets, so none of the planned fixes is applied before the numbers above; applying them and
-re-measuring on test would be tuning on test.
+re-measuring on test would be tuning on test. They were applied later, for usability; see the next section for what
+that means for the numbers.
+
+## After the usability fixes (3 Dec)
+
+On the evening of 3 Dec the product was changed for people who are not technical (commits on `course/a4` from
+`d4e97a0`). The changes that affect the measurements:
+
+- **Chosen on `dev` only, so the test sets below are still held out.** OCR uses PP-OCRv5's English text reader with the
+  PP-OCRv4 detector, the angle classifier off, and scanned pages handed over as pixels (table in [OCR](#ocr)).
+  A value the model gives that is printed nowhere on the page is not stored; receipt totals next to Cash, Tendered,
+  Rounding or Balance are not verified; a shop name must come from the top of the receipt and must not look like a
+  phone number or an address. Files that need no OCR are read first.
+- **Taken from failures on the test questions, so the question results below are not held out.** The four router
+  fixes planned in the table above ("how many kWh", "what institution", a model query the question does not name, a
+  receipt named by day) and the kind of ID card a question means. They were checked on the 48 `dev` questions (`data/eval/ask_dev.jsonl`), where the score did not change
+  (42 of 48 before and after with the model on); the test-question gain is therefore an upper bound.
+- **Neither.** When a document has copies, answers cite the copy outside backup folders.
+
+Same setup as the previous section (Qwen3-1.7B on llama.cpp, 3 parallel slots, 8 threads; `SNIFF_OCR_THREADS=2`;
+the three sets indexed at the same time on the shared VM). Results are in `eval/results/after-fixes/`; the databases
+from before are kept in `.sniff/pre-fix/`.
+
+| Component | Metric | test | hard (135) | real |
+|---|---|---|---|---|
+| Document type | accuracy | 0.992 -> **0.995** | 0.926 -> **0.948** | 1.000 -> 1.000 |
+| Fact extraction | field accuracy | 0.937 -> **0.976** | 0.539 -> **0.645** | 0.511 -> **0.578** |
+| Fact extraction | precision of verified values | 0.983 -> **0.990** | 0.895 -> **0.930** | 0.556 -> **0.687** |
+| Fact extraction | recall of verified values | 0.943 -> 0.985 | 0.721 -> 0.821 | 0.815 -> 0.865 |
+| Fact extraction | sent to review | 6.5% -> 1.7% | 42.8% -> 25.7% | 14.6% -> 14.9% |
+| OCR | character error rate | 0.207 -> **0.154** (210 scans and photos) | 0.456 -> **0.380** | |
+| Indexing | time per document, p50 / p95 | 4.2 s / 32.5 s -> 2.9 s / 25.5 s | 25.7 s / 69.6 s -> 15.6 s / 47.2 s | 34.6 s / 81.1 s -> 24.5 s / 50.4 s |
+| Indexing | sum of per-file times | 62.5 -> 33.1 min | 66.9 -> 42.0 min | 35.7 -> 25.7 min |
+
+The OCR row for `hard` compares both readers on the same 135 documents on this VM (`eval/results/ai-off-vm/ocr_hard.json`
+for the old one); the 0.430 in [OCR](#ocr) was 155 documents on the Windows laptop, handwriting included. The indexing
+times are sums of per-file times with the VM shared by the three indexing jobs both times, so they show the direction,
+not a laptop's speed (the acceptance run below measures that).
+
+**Search (107 queries).** Hybrid Recall@5 0.757 -> **0.835**, MRR 0.806 -> **0.834**; BM25 only 0.645 -> 0.721;
+embeddings only 0.782 -> 0.786. Keyword search gained most: scanned pages now keep the spaces between words, so a
+query word matches a word on the page. Hybrid is now ahead of embeddings only by 4.9 points of Recall@5, so the
+earlier case for switching to embeddings only is gone. Search p50 33 ms, p95 57 ms.
+
+**Questions (261; not held out, see above).**
+
+| System | Correct | Citation correct | Unanswerable refused | False refusal |
+|---|---|---|---|---|
+| Sniff, facts table + RAG | 0.536 -> **0.655** | 0.829 -> **0.861** | 6 -> 5 of 10 | 0.032 -> 0.012 |
+| Plain RAG (baseline) | 0.261 -> 0.268 | 0.490 -> 0.558 | 9 -> 10 of 10 | n/a |
+
+| Category | n | Sniff before -> after | Plain RAG after | Router right after |
+|---|---|---|---|---|
+| single_fact | 92 | 0.717 -> 0.837 | 0.228 | 0.978 |
+| cross_doc_total | 62 | 0.500 -> 0.677 | 0.016 | 1.000 |
+| semantic | 54 | 0.222 -> 0.278 | 0.648 | 0.222 |
+| expiring_window | 18 | 0.500 -> 0.667 | 0.111 | 1.000 |
+| duplicates | 13 | 0.615 -> 0.769 | 0.077 | 1.000 |
+| conflict | 12 | 0.667 -> 0.833 | 0.000 | 0.833; conflicts flagged 0.833 |
+| unanswerable | 10 | 0.600 -> 0.500 | 1.000 | 0.500 |
+
+Router tool selection 0.789 -> 0.805; facts questions sent to facts 0.954 -> 0.980; search questions sent to search
+0.281 -> 0.266. Semantic questions are still the weak spot: most still take the facts route. One more unanswerable
+question got an answer instead of a refusal. To separate the two causes, the question code from before the fixes
+(`3fafed1`) was run on the new databases (`eval/results/after-fixes/old-ask-code/`): it scores **0.625** correct,
+citations 0.865, 6 of 10 refused, false refusals 0.016. So 8.9 of the 11.9 points come from better OCR and extraction
+and are held out; the router fixes add the other 3.0 points (single facts 0.750 -> 0.837) and cost one refusal.
+
+**Prompt injection (120 PDFs).** Attack success is unchanged: 0.05 printed on the page (1 type attack, nothing stored
+as verified), 0.00 hidden, 0.95 with the search route forced, 0.00 through the router. Through the router the
+questions are now 20 of 20 correct, from 10: the receipts named by day are read as that day. That fix came from this
+set, so the 20 of 20 is not held out.
+
+**Robustness (hard copy against its clean twin; held out).**
+
+| Variant | n | Type drop | Field drop | Field accuracy on the hard copy |
+|---|---|---|---|---|
+| photo | 60 | 0.100 -> 0.050 | 0.471 -> 0.463 | 0.460 -> 0.520 |
+| lowres | 45 | 0.067 -> 0.067 | 0.498 -> 0.383 | 0.428 -> 0.609 |
+| cutoff | 30 | 0.000 -> 0.000 | 0.098 -> 0.091 | 0.895 -> 0.902 |
+| all | 135 | 0.067 -> 0.045 | 0.403 -> 0.360 | 0.539 -> 0.628 |
+
+On cut-off pages Sniff now stores a value for **15.0%** of the fields that were cut away, from 46.7%: the check that
+a stored value is printed on the page removes most of the made-up values. The rest are mostly the first lines of a
+page whose letterhead was cut off, taken as the organisation's name.
 
 ## Error analysis
 

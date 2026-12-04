@@ -1,0 +1,20 @@
+{
+  "component": "router",
+  "n": 261,
+  "rows": [
+    {
+      "system": "Sniff router (LLM fills a query template)",
+      "tool_selection_accuracy": 0.801,
+      "facts_recall": 0.97,
+      "search_recall": 0.281
+    },
+    {
+      "system": "Keyword rules (baseline)",
+      "tool_selection_accuracy": 0.782,
+      "facts_recall": 0.863,
+      "search_recall": 0.531
+    }
+  ],
+  "failures": 52,
+  "updated": "2026-12-04T02:02:12"
+}
