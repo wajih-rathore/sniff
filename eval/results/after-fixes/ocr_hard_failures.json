@@ -1,0 +1,1442 @@
+[
+  {
+    "file": "hard/cutoff/Documents/old/24dff1e9.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_top",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.277,
+    "pred": "Payment: Cash\nDate: 25.12.2025\nUnit Price Amount\nQty Description\nPKR 55100.00\nPKR 55100.00\nSmartphone 8/256GB\n1 PKR 1410.00\nPKR 1410.00\nUSB-C Cable\nPKR 56510.00\nSubtotal\nPKR 9606.70\nGST 17%\nPKR 66116.70\nTotal\nWarranty valid until: 25 Dec 2026\nPlease keep this invoice for warranty claims.\nGoods once ",
+    "gold": "Date: 25.12.2025 Payment: Cash\nQty Description Unit Price Amount\n1 Smartphone 8/256GB PKR 55100.00 PKR 55100.00\n1 USB-C Cable PKR 1410.00 PKR 1410.00\nSubtotal PKR 56510.00\nGST 17% PKR 9606.70\nTotal PKR 66116.70\nWarranty valid until: 25 Dec 2026\nPlease keep this invoice for warranty claims.\nGoods onc"
+  },
+  {
+    "file": "hard/cutoff/Desktop/file_9034.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.232,
+    "pred": "CRESCENT BANK LIMITED\nGarden Town Branch (0412)\ne-Statement\nCustomer: Ali Raza Khan\nAccount No.\nIBAN: 8371-77432942-16\nPeriod From: EA86CRES0083717743294216\nPeriod To: 01/01/2026\n31/01/2026\nDate Description\nDebit Credit\nBalance",
+    "gold": "CRESCENT BANK LIMITED\ne-Statement\nGarden Town Branch (0412)\nCustomer: Ali Raza Khan\nAccount No.: 8371-77432942-16\nIBAN: EA86CRES0083717743294216\nPeriod From: 01/01/2026\nPeriod To: 31/01/2026\nDate Description Debit Credit Balance"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/file_2346.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.248,
+    "pred": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number:\nStatement Period: MG-5907-2522\nStaternent Date: December 2026\nBilled To: 02.01.2027\nPremises: Ali Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nNet Amount Due\nPKR 8962.00 Due Date\n17/01/2027\nBreakdown of charges\nGas Charges\nPKR 7170.00",
+    "gold": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number: MG-5907-2522\nStatement Period: December 2026\nStatement Date: 02.01.2027\nBilled To: Ali Raza Khan\nPremises: House 14, Street 7, Garden Town, Lakeshore City\nNet Amount Due Due Date\nPKR 8962.00\n17/01/2027\nBreakdown of charges\nGas Charges PKR 7170.00"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/download (15).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_top",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.334,
+    "pred": "Program: BS Software Engineering\nProgram: BS Software Engineering\nBS Software Engineering Semester: Fall 2025\nProgram Semester: Fall 2025\nSemester: Fall 2025 68,000/.\n68,000/- Tuition Fee 4.800/-\n68.000/- Tultion Fee 4,800/- Lab Fee\nTuition Fee 4,800/- Lab Fee 2,700/-\n2,700/- Exam Fee 1,000/-\nLab Fe",
+    "gold": "Program: BS Software Engineering Program: BS Software Engineering Program: BS Software Engineering\nSemester: Fall 2025 Semester: Fall 2025 Semester: Fall 2025\nTuition Fee 68,000/- Tuition Fee 68,000/- Tuition Fee 68,000/-\nLab Fee 4,800/- Lab Fee 4,800/- Lab Fee 4,800/-\nExam Fee 2,700/- Exam Fee 2,70"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/file_6938.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.377,
+    "pred": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\n2021-LU-CS-117\nRegistration No:\n2023-07-09\nDate of Issue:\nCS-T-682684\nSara Khan Transcript No:\nStudent Name: Grade\nBS Computer Science\nCredit Hours\nProgram:\n2003-03-21\nDate of Birth: A\n3 B\nCourse Title 3 A-\nC",
+    "gold": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan Registration No: 2021-LU-CS-117\nProgram: BS Computer Science Date of Issue: 2023-07-09\nDate of Birth: 2003-03-21 Transcript No: CS-T-682684\nCode Course Title Credit Hours Grade\nFall 20"
+  },
+  {
+    "file": "hard/cutoff/Downloads/Document (30).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_top",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.409,
+    "pred": "End Date 31.05.2027\nAgreement Date 11.06.2026\nNotice period one month\nTerms\n- Utility bills are paid by the lessee. - Rent is paid in advance by the 5th of every month.\n- Repairs from normal wear are the owner's responsibility. - The deposit is returned when the premises are handed back in good cond",
+    "gold": "End Date 31.05.2027\nAgreement Date 11.06.2026\nNotice period one month\nTerms\n- Rent is paid in advance by the 5th of every month.\n- Utility bills are paid by the lessee.\n- The deposit is returned when the premises are handed back in good condition.\n- Repairs from normal wear are the owner's responsib"
+  },
+  {
+    "file": "hard/cutoff/Desktop/f4126893.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.273,
+    "pred": "Nordik\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 10 years\nMode\nProduct\nNK-DF12\nDeep Freezer 12cft\nPurchase Date\nSerial Number\n2022-07-20\nNK79B7406696",
+    "gold": "Nordik\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 10 years.\nProduct Model\nDeep Freezer 12cft NK-DF12\nSerial Number Purchase Date\nNK79B7406696 2022-07-20"
+  },
+  {
+    "file": "hard/cutoff/Desktop/download (26).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.234,
+    "pred": "Lakeshore University\nFee Voucher\nVoucher No:\n38722120\nName of Student:\nReg No: Sara Khan\nProgram: 2021-LU-CS-117\nSession: BS Computer Science\nDate of Issue: Spring 2023\nLast Date: 04 Jan 2023\n24 Jan 2023\nParticulars\nAmount",
+    "gold": "Lakeshore University\nFee Voucher\nVoucher No: 38722120\nName of Student: Sara Khan\nReg No: 2021-LU-CS-117\nProgram: BS Computer Science\nSession: Spring 2023\nDate of Issue: 04 Jan 2023\nLast Date: 24 Jan 2023\nParticulars Amount"
+  },
+  {
+    "file": "hard/cutoff/Downloads/2eb0807c.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_top",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.408,
+    "pred": "02.04.2025\n289,585.14\nTotal Credits: 312,307.14\n96,350.00\nClosing Balance:\nOpening Balance: 73,628.00\nBalance\nTotal Debits: Credit\nDebit 96,350.00\n191,350.00\n95,000.00\nDescription 181,703.00\nDate Balance brought forward 9,647.00 176,304.00\n01.01.2025 Salary credit-Brightpath School 171,531.00\n5,399.",
+    "gold": "Statement Date: 02.04.2025\nOpening Balance: 96,350.00 Total Credits: 289,585.14\nTotal Debits: 73,628.00 Closing Balance: 312,307.14\nDate Description Debit Credit Balance\n01.01.2025 Balance brought forward 96,350.00\n01.01.2025 Salary credit - Brightpath School 95,000.00 191,350.00\n02.01.2025 Card pay"
+  },
+  {
+    "file": "hard/cutoff/Desktop/4fb808e0.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.591,
+    "pred": "Customer Care: 0800-8619-847\nNorthern Electric Supply Co.\nElectricity Bill\nELC-9079-2256\nAccount No\n2026-04\nCustomer Name Billing Month\nAli Raza Khan 05/05/2026\nIssue Date\n807936696\nService Address Reference\nHouse 14, Street 7, Garden Town, Lakeshore City\nAmount\nDescription 5,478.03/-\nEnergy Charges",
+    "gold": "Northern Electric Supply Co.\nCustomer Care: 0800-8619-847\nElectricity Bill\nCustomer Name Account No. ELC-9079-2256\nAli Raza Khan\nBilling Month 2026-04\nService Address Issue Date 05/05/2026\nHouse 14, Street 7, Garden Town, Lakeshore City\nReference 807936696\nDescription Amount\nEnergy Charges 5,478.03/"
+  },
+  {
+    "file": "hard/cutoff/Downloads/download (2).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.221,
+    "pred": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nSara Khan Registration No: 2021-LU-CS-117\nStudent Name\nProgram: BS Computer Science Date of Issue: 07/02/2025\nDate of Birth: 21/03/2003 Transcript No: CS-T-682687\nCourse Title Credit Hours Grade\nCode\nFall 202",
+    "gold": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan Registration No: 2021-LU-CS-117\nProgram: BS Computer Science Date of Issue: 07/02/2025\nDate of Birth: 21/03/2003 Transcript No: CS-T-682687\nCode Course Title Credit Hours Grade\nFall 20"
+  },
+  {
+    "file": "hard/cutoff/Downloads/file_6715.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.464,
+    "pred": "SAFENEST HOME INSURANCE\nCERTIFICATE OF INSURANCE\nInsured Person\nAli Raza Khan\nPolicy Number\nSN-HC-2023-271071\nEnd Date\n2024-10-31\nStart Date\n2023-11-01",
+    "gold": "SAFENEST HOME INSURANCE\nCERTIFICATE OF INSURANCE\nPolicy Number Insured Person\nSN-HC-2023-271071 Ali Raza Khan\nStart Date End Date\n2023-11-01 2024-10-31"
+  },
+  {
+    "file": "hard/cutoff/Desktop/Document (22).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.35,
+    "pred": "Lifeline Certificate\nTraining Center of Completion\nNusrat Khan\nfor successfully completing",
+    "gold": "Certificate\nLifeline\nof Completion\nTraining Center\nPresented to\nNusrat Khan\nfor successfully completing"
+  },
+  {
+    "file": "hard/cutoff/Downloads/Document (20).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.446,
+    "pred": "FASTLINK INTERNET\nINVOICE - INTERNET SERVICE\nAccount. FL-1930-9677\nCustomer. Ali Raza Khan\nAddress. House 14, Street 7, Garden Town, Lakeshore City\nPeriod. May-2026\nInvoicedate.. 2026-06-01\nPackage Charges (50 Mbps) Rs. 3,125",
+    "gold": "FASTLINK INTERNET\nINVOICE - INTERNET SERVICE\n==============================================================\nAccount............. FL-1930-9677\nCustomer............ Ali Raza Khan\nAddress............. House 14, Street 7, Garden Town, Lakeshore City\nPeriod.............. May-2026\nInvoice date........ 202"
+  },
+  {
+    "file": "hard/cutoff/Desktop/file_1763.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.282,
+    "pred": "GLOBEGUARD TRAVEL INSURANCE\nCERTIFICATE OF INSURANCE\nPolicy Number\nGG-TR-2025-406118 Policyholder\nStart Dute Sara Khan\n20.12.2025\nEnd Date\n10.01.2026",
+    "gold": "GLOBEGUARD TRAVEL INSURANCE\nCERTIFICATE OF INSURANCE\nPolicy Number Policyholder\nGG-TR-2025-406118 Sara Khan\nStart Date End Date\n20.12.2025 10.01.2026"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/Document (4).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.294,
+    "pred": "EASTLAND\nPassport\nPassport Number\nName PB8601005\nNationality Nusrat Khan\nEastlander\nDate of Birth\n28.01.1950\nPlace of Birth\nDate of Issue Lakeshore City\n28.09.2015",
+    "gold": "EASTLAND\nPassport\nPassport Number PB8601005\nName Nusrat Khan\nNationality Eastlander\nDate of Birth 28.01.1950\nPlace of Birth Lakeshore City\nDate of Issue 28.09.2015"
+  },
+  {
+    "file": "hard/cutoff/Desktop/Document (12).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_top",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.428,
+    "pred": "Statement Period: 2026-09-01 to 2026-09-30\nStatement Date: 2026-10-04\n95,000.00\n216,672.91 Total Credits:\nOpening Balance: 280,941.91\n30,731.00 Closing Balance:\nTotal Debits:\nDebit Credit Balance\nDate Description 216,672.91\nBalance brought forward 95,000.00 311,672.91\n2026-09-01\nSalary credit - Brig",
+    "gold": "Statement Period: 2026-09-01 to 2026-09-30\nStatement Date: 2026-10-04\nOpening Balance: 216,672.91 Total Credits: 95,000.00\nTotal Debits: 30,731.00 Closing Balance: 280,941.91\nDate Description Debit Credit Balance\n2026-09-01 Balance brought forward 216,672.91\n2026-09-01 Salary credit - Brightwave Sys"
+  },
+  {
+    "file": "hard/cutoff/Downloads/9b50afba.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.146,
+    "pred": "Harbor Logistics Pvt Ltd\nPort Road, Lakeshore City Date: 01/12/2023\nRet: HR/2023/846\nAli Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear Ali Raza Khan, We are pleased to offer you the position of General Manager Operations at Harbor Logistics Pvt\nLid. The ",
+    "gold": "Harbor Logistics Pvt Ltd\nPort Road, Lakeshore City\nRef: HR/2023/846 Date: 01/12/2023\nAli Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear Ali Raza Khan,\nWe are pleased to offer you the position of General Manager Operations at Harbor Logistics Pvt\nLtd. The "
+  },
+  {
+    "file": "hard/cutoff/Documents/old/download (23).jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.382,
+    "pred": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\n2000-NC-EDU-213\nRegistration No\n19/:07/2003\nIssue Date EDU-T-381896\nAyesha Khan\nStudent Name Transcript No:\nBachelor of Education Grade\nProgram: Credit Hours\n03/09/1982\nDate of Birth:\nB-\n3 A-\nCourse Title 3 B\nC",
+    "gold": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Ayesha Khan Registration No: 2000-NC-EDU-213\nProgram: Bachelor of Education Issue Date: 19/07/2003\nDate of Birth: 03/09/1982 Transcript No: EDU-T-381896\nCode Course Title Credit Hours Grade\nFall 2"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/Print_2026-03-15.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.286,
+    "pred": "Highway Motor Insurance Co.\nMotor cover you can count on\nPOLICY SCHEDULE\nHM-MTR-2026-199011\nPolicy No.:\nAli Raza Khan\nName of Insured:\nComprehensive private car\nCover Type: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521\nVehicle: From 15/03/2026 To 14/03/2027\nPeriod of Insurance:\nRs. 4,400,000\nSum Insured",
+    "gold": "Highway Motor Insurance Co.\nMotor cover you can count on\nPOLICY SCHEDULE\nPolicy No.: HM-MTR-2026-199011\nName of Insured: Ali Raza Khan\nCover Type: Comprehensive private car\nVehicle: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521\nPeriod of Insurance: From 15/03/2026 To 14/03/2027\nSum Insured: Rs. 4,400,00"
+  },
+  {
+    "file": "hard/cutoff/Documents/old/be841ff1.jpg",
+    "variant": "cutoff",
+    "effects": [
+      "cut_bottom",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.432,
+    "pred": "Electricity Bill Northern Electric Supply Co. Customer Care: 0800-3331-431\nCustomer Name\nAli Raza Khan\nAccount No. ELC-9079-2256\nService Address Billing Month\nHouse 14, Street 7, Garden Town, Lakeshore City Issue Date Nov-2026\n02.12.2026\nReference\n103590162\nDescription\nEnergy Charges Amount\nFuel Pri",
+    "gold": "Northern Electric Supply Co.\nCustomer Care: 0800-3331-431\nElectricity Bill\nCustomer Name Account No. ELC-9079-2256\nAli Raza Khan\nBilling Month Nov-2026\nService Address Issue Date 02.12.2026\nHouse 14, Street 7, Garden Town, Lakeshore City\nReference 103590162\nDescription Amount\nEnergy Charges Rs. 3,55"
+  },
+  {
+    "file": "hard/lowres/Work/Backup/Document (27).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.404,
+    "pred": "LAKESHORE UNIVERSITY\nOfficr of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nSudennfiam Sara Khan\nPrograr BS Computer Science Prgealo No\nDatp of Buth itsue Datie 2021-LU-CS-117\n21 Mar 2003 15 Jul 2025\nCode Trilpeorgt No CS-T-682680\nCourse Tile\nFall 2021\nCS-101 Progriamming Fundame Cru",
+    "gold": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan Registration No: 2021-LU-CS-117\nProgram: BS Computer Science Issue Date: 15 Jul 2025\nDate of Birth: 21 Mar 2003 Transcript No: CS-T-682688\nCode Course Title Credit Hours Grade\nFall 202"
+  },
+  {
+    "file": "hard/lowres/Documents/old/CamScanner 06-20-2022 20.26.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.206,
+    "pred": "BRIGHTPATH SCHOOL\nBRIGHTPATH SCHOOL\nBRIGHTPATH SCHOOL FEE VOUCHER-STUDENT COPY\nFEE VOUCHEN-INSTITUTION COPY\nFEE YOUCHER-SANK COPY Payalis at ay trsrick of Oapcart bai Ln\nPaysictis art any bisincd of Oelcert liek Uimtet\nPayatike at any brascn et Creent Bane Lislad\nChalian N 58715660\nChallan N 5871566",
+    "gold": "BRIGHTPATH SCHOOL BRIGHTPATH SCHOOL BRIGHTPATH SCHOOL\nFEE VOUCHER - BANK COPY FEE VOUCHER - INSTITUTION COPY FEE VOUCHER - STUDENT COPY\nPayable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited\nChallan No: 58715660 Ch"
+  },
+  {
+    "file": "hard/lowres/Documents/old/Document (1).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.387,
+    "pred": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nAYESHA KHAN\n44645-7426301-5\n03/09/1982\n19/08/2022\n19:08/2032",
+    "gold": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nName\nAYESHA KHAN\nIdentity Number\n44645-7426301-5\nDate of Birth\n03/09/1982\nDate of Issue\n19/08/2022\nDate of Expiry\n19/08/2032"
+  },
+  {
+    "file": "hard/lowres/Downloads/Document (29).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.724,
+    "pred": "Mixora\nWARRANTY CERTIFICATE\nBlender 1.5L MX-BL15\nMX7582633813 2022-10-01\n2024-10-01 Galaxy Home Store\nCustormer Naime: Ayesha Khan",
+    "gold": "Mixora\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 2 years.\nProduct Model\nBlender 1.5L MX-BL15\nSerial Number Purchase Date\nMX75B2633813 2022-10-01\nValid until Dealer\n2024-10-01 Galaxy Home Store\nCustomer Name: Ayesha Khan\nThe warranty covers parts and labour for faults in normal h"
+  },
+  {
+    "file": "hard/lowres/Downloads/PXL_20190101_96194.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.407,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nEAS DY3423090\nALI RAZA KHAN\nEASTLANDER\n1978-05-14\nLAKESHORE CITY\n1996-06-01 2001-06-01\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<ALI<RAZA<CC<<CCCE<C<CCCCECCC<\nDY3423090<0EA57805140M0106010<<<<<<<<<<<<<00",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS DY3423090\nName\nALI RAZA KHAN\nNationality Sex\nEASTLANDER M\nDate of Birth Place of Birth\n1978-05-14 LAKESHORE CITY\nDate of Issue Date of Expiry\n1996-06-01 2001-06-01\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<AL"
+  },
+  {
+    "file": "hard/lowres/WhatsApp Images/IMG-20251105-WA0365.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.497,
+    "pred": "Metro Electronics Mart\nOrder Confimancn\n034004114\nPlcel on 2025-11-02\nShete o7 tecn Pia, Main Boulevart, Laishon Cay\nPs. 39 600\nuna C Canle pxtj\nA440\nMAN As.491510\nGOT in Fre\nDehery\nAs. 47,595.60\nTotal Amount\nWarmenty wabd uall, ce May 2036",
+    "gold": "Metro Electronics Mart\nOrder Confirmation\nOrder No: 4004114\nPlaced on: 2025-11-02\nShip to: 67 Tech Plaza, Main Boulevard, Lakeshore City\nMonitor 24in IPS (x1) Rs. 39,600\nUSB-C Cable (x1) Rs. 1,080\nSubtotal Rs. 40,680\nGST 17% Rs. 6,915.60\nDelivery Free\nTotal Amount Rs. 47,595.60\nPaid via Card\nWarrant"
+  },
+  {
+    "file": "hard/lowres/Downloads/Document (3).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.376,
+    "pred": "CRESCENT BANK LIMITED\nGarden Town Hrunch (o412) e-Statement\nAll Flaza Khan\nAlcpunt Nio 8371-77432942-16\nHAN EAB6CRE90083717743294216\nPariod Prgt 01 Feb 2026\nParlod Ti 28 Feb 2026\nDate Description\n01 Feb 2026 Balence braught forwars Dybir Credi\n01 Fub 2026 Salary credie- Hartor Lajistics Pver Lis nal",
+    "gold": "CRESCENT BANK LIMITED e-Statement\nGarden Town Branch (0412)\nCustomer: Ali Raza Khan\nAccount No.: 8371-77432942-16\nIBAN: EA86CRES0083717743294216\nPeriod From: 01 Feb 2026\nPeriod To: 28 Feb 2026\nDate Description Debit Credit Balance\n01 Feb 2026 Balance brought forward 598,895.00\n01 Feb 2026 Salary cre"
+  },
+  {
+    "file": "hard/lowres/Desktop/Scan 16.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.148,
+    "pred": "Northern Electric Supply Co. Cuilamer Care: Ol00-3688-287\nElectricity Bill\nAccount No ELC-9079-2256\nAli Raza Khan Biling Month 2026-09\nIssue Date 01/10/2026\nHouse 14, Street 7, Garden Town, Lakeshore City Raference 111826436\nDescription Amount\nEnergy Charges PKR 7580.00\nFuel Price Adjustment PKR 126",
+    "gold": "Northern Electric Supply Co. Customer Care: 0800-3888-287\nElectricity Bill\nCustomer Name\nAccount No. ELC-9079-2256\nAli Raza Khan\nBilling Month 2026-09\nService Address Issue Date 01/10/2026\nHouse 14, Street 7, Garden Town, Lakeshore City\nReference 111826436\nDescription Amount\nEnergy Charges PKR 7580."
+  },
+  {
+    "file": "hard/lowres/Desktop/Document (28).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.543,
+    "pred": "GLOBEGUARD TRAVEL INSURANCE\nCERTIFICATE OF INSURANCE\nHamza Khan\nGG-TA-2026-907970\n30/12/2026\n10:12/2026\nPKR 7500000.00\nPKR 5000.00\nCover, Single trip travel oover",
+    "gold": "GLOBEGUARD TRAVEL INSURANCE\nCERTIFICATE OF INSURANCE\nPolicy Number Insured Person\nGG-TR-2026-907970 Hamza Khan\nEffective Date Expiry Date\n10/12/2026 30/12/2026\nPremium Sum Insured\nPKR 5800.00 PKR 7500000.00\nCover: Single trip travel cover\nKeep this certificate with you. It is valid only for the peri"
+  },
+  {
+    "file": "hard/lowres/Desktop/IMG_7377.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.359,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nP EAS KX2053268\nHAMZA KHAN\nEASTLANDER M\n2007-11-03 LAKESHORE CITY\n2012-01-09 2017-01-09\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<HAMZA<<<<c<<<<<<<<<<<<<<<<<<<\nKX2053268<0EA50711030M1701090<<<<<<<<<<<<<00",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS KX2053268\nName\nHAMZA KHAN\nNationality Sex\nEASTLANDER M\nDate of Birth Place of Birth\n2007-11-03 LAKESHORE CITY\nDate of Issue Date of Expiry\n2012-01-09 2017-01-09\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<HAMZA"
+  },
+  {
+    "file": "hard/lowres/Downloads/IMG_6043.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.347,
+    "pred": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nALI RAZA KHAN\n75516-4747260-2\n14 May 1978\n10 Feb 2017\nDedbpe\n10 Feb 2027",
+    "gold": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nName\nALI RAZA KHAN\nIdentity Number\n75516-4747260-2\nDate of Birth\n14 May 1978\nDate of Issue\n10 Feb 2017\nDate of Expiry\n10 Feb 2027"
+  },
+  {
+    "file": "hard/lowres/Desktop/PXL_20260825_174690.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.886,
+    "pred": "PRESHSASEET GROCTAS\nTi 0\nTHA\n11A\n482.\n14\nNET FATAALE\n14.04/-\nCla 1an\nt4-",
+    "gold": "FRESHBASKET GROCERS\n31 Garden Town Market, Lakeshore City\nTel: 042-1501374\n------------------------------------------\nDate: 25 Aug 2026 Time: 18:09\nReceipt #7847190\n------------------------------------------\n3 x Milk 1L 936/-\n1 x Cooking Oil 3L 2,161/-\n3 x Basmati Rice 5kg 4,473/-\n3 x Sugar 2kg 1,00"
+  },
+  {
+    "file": "hard/lowres/WhatsApp Images/IMG-20260816-WA0253.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.898,
+    "pred": "Job Opening: Operations Executive\nH\ner\nA",
+    "gold": "Job Opening: Operations Executive\nHarbor Logistics Pvt Ltd is hiring an Operations Executive for its\n   Port Road office.\nRequirements: a bachelor's degree, two years of experience in\n   logistics and good spoken English.\nWe offer a competitive salary, medical cover and paid leave.\nSend your CV to c"
+  },
+  {
+    "file": "hard/lowres/Documents/old/photo_29.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.5,
+    "pred": "Northfield College\nSTUDENT GARD\nAli Raza Khan\n06L-4822\n1978-05-14\n2006-09-01\nVaTr\n2008-08-31",
+    "gold": "Northfield College\nSTUDENT CARD\nName\nAli Raza Khan\nRoll No.\n06L-4822\nDate of Birth\n1978-05-14\nIssued\n2006-09-01\nValid Thru\n2008-08-31\nIf found please return to the registrar's office"
+  },
+  {
+    "file": "hard/lowres/Desktop/scan_5048.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.278,
+    "pred": "PRESSA WARRANTY CARD\nProduct: Steam Iron\nModel No PS-512\nDate of Purchase 30/06.2026\nWeranty Periot: 2 years\nWananity vild yeoet 30-06/2028\nDealer Galaxy Home Store\nCutomer Name Nusrat Khan",
+    "gold": "PRESSA WARRANTY CARD\nProduct: Steam Iron\nModel No.: PS-SI2\nDate of Purchase: 30/06/2026\nWarranty Period: 2 years\nWarranty valid until: 30/06/2028\nDealer: Galaxy Home Store\nCustomer Name: Nusrat Khan\nKeep this card with your purchase receipt."
+  },
+  {
+    "file": "hard/lowres/WhatsApp Images/IMG-20220901-WA0889.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.53,
+    "pred": "RENT AGREEMENT\nAutine\nSara KOuan\nRoom 1, 22 University Roadt, Lakeshore City\n2 18,000\nurt Date 01 54p 2022\nLined bumy 30 Jun 2023\n36 Aug 20223\nwhe monith\nTerma\nPant is paid ins advdince by the Sin of\nUsity balis are pand by the iegses nded tad i joud cond\nThe deppst as ietumed when tThe\nRegairs hrom",
+    "gold": "RENT AGREEMENT\nOwner Rubina Siddiqui\nLessee Sara Khan\nPremises Room 3, 22 University Road, Lakeshore City\nRent per month 18,000/-\nStart Date 01 Sep 2022\nEnd Date 30 Jun 2023\nAgreement Date 26 Aug 2022\nNotice period one month\nTerms\n- Rent is paid in advance by the 5th of every month.\n- Utility bills "
+  },
+  {
+    "file": "hard/lowres/Desktop/Scan 4.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.431,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nEAS KN8122788\nALI RAZA KHAN\nEASTLANDER\nM\n1978-05-14\nLAKESHORE CITY\n2026-02-20\n2036-02-20\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nPEASKHAN<CALI<RAEACCCCC\nKN9122788-<0EA57805140M3602200<<4<<<<<<<<<<00",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS KN8122788\nName\nALI RAZA KHAN\nNationality Sex\nEASTLANDER M\nDate of Birth Place of Birth\n1978-05-14 LAKESHORE CITY\nDate of Issue Date of Expiry\n2026-02-20 2036-02-20\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<AL"
+  },
+  {
+    "file": "hard/lowres/WhatsApp Images/IMG-20260515-WA0708.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.659,
+    "pred": "CITTFUEL STATION\nTie1 121\nCatel 2826-00-24\nPeceipt #7707310\n1 - Fetm ).1\n9,980/-\nNET PAYABLE\nFald bye Card ar7ib\nTHANE TOU FOR SHORPDOS wITH US",
+    "gold": "CITYFUEL STATION\n35 Ring Road, Lakeshore City\nTel: 042-6152778\n------------------------------------------\nDate: 2026-05-14 Time: 12:26\nReceipt #7707310\n------------------------------------------\n1 x Petrol 35.0 L 9,980/-\n------------------------------------------\nNET PAYABLE 9,980/-\nPaid by: Card **"
+  },
+  {
+    "file": "hard/lowres/Documents/old/PXL_20220801_161939.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.633,
+    "pred": "Lakeshore University\nfeeVimdner\nSas Khan\n2021-LU-CS-117\nas Cumpuler kience\nPall 2022\n01/0M2022\n19082072\nm 000\nTudiun Fee 1300\nLoFe 1,000\nLarary Fre 1.600\nExamFee\n99,700\nTotal Amount\n101.700",
+    "gold": "Lakeshore University\nFee Voucher\nVoucher No: 35965991\nName of Student: Sara Khan\nReg No: 2021-LU-CS-117\nProgram: BS Computer Science\nSession: Fall 2022\nDate of Issue: 01/08/2022\nLast Date: 19/08/2022\nParticulars Amount\nTuition Fee 89,000/-\nLab Fee 5,300/-\nLibrary Fee 1,800/-\nExam Fee 3,600/-\nTotal A"
+  },
+  {
+    "file": "hard/lowres/Downloads/Scan 19.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.307,
+    "pred": "Summit Online Certificate\nLearning of Completion\nPresented to\nSara Khan\nfor successfully completing\nData Analysis with SQL\nIsatue Date\n15.07.2023 Cenificate 10\nDP-152489\nIssued by Suimmit Cnline Cearning",
+    "gold": "Certificate\nSummit Online\nof Completion\nLearning\nPresented to\nSara Khan\nfor successfully completing\nData Analysis with SQL\nIssue Date Certificate ID\n15.07.2023 DP-152489\nIssued by Summit Online Learning"
+  },
+  {
+    "file": "hard/lowres/Downloads/CamScanner 12-01-2025 8.42.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.275,
+    "pred": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nHAMZA KHAN\n45208-3164894-4\nDule of lym\n03/11/2007\n01/12/2025\nDute aot Explry\n01/12/2035",
+    "gold": "REPUBLIC OF EASTLAND\nNATIONAL IDENTITY CARD\nName\nHAMZA KHAN\nIdentity Number\n45208-3164894-4\nDate of Birth\n03/11/2007\nDate of Issue\n01/12/2025\nDate of Expiry\n01/12/2035"
+  },
+  {
+    "file": "hard/lowres/Downloads/Document (27).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.388,
+    "pred": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan\nProgram; BS Computer Science Registration No\nDate of Birth Iesue Date 2021-LU-CS-117\n21 Mar 2003 15 Jul 2025\nCode Transoript No: CS-T-662688\nCourse Title\nFall 2021\nCS-101 Programming F",
+    "gold": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan Registration No: 2021-LU-CS-117\nProgram: BS Computer Science Issue Date: 15 Jul 2025\nDate of Birth: 21 Mar 2003 Transcript No: CS-T-682688\nCode Course Title Credit Hours Grade\nFall 202"
+  },
+  {
+    "file": "hard/lowres/Downloads/photo_25.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.967,
+    "pred": "Crescent Bank Limited\nARA\nHME",
+    "gold": "Crescent Bank Limited\nAccount Statement\nAli Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nAccount No.: 8371-77432942-16\nIBAN: EA86CRES0083717743294216\nBranch: Garden Town Branch (0412)\nStatement Period: 01/09/2026 to 30/09/2026\nStatement Date: 03/10/2026\nOpening Balance: 1,930,452.12 Tot"
+  },
+  {
+    "file": "hard/lowres/WhatsApp Images/IMG-20230109-WA0612.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.23,
+    "pred": "GRIDSAFE\nWARRANTY CARD\nPioduct\nVoltage Stabilizer 5kVA\nMadiel No. G5-STS\nSerial No.\nGS59K4798814\nDate of Purchate: 09/01/2023\nWarranly Penod: 3 years\nWamanty vaild until: 09:01/2026\nDealer City Electronics\nCustorar Name All Raza Khan",
+    "gold": "GRIDSAFE WARRANTY CARD\nProduct: Voltage Stabilizer 5kVA\nModel No.: GS-ST5\nSerial No.: GS59K4798814\nDate of Purchase: 09/01/2023\nWarranty Period: 3 years\nWarranty valid until: 09/01/2026\nDealer: City Electronics\nCustomer Name: Ali Raza Khan\nKeep this card with your purchase receipt."
+  },
+  {
+    "file": "hard/lowres/Documents/old/CamScanner 04-01-2022 10.33.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.318,
+    "pred": "RENT AGREEMENT\nLassa Nusrat Khan\nMehwish Anwar\nPramises Flat 2, Block B, Canal View Apartmenta, Lakeshore City\nAem per tomit PKR 41500.00\nDepost PKR 76000.00\nSart Date 01 Apr 2022\nEnd Day 28 Feb 2023\nAgmenecs bals 16 Mar 2022\nNotoa jurlod one month\nTerms\n- Rent is paid in advance by the Sth of every",
+    "gold": "RENT AGREEMENT\nLessor Nusrat Khan\nLessee Mehwish Anwar\nPremises Flat 2, Block B, Canal View Apartments, Lakeshore City\nRent per month PKR 41500.00\nDeposit PKR 76000.00\nStart Date 01 Apr 2022\nEnd Date 28 Feb 2023\nAgreement Date 16 Mar 2022\nNotice period one month\nTerms\n- Rent is paid in advance by th"
+  },
+  {
+    "file": "hard/lowres/Downloads/photo_16.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.622,
+    "pred": "SPICE GARDEN RESTAURANT\nT4.TH R. Lat CL\nPater 06/01/2824\nRecaigt *as TiMI81T\nI a Birrast Plate\nI  Mint Malgarite 121/-\nSaltetal\nService Tas 14s 1.204/-\nTOTAL 192.94/-\n1,398.96/-\nCaah tendered\nChange L,38/-\n101.04/-\nTHMNE TOO FOR SHOMOJN MTH",
+    "gold": "SPICE GARDEN RESTAURANT\n74 Food Street, Lakeshore City\nTel: 042-1284790\n------------------------------------------\nDate: 06/01/2026 Time: 18:47\nReceipt #9304926\n------------------------------------------\n1 x Biryani Plate 725/-\n1 x Mint Margarita 481/-\n------------------------------------------\nSubt"
+  },
+  {
+    "file": "hard/lowres/Documents/old/scan_2271.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.322,
+    "pred": "Brightpath School\nFee Voucher\nVoucher No 15574466\nName of Student Hamza Khan\nRoll No BPS-1734\nCIME Class9\nTerm! January to March 2022\nDate of h 2021-12-20\nLayr Dule: 2022-01-10\nParticutars\nTution Fee Amount\nComputer Lab PKR 27000.00\nSports Fee PKA 1600.00\nTotal Amount PKR 700 00\nAmount aher due date",
+    "gold": "Brightpath School\nFee Voucher\nVoucher No: 15574466\nName of Student: Hamza Khan\nRoll No: BPS-1734\nClass: Class 9\nTerm: January to March 2022\nDate of Issue: 2021-12-20\nLast Date: 2022-01-10\nParticulars Amount\nTuition Fee PKR 27000.00\nComputer Lab PKR 1600.00\nSports Fee PKR 700.00\nTotal Amount PKR 2930"
+  },
+  {
+    "file": "hard/lowres/Desktop/Document (20).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.141,
+    "pred": "Certificate\nSummit Online\nLearning of Completion\nPresented to\nHamza Khan\nfor successfully completing\nPython Programming\nIssued on Certificale 0\n19/09/2018 CQ-710078\nlasued by Sumunit Crine Learning",
+    "gold": "Certificate\nSummit Online\nof Completion\nLearning\nPresented to\nHamza Khan\nfor successfully completing\nPython Programming\nIssued on Certificate ID\n19/09/2018 CQ-710078\nIssued by Summit Online Learning"
+  },
+  {
+    "file": "hard/lowres/Downloads/CamScanner 05-03-2026 19.48.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.114,
+    "pred": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number: MG-5907-2522\nStatenent Period Apr-2026\nStatement Date: 03 May 2026\nBilled To All Raza Khan\nPremises House 14, Street 7, Garden Town, Lakeshore City\nTatal Due Pay by\nPKR 18755.00 2026-05-17\nBreakdown of charges\nGas Charges\nPKR 2649.00\nFixed Charges\n",
+    "gold": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number: MG-5907-2522\nStatement Period: Apr-2026\nStatement Date: 03 May 2026\nBilled To: Ali Raza Khan\nPremises: House 14, Street 7, Garden Town, Lakeshore City\nTotal Due Pay by\nPKR 18755.00 2026-05-17\nBreakdown of charges\nGas Charges PKR 2649.00\nFixed Charg"
+  },
+  {
+    "file": "hard/lowres/Documents/old/Scan 2.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.519,
+    "pred": "Cedarline Analytics\nSTAFF ID CARD\nSara Khan\nEMP-48466\nOwy ar\n2003-03-21\n2026-10-01\n2027-09-30",
+    "gold": "Cedarline Analytics\nSTAFF ID CARD\nName\nSara Khan\nEmployee No.\nEMP-48466\nDate of Birth\n2003-03-21\nIssued\n2026-10-01\nValid Thru\n2027-09-30\nIf found please return to the registrar's office"
+  },
+  {
+    "file": "hard/lowres/Documents/old/Scan 18.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.431,
+    "pred": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\n2006-NC-MBA-058\nRogistradion No\nAli Raza Khan 23 Jul 2007\nStudernt Name Issue Dute:\nMaster of Business Administration MBA-T-675602\nPregram Tranacrlept No:\nDate of Birtn: 14 May 1978 Grade\nCredit Hours\nCode Cour",
+    "gold": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Ali Raza Khan Registration No: 2006-NC-MBA-058\nProgram: Master of Business Administration Issue Date: 23 Jul 2007\nDate of Birth: 14 May 1978 Transcript No: MBA-T-676602\nCode Course Title Credit Ho"
+  },
+  {
+    "file": "hard/lowres/Documents/old/Screenshot 2022-07-20 at 11.30.33.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.769,
+    "pred": "Nordik\nWARRANTY CERTIFICATE\nNK-DF12\nDeep Freezer 12cft\n2022-07-20\nNK7987406696\nGalaxy Home Store\n2032-07-20\nCustorier Name: Ayesha Khan",
+    "gold": "Nordik\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 10 years.\nProduct Model\nDeep Freezer 12cft NK-DF12\nSerial Number Purchase Date\nNK79B7406696 2022-07-20\nValid until Dealer\n2032-07-20 Galaxy Home Store\nCustomer Name: Ayesha Khan\nThe warranty covers parts and labour for faults in n"
+  },
+  {
+    "file": "hard/lowres/Documents/old/Document (11).pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.599,
+    "pred": "EASTLAND\nPussport\n.\nFS4606288\nAn Raza Khan\nExstlander\nCulir al llis 14:061978\nLakeshore City\n08:05/2006\nDo\nDae of tapry 08:05/2011\n813090872\nF9440288-CEA8T68S1N15",
+    "gold": "EASTLAND\nPassport\nPassport Number FS4608288\nName Ali Raza Khan\nNationality Eastlander\nDate of Birth 14/05/1978\nPlace of Birth Lakeshore City\nDate of Issue 08/05/2006\nDate of Expiry 08/05/2011\nBooklet No B13890872\nP<EASKHAN<<ALI<RAZA<<<<<<<<<<<<<<<<<<<<<<<<<\nFS4608288<0EAS7805140M1105080<<<<<<<<<<<<<"
+  },
+  {
+    "file": "hard/lowres/Desktop/Scan 27.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.153,
+    "pred": "BRIGHTPATH SCHOOL\nCERTIFICATE\nThis is to certify that\nHamza Khan\nhas passed the examination for\nSecondary School Certificate (Science)\nIssued on: 20 Jun 2023\nThrector\nRegistrar\nCorslome No Git saczs",
+    "gold": "BRIGHTPATH SCHOOL\nCERTIFICATE\nThis is to certify that\nHamza Khan\nhas passed the examination for\nSecondary School Certificate (Science)\nIssued on: 20 Jun 2023\nRegistrar Director\nCertificate No. GK-586293"
+  },
+  {
+    "file": "hard/lowres/Desktop/scan_7901.pdf",
+    "variant": "lowres",
+    "effects": [
+      "low_resolution",
+      "grey",
+      "jpeg"
+    ],
+    "cer": 0.437,
+    "pred": "BRIGHTPATH SCHOOL BRIGHTPATH SCHOOL\nBRIGHTPATH SCHOOL\nFEEIOUDER-STDONTCOHY\nREETUCHER-WWK COFY REE YOUCHEN NGTITUTION COPY\nof OTe\nFayalie a Iny trgt ar Capcn\n13076554 13876554\n12976554\nlt Dase 20 5inp 2023 20 Sep 2023\n29 5ep 2025 10 Oct 2022\n10 O61 2023 Due Dur 10 Oct 2023\nDye D Hamza Khan\nSnudert I ",
+    "gold": "BRIGHTPATH SCHOOL BRIGHTPATH SCHOOL BRIGHTPATH SCHOOL\nFEE VOUCHER - BANK COPY FEE VOUCHER - INSTITUTION COPY FEE VOUCHER - STUDENT COPY\nPayable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited\nChallan No: 13976554 Ch"
+  },
+  {
+    "file": "hard/photo/Downloads/PXL_20240220_163322.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.429,
+    "pred": "Eastiand Transport Authority\nDRIVING LICENCE\nLHR-24-779331\nDO\n21 Mar 2003\nSara Khan\n20 Feb 2029\n20 Feb 2024\nVehicle classes: LTV, MTV",
+    "gold": "DRIVING LICENCE Eastland Transport Authority\nLicence No.\nLHR-24-779331\nHolder DOB\nSara Khan 21 Mar 2003\nValid From Expiry\n20 Feb 2024 20 Feb 2029\nVehicle classes: LTV, MTV\nSignature of holder"
+  },
+  {
+    "file": "hard/photo/Desktop/PXL_20211205_92000.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.48,
+    "pred": "WARRANTY CARD\nHEATWELL\nGas Geyser 35 Gallon\nProduct Name\nHW-GG35\nModel No.\nHW25B9616845\nSerial Number\n05 Dec 2021\nDate of Purchase\n3 years\nWarranty Period\n05 Dec 2024\nValid Till:\nGalaxy Home Store\nDealer:\nAli Raza Khan\nCustorner Name",
+    "gold": "HEATWELL WARRANTY CARD\nProduct Name: Gas Geyser 35 Gallon\nModel No.: HW-GG35\nSerial Number: HW25B9616845\nDate of Purchase: 05 Dec 2021\nWarranty Period: 3 years\nValid Till: 05 Dec 2024\nDealer: Galaxy Home Store\nCustomer Name: Ali Raza Khan\nKeep this card with your purchase receipt."
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20260427-WA0220.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.7,
+    "pred": "Hunza Holiday Itinerary\nDay 3 Aiatat Lale ttet cde and A Day 7 Val Bamt Fat and Aas Foet.",
+    "gold": "Hunza Holiday Itinerary\nDay 1: Fly to Gilgit and drive to Karimabad.\nDay 2: Visit Baltit Fort and Altit Fort.\nDay 3: Attabad Lake boat ride and Passu cones.\nDay 4: Return flight.\nStay: Riverside Inn, Karimabad\nRemember to carry warm clothes and cash for the road."
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20190101-WA0938.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.975,
+    "pred": "EASTLANDI\nTENANCY AGREEMENT",
+    "gold": "EASTLAND\nNON-JUDICIAL STAMP PAPER   Rs. 300\nStamp paper No. 403095\nTENANCY AGREEMENT\nThis agreement is made on 11 Jun 2018 at Lakeshore City between the parties named below.\nLandlord: Tariq Mehmood\nTenant: Ali Raza Khan\nProperty Address: House 14, Street 7, Garden Town, Lakeshore City\nMonthly Rent: "
+  },
+  {
+    "file": "hard/photo/Documents/old/scan_4283.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.734,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nEAS\nSARA KHAN\nEASTLANDER\nLAKESHORE CITY\n21.03:2903\n12052013\n12:05-290\nDIRECTORATE OF",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS RH3002514\nName\nSARA KHAN\nNationality Sex\nEASTLANDER F\nDate of Birth Place of Birth\n21/03/2003 LAKESHORE CITY\nDate of Issue Date of Expiry\n12/05/2008 12/05/2013\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<SARA<<"
+  },
+  {
+    "file": "hard/photo/Documents/old/Screenshot 2026-01-23 at 19.12.43.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.584,
+    "pred": "Green Leat Pharmacy\nT8 Cloi Rod Cathor Cay LTelb42-080473\nNo. 3439339\nPaymont Cash\nCASH MEMO\nDate:23.01.2026 Amount\nUnit Price\nDescription Rs 233\nQty Rs 233\nAntacid Tablets\nRs. 233\nNet Total",
+    "gold": "Green Leaf Pharmacy\n76 Clinic Road, Lakeshore City | Tel 042-9684751\nCASH MEMO No. 3439339\nDate: 23.01.2026 Payment: Cash\nQty Description Unit Price Amount\n1 Antacid Tablets Rs. 233 Rs. 233\nNet Total Rs. 233\nGoods once sold will not be exchanged without this invoice."
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20230322-WA0284.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.675,
+    "pred": "Brighipath School\n7e933548\nHarza Khan\nBP9-1734\nClass 10\nApitit ty June 2023\n20:012023\n10-64/2023\nAmount\n29,500-\n1,800\n700/-\n32,000-\nTotal Amotnt 34.000-",
+    "gold": "Brightpath School\nFee Voucher\nVoucher No: 76933548\nName of Student: Hamza Khan\nRoll No: BPS-1734\nClass: Class 10\nTerm: April to June 2023\nDate of Issue: 20/03/2023\nLast Date: 10/04/2023\nParticulars Amount\nTuition Fee 29,500/-\nComputer Lab 1,800/-\nSports Fee 700/-\nTotal Amount 32,000/-\nAmount after d"
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20240109-WA0538.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.512,
+    "pred": "Harbor Logistics Pvt Ltd\nSTAFF ID CARD\nAli Raza Khan\nEMP-37833\n14.05.1978\n08.01.2024",
+    "gold": "Harbor Logistics Pvt Ltd\nSTAFF ID CARD\nName\nAli Raza Khan\nEmployee No.\nEMP-37833\nDate of Birth\n14.05.1978\nIssued\n08.01.2024\nIf found please return to the registrar's office"
+  },
+  {
+    "file": "hard/photo/Downloads/file_81.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.508,
+    "pred": "LAKESHORE UNIVERSITY\nOffice of the Controller of Donie\nTRANSCRIPT OF ACADEMIC RECORD\nSara Khan\nDate of Birth BS Computer Science 2021-LU-CS-117\n21/03/2003 05:02/2022\nCode Course Title CS-T-682681\nFall 2021\nCS-101\nCS-102 doulus I\nCS-103\nCGPA: 3.56 / 4.00\nTotal Credit Hours: 9",
+    "gold": "LAKESHORE UNIVERSITY\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Sara Khan Registration No: 2021-LU-CS-117\nProgram: BS Computer Science Date of Issue: 05/02/2022\nDate of Birth: 21/03/2003 Transcript No: CS-T-682681\nCode Course Title Credit Hours Grade\nFall 20"
+  },
+  {
+    "file": "hard/photo/Documents/old/Document (17).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.917,
+    "pred": "Voltix\nWARRANTY CERTIFICATE\nYX3A5188379",
+    "gold": "Voltix\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 2 years.\nAppliance Model\nUPS 1000VA VX-1000\nSerial Number Purchase Date\nVX35A5168379 2025-09-10\nValid until Dealer\n2027-09-10 City Electronics\nCustomer Name: Ali Raza Khan\nThe warranty covers parts and labour for faults in normal "
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20190702-WA0436.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.821,
+    "pred": "CASAL STASPPAUNER RA10) EASTLAND 7\nTENANCY AGREEMENT\nbeweee\nTaniq Mehunid\nAl Rae Khan\nPKR G400.00\nPKR 33000.00\n8147/2819\n34/86/2828\nsecom00 is adyance by the Sth day of o\n1, cading o6. 31405/72720, Is m4y he\nTehanc Ah Raes Kan\nhed. Tarig Mea",
+    "gold": "EASTLAND\nNON-JUDICIAL STAMP PAPER   Rs. 1200\nStamp paper No. 211472\nTENANCY AGREEMENT\nThis agreement is made on 25/06/2019 at Lakeshore City between the parties named below.\nLandlord: Tariq Mehmood\nTenant: Ali Raza Khan\nProperty Address: House 14, Street 7, Garden Town, Lakeshore City\nMonthly Rent: "
+  },
+  {
+    "file": "hard/photo/Desktop/Document (27).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.138,
+    "pred": "EASTLAND\nPassport\nPassport Number MV7367970\nName Sara Khan\nNationality Eastlander\nDate of Birth 2003-03-21\nPlace of Birth Lakeshore City\nDate of Issue 2023-04-11\nDate of Expiry 2028-04-11\nBooklet No B17032547\nP<EASKHAN<<SARA<<\nMV7367970<0EAS0303210F2804110<",
+    "gold": "EASTLAND\nPassport\nPassport Number MV7367970\nName Sara Khan\nNationality Eastlander\nDate of Birth 2003-03-21\nPlace of Birth Lakeshore City\nDate of Issue 2023-04-11\nDate of Expiry 2028-04-11\nBooklet No B17032547\nP<EASKHAN<<SARA<<<<<<<<<<<<<<<<<<<<<<<<<<<<<\nMV7367970<0EAS0303210F2804110<<<<<<<<<<<<<00"
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20260126-WA0001.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.12,
+    "pred": "Green Leaf Pharmacy\n76 Clinic Road. Lakeshpre City | Tel 042-6310955\nCASH MEMO\nDate: 25.01.2026 No. 9015554\nPayment: Card\nQty Description\nUnit Price Amount\nParacetamol 500mg 234/-\n234/-\nTotal 234/-\nGoods once soid will not be exchanged without this ivoice",
+    "gold": "Green Leaf Pharmacy\n76 Clinic Road, Lakeshore City | Tel 042-6310955\nCASH MEMO No. 9015554\nDate: 25.01.2026 Payment: Card\nQty Description Unit Price Amount\n1 Paracetamol 500mg 234/- 234/-\nTotal 234/-\nGoods once sold will not be exchanged without this invoice."
+  },
+  {
+    "file": "hard/photo/Downloads/IMG_9878.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.586,
+    "pred": "Northfield College\nemce Khan\n02S-NC-SE-099\n85 Soheare Engi\nSpring 2028\n2006-01-05\n2026-01-24\nab Fue PKR 68000 00\nExas Fie PKR 4800.00\nSpoms Fos PKR 2700.00\nTotal Amount PKR 1000.00\nAmak ader due day PKR 76500.00\nPRR 77500.00",
+    "gold": "Northfield College\nFee Voucher\nVoucher No: 55404348\nName of Student: Hamza Khan\nReg No: 2025-NC-SE-089\nProgram: BS Software Engineering\nSession: Spring 2026\nDate of Issue: 2026-01-05\nLast Date: 2026-01-24\nParticulars Amount\nTuition Fee PKR 68000.00\nLab Fee PKR 4800.00\nExam Fee PKR 2700.00\nSports Fee"
+  },
+  {
+    "file": "hard/photo/Desktop/Scan 9.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.459,
+    "pred": "SUMMIT ONLINE LEARNING\nod the Acodenic Cotenctl\ncomfersupon\nSara Khan\nthe cerlieficate in\nIntroduction to Machine Learning\nHammg the rew\nGinis 7i day of Jaly, 2018",
+    "gold": "SUMMIT ONLINE LEARNING\nOn the recommendation of the Academic Council\nconfers upon\nSara Khan\nthe certificate in\nIntroduction to Machine Learning\nwith all the rights and privileges pertaining thereto\nGiven this 7th day of July, 2018\nProgramme Director\nSerial No. FQ-134455"
+  },
+  {
+    "file": "hard/photo/Desktop/download (14).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.509,
+    "pred": "Metro Gas Ltd\nMonthly Gas Statement\nMG-5907-2522\nMar-2026\n02 Apr 2026\nAll Raza Khan\nHouse 14, Street 7, Garden Towr\nTotal Due\n15,444/-\n2026-04-20\nBreakdown of charges\nGas Charges\nFixed Charges\nTases Cas Developeent Surcharge\nCharges for the month\nPresious Balance",
+    "gold": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number: MG-5907-2522\nStatement Period: Mar-2026\nStatement Date: 02 Apr 2026\nBilled To: Ali Raza Khan\nPremises: House 14, Street 7, Garden Town, Lakeshore City\nTotal Due Due Date\n15,444/- 2026-04-20\nBreakdown of charges\nGas Charges 5,228/-\nFixed Charges 523"
+  },
+  {
+    "file": "hard/photo/Downloads/Scan 13.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.544,
+    "pred": "Northfield College\nimUDENt CARO\nAyesha Khan\n00L-2095\n03.09.1982\n01.09.2000\n31.08.2004",
+    "gold": "Northfield College\nSTUDENT CARD\nName\nAyesha Khan\nRoll No.\n00L-2095\nDate of Birth\n03.09.1982\nIssued\n01.09.2000\nValid Thru\n31.08.2004\nIf found please return to the registrar's office"
+  },
+  {
+    "file": "hard/photo/Documents/old/PXL_20260831_214817.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.979,
+    "pred": "ESCENTBANKLIMETED\n ",
+    "gold": "CRESCENT BANK LIMITED e-Statement\nGarden Town Branch (0412)\nCustomer: Ali Raza Khan\nAccount No.: 8371-77432942-16\nIBAN: EA86CRES0083717743294216\nPeriod From: 01.08.2026\nPeriod To: 31.08.2026\nDate Description Debit Credit Balance\n01.08.2026 Balance brought forward 1,717,548.12\n01.08.2026 Salary credi"
+  },
+  {
+    "file": "hard/photo/Downloads/file_5443.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.609,
+    "pred": "Lakeshore University\nAcademic Transcript\n21.07.2022\nReg 8S Computer Science\nhame of Bud 2021-LU-CS-117\nSara Khan\nFall 2921 38\nCS-101 P 3A\nCS-102 Cal\nCS-103 E\nSpring 2022 3A\n3A\nCS-104 Olyec Orerted P 3A\nCS-105 Discrete Siut\nCS-106 Digpltal Lagic Des\nCredits co\nCGPA 3.72",
+    "gold": "Lakeshore University\nAcademic Transcript\nName of Student Reg No Programme Issued on\nSara Khan 2021-LU-CS-117 BS Computer Science 21.07.2022\nFall 2021\nCS-101  Programming Fundamentals 3  A\nCS-102  Calculus I 3  B\nCS-103  English Composition 3  A-\nSGPA 3.56\nSpring 2022\nCS-104  Object Oriented Programm"
+  },
+  {
+    "file": "hard/photo/Downloads/scan_9950.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.71,
+    "pred": "Highway Motor Insurance Co.\nPOLICY SCHEDULE\nHM-4MTB-2021-645665\nAll Fazzs Khan\nComprelentsive private ca\nSaxia Sedan 1 8 (2819), Reg, LEA-15-4521\nFromS 30a 2024 To 1a M00r 2025\nR..42702,000\nRs. 60,000\n13 Mat 2024\nDuisct (cnine)\nCondifiens",
+    "gold": "Highway Motor Insurance Co.\nMotor cover you can count on\nPOLICY SCHEDULE\nPolicy No.: HM-MTR-2024-645665\nPolicy Holder: Ali Raza Khan\nCover Type: Comprehensive private car\nVehicle: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521\nPeriod of Insurance: From 15 Mar 2024 To 14 Mar 2025\nSum Insured: Rs. 4,200,00"
+  },
+  {
+    "file": "hard/photo/Documents/old/Screenshot 2025-08-04 at 21.12.47.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.776,
+    "pred": "Brightwave Systems (Pvt) Ltd\nRet 182025794\nSars Khan\nSubject: Ofer of Eimpl\nDeer Sars Xhan,\ntho am pleassd to uter\nAnatyties\n2025-09-01\n  85.000\n17.2\n28.00\n888 am lo Si50 pm, Manday to feidax\nMuriem Tou\nread of H8\nfor and on betalt of Se",
+    "gold": "Brightwave Systems (Pvt) Ltd\n12 Canal Road, Lakeshore City\nRef: HR/2025/294 Date: 2025-08-04\nSara Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear Sara Khan,\nWe are pleased to offer you the position of Junior Data Analyst at Brightwave Systems (Pvt)\nLtd. The mai"
+  },
+  {
+    "file": "hard/photo/Desktop/download (21).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.213,
+    "pred": "RENT AGREEMENT\nOwner Tariq Mehmood\nLessee All Raza Khan\nPremises House 14, Street 7, Garden Town, Lakeshore City\nRent per month 45,000/-\nDeposit 90,000/-\nStart Date 01.07.2015\nEnd Date 31.05.2016\nAgreemnent Date 23.06.2015\nNotice period one month\nTerms\n Rent is paid in advance by the Sth of every mo",
+    "gold": "RENT AGREEMENT\nOwner Tariq Mehmood\nLessee Ali Raza Khan\nPremises House 14, Street 7, Garden Town, Lakeshore City\nRent per month 45,000/-\nDeposit 90,000/-\nStart Date 01.07.2015\nEnd Date 31.05.2016\nAgreement Date 23.06.2015\nNotice period one month\nTerms\n- Rent is paid in advance by the 5th of every mo"
+  },
+  {
+    "file": "hard/photo/Desktop/PXL_20190101_205924.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.661,
+    "pred": "EASTLAND\nRA7530978\nAll FRaza Khan\nEastlander\n14 May 1978\nLakeshore City\n14 Apr 2016\n14 Apr 2026\nB61477116",
+    "gold": "EASTLAND\nPassport\nPassport Number RR7530978\nFull Name Ali Raza Khan\nNationality Eastlander\nDate of Birth 14 May 1978\nPlace of Birth Lakeshore City\nIssue Date 14 Apr 2016\nExpiry Date 14 Apr 2026\nBooklet No B61477116\nP<EASKHAN<<ALI<RAZA<<<<<<<<<<<<<<<<<<<<<<<<<\nRR7530978<0EAS7805140M2604140<<<<<<<<<<<"
+  },
+  {
+    "file": "hard/photo/Desktop/file_2863.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.202,
+    "pred": "Urban Threads\nOrder Confirmation\nOrder No: 7732285\nPlaced on: 17/11/2026\nShip to: 43 Mall Avenue. Lakeshore City\nWinter Jacket (x2)\nPKR 28524.00\nDelivery\nTotal Paid Free\nPaid vie Card PKR 28524.00",
+    "gold": "Urban Threads\nOrder Confirmation\nOrder No: 7732285\nPlaced on: 17/11/2026\nShip to: 43 Mall Avenue, Lakeshore City\nWinter Jacket (x2) PKR 28524.00\nDelivery Free\nTotal Paid PKR 28524.00\nPaid via Card\nThank you for shopping with us!"
+  },
+  {
+    "file": "hard/photo/Work/Backup/file_4500.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.611,
+    "pred": "FASTLINK INTERNET\nIRIVOICE-TNTERNET SERVICE\nF1-1939-9677\nAll Rate than\nfouse 14, Street 7, Gardes\nFerlo Juguet 2026\n2026-09-03\nPackage Chargee(50 10ps) 3,050/-\nAdd-ons 179/-\nTaxes 359/-\nCurrent Charpes 3,588/-\nFrevious Balance 0/-\nNot Jnount Due 3,588/-\nPay by. 23 Sep 2026\nthie monthr 28",
+    "gold": "FASTLINK INTERNET\nINVOICE - INTERNET SERVICE\n==============================================================\nAccount............. FL-1930-9677\nCustomer............ Ali Raza Khan\nAddress............. House 14, Street 7, Garden Town, Lakeshore City\nPeriod.............. August 2026\nInvoice date........ "
+  },
+  {
+    "file": "hard/photo/Documents/old/b51ae56d.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.25,
+    "pred": "Certificate\nBrightpath of Completion\nAcademy\nPresented to\nSara Khan\nfor successfully completing\nEnglish Language Proficiency\nCerilicate (0\nGK-726001\nAwarded on\n20/09/2022",
+    "gold": "Certificate\nBrightpath\nof Completion\nAcademy\nPresented to\nSara Khan\nfor successfully completing\nEnglish Language Proficiency\nAwarded on Certificate ID\n20/09/2022 GK-726001\nIssued by Brightpath Academy"
+  },
+  {
+    "file": "hard/photo/Documents/old/Document (23).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.551,
+    "pred": "LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY\n38945834 38948834 38948834\n02.082021 02:062021 02:082021\n20.:062021 20:06:2021 20002021\nSara Khan Sas Khan Sara Khan\n2021-LU-CS-117 2021-LU-CS-117 2021-4U-C5-117\nBS Computer Sc BS Computer S BS Compuler Scien\nFallt 2021 Falt 2021 Fall 20",
+    "gold": "LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY\nFEE VOUCHER - BANK COPY FEE VOUCHER - INSTITUTION COPY FEE VOUCHER - STUDENT COPY\nPayable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited\nChallan No: 38"
+  },
+  {
+    "file": "hard/photo/Documents/old/CamScanner 10-31-2026 14.27.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.418,
+    "pred": "Unity Bank Limited\nAccount Statement\nSara Khan\nHouse 14, Steet 7, Garden Town, Lakeshore City 1303-73050953-75\nEA54UNTY0013037305095375\nUniversity Rosd Branch (0233)\n01 Oct 2026 to 31 Oct 2026\n02 Nov 2026\n140,000.00\n280,941.91 Tuta Credts 369,914.91\nClosing Balanct\n51,027.00\nTotal D Balance\nCredit\n2",
+    "gold": "Unity Bank Limited\nAccount Statement\nSara Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nAccount No.: 1303-73050953-75\nIBAN: EA54UNTY0013037305095375\nBranch: University Road Branch (0233)\nStatement Period: 01 Oct 2026 to 31 Oct 2026\nStatement Date: 02 Nov 2026\nOpening Balance: 280,941.91 Total"
+  },
+  {
+    "file": "hard/photo/Desktop/CamScanner 01-01-2019 17.15.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.9,
+    "pred": "NORTHFIELD COLLEGE\nTRANSCRIPT OF ACADEMIC RECORD\nCOPA: 311/4.00",
+    "gold": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Ayesha Khan Registration No: 2000-NC-EDU-213\nProgram: Bachelor of Education Issue Date: 09/07/2001\nDate of Birth: 03/09/1982 Transcript No: EDU-T-381892\nCode Course Title Credit Hours Grade\nFall 2"
+  },
+  {
+    "file": "hard/photo/Work/Backup/file_6074.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.118,
+    "pred": "Crescent Shipping Ltd\nRet: HR/2026/827\nAli Raza Khan Date: 2026-10-05\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear All Raza Khan,\nWe are pleased to offer you the position of Head of Operations at Crescent Shipping Lid. The\nmain serms of the offer are given below.",
+    "gold": "Crescent Shipping Ltd\nHarbour Tower, Lakeshore City\nRef: HR/2026/827 Date: 2026-10-05\nAli Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear Ali Raza Khan,\nWe are pleased to offer you the position of Head of Operations at Crescent Shipping Ltd. The\nmain terms"
+  },
+  {
+    "file": "hard/photo/Desktop/Scan 25.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.38,
+    "pred": "RENT AGREEMENT\nNusrat Khan\nFaisal Iqbal\n32,000 Flat 2, Block B, Canal View Apartments, Lakeshore City\n64,000\nStart Date\nEnd Date 2019-03-01\nAgreement Dute 2020-01-31\n2019-02-22\none month\nTerms\n- Ubity bills are paid by the lessee. Rent is paid in advance by the Sth of every month.\n-The deposit is re",
+    "gold": "RENT AGREEMENT\nLessor Nusrat Khan\nLessee Faisal Iqbal\nPremises Flat 2, Block B, Canal View Apartments, Lakeshore City\nRent per month 32,000/-\nDeposit 64,000/-\nStart Date 2019-03-01\nEnd Date 2020-01-31\nAgreement Date 2019-02-22\nNotice period one month\nTerms\n- Rent is paid in advance by the 5th of eve"
+  },
+  {
+    "file": "hard/photo/Downloads/PXL_20230701_98693.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.772,
+    "pred": "CareFirst Health Insurance Ltd\nPOLICY SCHEDULE\nCF-HL-2023-465376\nAll Raze Khan\nFamily Heatth Plan fin-patient\nFroem 2023-07-01 To 2024-06-30\n1,500,000\n68,500-\n2023-06-22",
+    "gold": "CareFirst Health Insurance Ltd\nYour health, our care\nPOLICY SCHEDULE\nPolicy No.: CF-HL-2023-865376\nPolicy Holder: Ali Raza Khan\nCover Type: Family Health Plan (in-patient and out-patient)\nPeriod of Insurance: From 2023-07-01 To 2024-06-30\nSum Insured: 1,500,000/-\nAnnual Premium: 68,500/-\nIssue Date:"
+  },
+  {
+    "file": "hard/photo/Work/Backup/PXL_20240220_163322.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.372,
+    "pred": "DRIVING LICENCE\nEastiand Transport Authority\nLHR-24-779331\nSara Khan\n21 Mar 2003\n20 Feb 2024\nVehicle classes: LTV, MTV 20 Feb 2029",
+    "gold": "DRIVING LICENCE Eastland Transport Authority\nLicence No.\nLHR-24-779331\nHolder DOB\nSara Khan 21 Mar 2003\nValid From Expiry\n20 Feb 2024 20 Feb 2029\nVehicle classes: LTV, MTV\nSignature of holder"
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20260518-WA0729.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.85,
+    "pred": "Chillex\nWARRANTY CERTIFICATE\nAir Coole CL-ACAO\nCX18G4477053\n15.05.2027",
+    "gold": "Chillex\nWARRANTY CERTIFICATE\nCovered against manufacturing defects for 1 year.\nProduct Model\nAir Cooler CX-AC40\nSerial Number Purchase Date\nCX18G4477053 15.05.2026\nValid until Dealer\n15.05.2027 Galaxy Home Store\nCustomer Name: Ayesha Khan\nThe warranty covers parts and labour for faults in normal hom"
+  },
+  {
+    "file": "hard/photo/Desktop/Print_2026-02-20.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.348,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nPassport No.\nCountry Code KN8122788\nType EAS\nP\nName\nALI RAZA KHAN Sex\nM\nNationality\nEASTLANDER Place of Birth\nLAKESHORE CITY\nDate of Birth\n1978-05-14 Date of Expiry\n2036-02-20\nDate of Issue\n2026-02-20\nIssuing Authority DIRECTORATE OF IMMIGRATION, LAKESHORE\n<<<<<<<<<<<<<",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS KN8122788\nName\nALI RAZA KHAN\nNationality Sex\nEASTLANDER M\nDate of Birth Place of Birth\n1978-05-14 LAKESHORE CITY\nDate of Issue Date of Expiry\n2026-02-20 2036-02-20\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<AL"
+  },
+  {
+    "file": "hard/photo/Documents/old/PXL_20260827_122296.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.572,
+    "pred": "Metro Electronics Mart\nOnder No: 520407\nShip 10:67 Tec\nRs.37,100\nRs. 37.100\nGST 17% Rs. 6.307\nDelivery Free\nOrder Total Rs. 43,407",
+    "gold": "Metro Electronics Mart\nOrder Confirmation\nOrder No: 5284577\nPlaced on: 27/08/2026\nShip to: 67 Tech Plaza, Main Boulevard, Lakeshore City\nMonitor 24in IPS (x1) Rs. 37,100\nSubtotal Rs. 37,100\nGST 17% Rs. 6,307\nDelivery Free\nOrder Total Rs. 43,407\nPaid via Cash\nThank you for shopping with us!"
+  },
+  {
+    "file": "hard/photo/Documents/old/CamScanner 01-07-2024 11.15.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.608,
+    "pred": "Summit Online Certificate\nLearning\nAyesha Khan\nDigital Teaching Tools\n07.01.2024 DL-240079",
+    "gold": "Certificate\nSummit Online\nof Completion\nLearning\nPresented to\nAyesha Khan\nfor successfully completing\nDigital Teaching Tools\nIssue Date Certificate ID\n07.01.2024 DL-240079\nIssued by Summit Online Learning"
+  },
+  {
+    "file": "hard/photo/WhatsApp Images/IMG-20260803-WA0647.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.396,
+    "pred": "Northfield College Fee Voucher\nVoscher No:\nName of Student 96539620\nReg No Hamza Khan\nPrograni 2025-NC-SE-089\nSomestor BS Software Engineering\nDate of Isaue Fall 2026\nLaat Date 03/08/2026\n21/08/2026\nParticulars\nTultion Fee\nLab Fee Amount\nExam Fee Rs. 72,000\nSports Fee Rs. 5,000\nTotal Amount Rs. 2,90",
+    "gold": "Northfield College\nFee Voucher\nVoucher No: 96539620\nName of Student: Hamza Khan\nReg No: 2025-NC-SE-089\nProgram: BS Software Engineering\nSemester: Fall 2026\nDate of Issue: 03/08/2026\nLast Date: 21/08/2026\nParticulars Amount\nTuition Fee Rs. 72,000\nLab Fee Rs. 5,000\nExam Fee Rs. 2,900\nSports Fee Rs. 1,"
+  },
+  {
+    "file": "hard/photo/Downloads/Print_2026-06-30.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.938,
+    "pred": "Unity Bank Limited\nSara Khan\n18.200.06\n31,425.00\n81,575.00",
+    "gold": "Unity Bank Limited\nAccount Statement\nSara Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nAccount Number: 1303-73050953-75\nIBAN: EA54UNTY0013037305095375\nBranch: University Road Branch (0233)\nStatement Period: 01.06.2026 to 30.06.2026\nStatement Date: 01.07.2026\nBalance B/F: 18,200.00 Total Cred"
+  },
+  {
+    "file": "hard/photo/Downloads/e028a217.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.488,
+    "pred": "EASTLAND\nNON-JUDICIALSTAMP PAPER RL. 506\nTENANCY AGREEMENT\n13032021 at Lakeshoer Ciy between the parti\nNesrat Khan\nMchwish Anwar\nRx. 38,000 Flat 2, Biock B, Canal View Apartments, Lakesbore City\nRx. 76,000\nExpy Da 0/04/2021\n28/82/2022\n2.The securiy deposit of Rs 76,o00 will be returned at the cnd of",
+    "gold": "EASTLAND\nNON-JUDICIAL STAMP PAPER   Rs. 500\nStamp paper No. 406021\nTENANCY AGREEMENT\nThis agreement is made on 15/03/2021 at Lakeshore City between the parties named below.\nLandlord: Nusrat Khan\nTenant: Mehwish Anwar\nProperty Address: Flat 2, Block B, Canal View Apartments, Lakeshore City\nMonthly Re"
+  },
+  {
+    "file": "hard/photo/Desktop/Scan 22.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.74,
+    "pred": "Orchard Software\neject: Offer of Emplaym\n06.01,2025\nMa. 41,000\nRe 24,000\n8s 12,080\nB4. 4,200\n2 months\n900 am inS30 pm, Monday to Finday\nthe dher Te ofe iaps od we\nevign andum a cacy ot \nar feom you by the date below 06.12,2024\nMariam Yousal\nread dHran\nfor and on bahaif of Orchard",
+    "gold": "Orchard Software\nTech Park, Lakeshore City\nRef: HR/2024/914 Date: 01.12.2024\nSara Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nSubject: Offer of Employment\nDear Sara Khan,\nWe are pleased to offer you the position of Software Intern at Orchard Software. The main terms\nof the offer are given b"
+  },
+  {
+    "file": "hard/photo/Desktop/eae468fa.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.364,
+    "pred": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nRegistration No: 2000-NC-EDU-213\nStudent Name: Ayesha Khan 11/02/2004\nDate of Issue:\nProgram: Bachelor of Education EDU-T-381897\nTranscript No:\nDate of Birth: 03/09/1982\nCredit Hours Grade\nCode Course Title\nFal",
+    "gold": "NORTHFIELD COLLEGE\nOffice of the Controller of Examinations\nTRANSCRIPT OF ACADEMIC RECORD\nStudent Name: Ayesha Khan Registration No: 2000-NC-EDU-213\nProgram: Bachelor of Education Date of Issue: 11/02/2004\nDate of Birth: 03/09/1982 Transcript No: EDU-T-381897\nCode Course Title Credit Hours Grade\nFal"
+  },
+  {
+    "file": "hard/photo/Desktop/Print_2026-03-02.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.483,
+    "pred": "Metro Gas Ltd\nMenthly Gus Statement\nMG-5907-2522\n022026\n02/032026\nAll Raza Khan\nHouse 14, Street 7, Garden Town, Lakeshore City\nTotal Due\nRs. 8,909 Due Date\n22/03/2026\nBreakdown of charges\nGis Charges\nFited Charges\nGrsx Developient Sarcharge Rs 7.127\nTaxes Ras. 713\nCacrent Bi Rx. 624\nRc 445\nCumeqr1 ",
+    "gold": "Metro Gas Ltd\nMonthly Gas Statement\nAccount Number: MG-5907-2522\nStatement Period: 02/2026\nStatement Date: 02/03/2026\nBilled To: Ali Raza Khan\nPremises: House 14, Street 7, Garden Town, Lakeshore City\nTotal Due Due Date\nRs. 8,909 22/03/2026\nBreakdown of charges\nGas Charges Rs. 7,127\nFixed Charges Rs"
+  },
+  {
+    "file": "hard/photo/Downloads/Screenshot 2026-06-15 at 9.50.59.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.541,
+    "pred": "Orchard Software STAFF ID CARD\nHamza Khan\nEMP-59352\n2007-11-03\n2026-06-15\n2026-09-15",
+    "gold": "Orchard Software\nSTAFF ID CARD\nName\nHamza Khan\nEmployee No.\nEMP-59352\nDate of Birth\n2007-11-03\nIssued\n2026-06-15\nValid Thru\n2026-09-15\nIf found please return to the registrar's office"
+  },
+  {
+    "file": "hard/photo/Documents/old/file_4143.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.243,
+    "pred": "Hamza - To Do This Week\nI J flinish chemistry lab report\nI I return library books\nII practice python exercises\nI] charge the robot battery\n[x] buy graph paper  I ask Sir about the science fair project",
+    "gold": "Hamza - To Do This Week\n[ ] finish chemistry lab report\n[ ] return library books\n[ ] practice python exercises\n[ ] charge the robot battery\n[ ] ask Sir about the science fair project\n[x] buy graph paper"
+  },
+  {
+    "file": "hard/photo/Desktop/file_9173.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.394,
+    "pred": "HOMESTAR\nProduct Name: WARRANTY CARD\nModel No.: Room Heater\nSerial Number: HS-RH2\nDate of Purchase: HS87K4658754\nWarranty Period: 25 Nov 2023\nValid Till: 3 years\nDealer: 25 Nov 2026\nCustomer Name: Galaxy Home Store\nNusrat Khan\nKeep this card with your purchase receipt.",
+    "gold": "HOMESTAR WARRANTY CARD\nProduct Name: Room Heater\nModel No.: HS-RH2\nSerial Number: HS87K4658754\nDate of Purchase: 25 Nov 2023\nWarranty Period: 3 years\nValid Till: 25 Nov 2026\nDealer: Galaxy Home Store\nCustomer Name: Nusrat Khan\nKeep this card with your purchase receipt."
+  },
+  {
+    "file": "hard/photo/Desktop/Print_2025-03-15.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.185,
+    "pred": "HIGHWAY MOTOR INSURANCE CO.\nCERTIFICATE OF INSURANCE\nPolicy Number\nHM-MTR-2025-997863 Policyholder\nAli Raza Khan\nEffective Date\n2025-03-15 Expiry Date\n2026-03-14\nPremium\nRs. 68,500 Sum Insured\nRs. 4,300,000\nCover: Comprehensive private car\nVehicle: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521\nKeep this",
+    "gold": "HIGHWAY MOTOR INSURANCE CO.\nCERTIFICATE OF INSURANCE\nPolicy Number Policyholder\nHM-MTR-2025-997863 Ali Raza Khan\nEffective Date Expiry Date\n2025-03-15 2026-03-14\nPremium Sum Insured\nRs. 68,500 Rs. 4,300,000\nCover: Comprehensive private car\nVehicle: Sakura Sedan 1.6 (2019), Reg. LEA-19-4521\nKeep this"
+  },
+  {
+    "file": "hard/photo/Documents/old/photo_14.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light",
+      "shadow"
+    ],
+    "cer": 0.458,
+    "pred": "REPUBLIC OF EASTLAND\nPASSPORT\nEAS CD3013060\nHAMZA KHAN\nEASTLANDER\n2007-11-03\nLAKESHORE CITY\n2021-12-20\n2026-12-20\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<HAMZA\nCD3013060<0EAS0711030M261220 <<<00",
+    "gold": "REPUBLIC OF EASTLAND\nPASSPORT\nType Country Code Passport No.\nP EAS CD3013060\nName\nHAMZA KHAN\nNationality Sex\nEASTLANDER M\nDate of Birth Place of Birth\n2007-11-03 LAKESHORE CITY\nDate of Issue Date of Expiry\n2021-12-20 2026-12-20\nIssuing Authority\nDIRECTORATE OF IMMIGRATION, LAKESHORE\nP<EASKHAN<<HAMZA"
+  },
+  {
+    "file": "hard/photo/Documents/old/photo_7.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg"
+    ],
+    "cer": 0.382,
+    "pred": "FRESHBASKET GROCERS\n3. Gardes Town Market, Lakesbore City\nTel: 042-5431613\nTime: 20:32\nRece1pt #7558235\n2 x Flour 10kg R3. 3,478\n2 x Sugar 2kg Rs. 612\n2 x Milk 11 Rs. 568\nR6. 2,818\n2 m Tea 950g\nGRAND TOTAL Rs. 7,476\nPaid by: Card *e*8235\nTHANK TOU FOR SHOPFING WITH US",
+    "gold": "FRESHBASKET GROCERS\n31 Garden Town Market, Lakeshore City\nTel: 042-5431613\n------------------------------------------\nTime: 20:32\nReceipt #7558235\n------------------------------------------\n2 x Flour 10kg Rs. 3,478\n2 x Sugar 2kg Rs. 612\n2 x Milk 1L Rs. 568\n2 x Tea 950g Rs. 2,818\n--------------------"
+  },
+  {
+    "file": "hard/photo/Downloads/file_702.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "low_light"
+    ],
+    "cer": 0.145,
+    "pred": "SUMMIT ONLINE LEARNING\nCERTIFICATE OF COMPLETION\nThis is to certify that\nAyesha Khan\nhas successfully completed the course\nChild Psychology Basics\nIssue Date: 2025-05-07\nDirector\nRegistrar",
+    "gold": "SUMMIT ONLINE LEARNING\nCERTIFICATE OF COMPLETION\nThis is to certify that\nAyesha Khan\nhas successfully completed the course\nChild Psychology Basics\nIssue Date: 2025-05-07\nRegistrar Director\nCertificate No. AP-139220"
+  },
+  {
+    "file": "hard/photo/Downloads/Document (2).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.448,
+    "pred": "LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY\nFEE VOUCHER -BANK COPY LAKESHORE UNIVERSITY\nFEE VOUCHER- INSTITUTION COP FEE YOUCHER-STUDENT COPY\nPayable at amy be\nChatlan No: 56609889 Challan No:\nIssue Date: 56609889\n01.08.2023 Issue Date: 01.08.2023 56609889\nDue Date: 21.08.2023 Due Date Lin Date: 01.08",
+    "gold": "LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY LAKESHORE UNIVERSITY\nFEE VOUCHER - BANK COPY FEE VOUCHER - INSTITUTION COPY FEE VOUCHER - STUDENT COPY\nPayable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited Payable at any branch of Crescent Bank Limited\nChallan No: 56"
+  },
+  {
+    "file": "hard/photo/Desktop/1a297fee.jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow",
+      "low_light"
+    ],
+    "cer": 0.402,
+    "pred": "Mall Road Branch (0127) LAKESHORE COMMERCIAL BANK LTD\nAyesha Khan\n9136-91851385-10\n01.01.2026 EA72LCBK0091369185138510\n31.03.2026\nDate Description\n01.012026 Balance brought forward\n01.012026 Salary credit-Brighipath School\n06.012026 Onine transter to Nusrat Khan\n20.012026 Bit payment- Metro Gas Lad ",
+    "gold": "LAKESHORE COMMERCIAL BANK LTD e-Statement\nMall Road Branch (0127)\nCustomer: Ayesha Khan\nAccount No.: 9136-91851385-10\nIBAN: EA72LCBK0091369185138510\nPeriod From: 01.01.2026\nPeriod To: 31.03.2026\nDate Description Debit Credit Balance\n01.01.2026 Balance brought forward 1,084,486.65\n01.01.2026 Salary c"
+  },
+  {
+    "file": "hard/photo/Desktop/Document (5).jpg",
+    "variant": "photo",
+    "effects": [
+      "perspective",
+      "rotation",
+      "blur",
+      "jpeg",
+      "shadow"
+    ],
+    "cer": 0.403,
+    "pred": "RENT AGREEMENT\nNusrat Khan\nDanish Raut\nkenl per month Flat 2, Block B, Canal View Apartments, Lakeshore City\nDepost 58,000/-\nStat Dale 116,000/-\nEnd Dile 01.07.2025\nAgrvemens Date 31.05.2026\nNotios period 15.06.2025\none month\nTerms\nRent is paid in advance by the 5th of every month. Utity bills are p",
+    "gold": "RENT AGREEMENT\nLessor Nusrat Khan\nLessee Danish Rauf\nPremises Flat 2, Block B, Canal View Apartments, Lakeshore City\nRent per month 58,000/-\nDeposit 116,000/-\nStart Date 01.07.2025\nEnd Date 31.05.2026\nAgreement Date 15.06.2025\nNotice period one month\nTerms\n- Rent is paid in advance by the 5th of eve"
+  }
+]
