@@ -340,6 +340,11 @@ def test_two_copies_of_a_persons_id_card_that_disagree_show_the_conflict(cards, 
     assert a.query["filters"]["card"] == "national identity card"
 
 
+def test_words_of_the_question_are_not_shop_names(conn, add_doc):
+    add_doc("/x/needs.pdf", "receipt", {"merchant": "Daily Needs Mart", "date": "2026-10-02", "total_amount": "900"})
+    assert "provider" not in ask.names(conn, "How much is the gas bill I need to pay?")
+
+
 def test_a_persons_name_misread_as_a_shop_still_finds_their_card(cards, add_doc, monkeypatch):
     from sniff.ai import llm
     monkeypatch.setattr(llm, "chat_json", no_model)
