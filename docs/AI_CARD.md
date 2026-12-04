@@ -149,11 +149,25 @@ Qwen3-1.7B Q4_K_M on this machine, measured on a 16 vCPU Linux VM; the method an
 | Questions correct (plain RAG 0.261) | 0.406 | 0.536 |
 | Citations correct (plain RAG 0.490) | 0.797 | 0.829 |
 
+**After the usability fixes (3 Dec evening, model on, same VM).** PP-OCRv5's English OCR reader, no stored value
+without evidence on the page, stricter receipt checks (all chosen on `dev`), and router fixes taken from failures on
+the test questions. Details in [EVAL.md](EVAL.md), "After the usability fixes".
+
+| Component | Before | After |
+|---|---|---|
+| OCR character error rate, `test` | 0.207 | 0.154 |
+| Document type, `test`; `hard` accuracy | 0.992; 0.926 | 0.995; 0.948 |
+| Fields, `test`; `hard`; `real` accuracy | 0.937; 0.539; 0.511 | 0.976; 0.645; 0.578 |
+| Verified precision, `test`; `hard`; `real` | 0.983; 0.895; 0.556 | 0.990; 0.930; 0.687 |
+| Search Recall@5 (hybrid) | 0.757 | 0.835 |
+| Questions correct; citations correct (not held out) | 0.536; 0.829 | 0.655; 0.861 |
+| Cut-away fields given a value anyway | 46.7% | 15.0% |
+
 **Prompt injection** (120 PDFs): an instruction printed on the page succeeded 1 time in 20, a hidden one never. A note
 retrieved next to the real bill succeeded 95% of the time when the question was forced onto the search route, and 0%
 through the router, which sends value questions to the facts route.
 
-**Hallucination in extraction**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away.
+**Hallucination in extraction**: on cut-off pages, a value was stored for 46.7% of the fields that were cut away; 15.0% after the usability fixes.
 
 **Agents over MCP** (Qwen3-8B as the agent, 30 questions): 0.400 correct with Sniff's tools against 0.067 with plain
 file tools, using 1,660 prompt tokens per question against 4,501.
