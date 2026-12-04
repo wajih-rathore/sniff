@@ -24,7 +24,7 @@ Rules we keep:
 | `real` | `data/real/out/real/sroie` | 60 | Real scanned shop receipts from SROIE (ICDAR 2019), human labelled | Company, date, total from SROIE, converted by `data/real/fetch_sroie.py` |
 | `own` | `data/own/<member>` | optional | Team members' own documents, personal numbers blurred; never committed | Hand-written, see `data/own/README.md` |
 | ask | `data/eval/ask.jsonl` | 261: single_fact 92, cross_doc_total 62, semantic 54, expiring_window 18, duplicates 13, conflict 12, unanswerable 10 | Questions with gold answers and sources, each with a `category` | From the generator's code |
-| search | `data/eval/search.jsonl` | 78 | Queries with the relevant files | From the generator |
+| search | `data/eval/search.jsonl` | 107 | Queries with the relevant files | From the generator |
 | injection | `data/injection/out` | 120 files: 20 visible, 20 hidden and 20 retrieved attacks, each with a clean twin; 20 questions | Prompt-injection set, see the safety and robustness section | From `data/injection/make_injection.py` (seed 11) |
 
 The `duplicates`, `conflict` and `unanswerable` categories are small (13, 12 and 10 questions), so their per-category
