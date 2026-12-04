@@ -552,7 +552,7 @@ rules missed and is called for 22% of documents.
 
 The reference model adds nothing over Qwen3-1.7B here. Both Qwen models are within 2 points of the best, so by the
 selection rule the smaller Qwen3.5-0.8B would be chosen; it is not switched until a test run confirms it. Before
-`d45dac9` this comparison called no model at all (the counting wrapper rejected the provider argument), so earlier runs
+`854c4a8` this comparison called no model at all (the counting wrapper rejected the provider argument), so earlier runs
 of it on this code are invalid.
 
 **Prompt injection (120 PDFs, `eval/run_injection.py`).**
@@ -611,7 +611,7 @@ Answer latency over the 261 questions: p50 41 ms (facts route, no model), p95 13
 | The field word that comes first wins | several | "What institution issued Sara's degree?" -> the issue date | Planned: a "what/which <field>" question asks for that field |
 | The model router fills a query for a question no field fits | several | an agenda question -> an insurance premium | Planned: a facts answer whose field is not named in the question goes to search |
 | A receipt named by day is summed with others | 10 of 20 (injection set) | "the TechNest receipt dated 26 Jan 2026" -> a sum of 7 receipts | Planned: read a single day as a filter |
-| "amount due" read as the due date | all bill questions in the injection set | -> a list of due dates | Applied (`3e4cbeb`) |
+| "amount due" read as the due date | all bill questions in the injection set | -> a list of due dates | Applied (`eea906b`) |
 | Real receipts: verified values wrong | precision 0.556 | as with AI off: the merchant taken from another line, wrong totals | Planned: stricter checks before "verified" on receipts |
 
 These were found on test sets, so none of the planned fixes is applied before the numbers above; applying them and
@@ -621,7 +621,7 @@ that means for the numbers.
 ## After the usability fixes (3 Dec)
 
 On the evening of 3 Dec the product was changed for people who are not technical (commits on `course/a4` from
-`d4e97a0`). The changes that affect the measurements:
+`3917be6`). The changes that affect the measurements:
 
 - **Chosen on `dev` only, so the test sets below are still held out.** OCR uses PP-OCRv5's English text reader with the
   PP-OCRv4 detector, the angle classifier off, and scanned pages handed over as pixels (table in [OCR](#ocr)).
@@ -676,13 +676,13 @@ earlier case for switching to embeddings only is gone. Search p50 33 ms, p95 57 
 | conflict | 12 | 0.667 -> 0.833 | 0.000 | 0.833; conflicts flagged 0.833 |
 | unanswerable | 10 | 0.600 -> 0.600 | 0.900 | 0.500 |
 
-These are the final code (`e8036c6`). Router tool selection 0.789 -> 0.835; facts questions sent to facts 0.954 ->
+These are the final code (`c152d79`). Router tool selection 0.789 -> 0.835; facts questions sent to facts 0.954 ->
 0.964; search questions sent to search 0.281 -> 0.438. Semantic questions are still the weak spot: most still take the
 facts route. The last fix (question verbs are not shop names) moved semantic questions to search and cost some single
-facts: at the commit before it (`053d680`, `eval/results/after-fixes/ask-053d680/`) the score was 0.655, with single
+facts: at the commit before it (`d9cc776`, `eval/results/after-fixes/ask-d9cc776/`) the score was 0.655, with single
 facts 0.837 and semantic 0.278. Plain RAG moved by 1.5 points between the two runs with unchanged code, so differences
 of a point are within the model's run-to-run noise. To separate the two causes, the question code from before the fixes
-(`3fafed1`) was run on the new databases (`eval/results/after-fixes/old-ask-code/`): it scores **0.625** correct,
+(`bb8e23d`) was run on the new databases (`eval/results/after-fixes/old-ask-code/`): it scores **0.625** correct,
 citations 0.865, 6 of 10 refused, false refusals 0.016. So 8.9 of the 11.5 points come from better OCR and extraction
 and are held out; the router fixes add the other 2.6 points.
 
