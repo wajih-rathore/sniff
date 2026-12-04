@@ -149,16 +149,16 @@ so the question results are **not** held out: they show the fixes work on the ca
 | OCR | character error rate | 0.207 -> **0.154** | 0.456 -> **0.380** (same 135, VM) | |
 | Search (107 queries) | Recall@5 / MRR, hybrid | 0.757 / 0.806 -> **0.835 / 0.834** | | |
 | Indexing | sum of per-file times, three sets at once | 62.5 -> 33.1 min | 66.9 -> 42.0 min | 35.7 -> 25.7 min |
-| Answers (not held out) | correct; citation correct | 0.536; 0.829 -> **0.655; 0.861** | | |
-| Answers (not held out) | unanswerable refused; false refusals | 6 -> 5 of 10; 0.032 -> 0.012 | | |
+| Answers (not held out) | correct; citation correct | 0.536; 0.829 -> **0.651; 0.837** | | |
+| Answers (not held out) | unanswerable refused; false refusals | 6 -> 6 of 10; 0.032 -> 0.036 | | |
 
 The question code from before the fixes, run on the new databases, scores 0.625 correct (citations 0.865): 8.9 of the
-11.9 points are held out and come from better OCR and extraction; the routing fixes add 3.0 points
+11.5 points are held out and come from better OCR and extraction; the routing fixes add 2.6 points
 (`eval/results/after-fixes/old-ask-code/`).
 
 Search gained most from the OCR reader keeping the spaces between words on scans, which lets keyword search match
 them; hybrid search is now 4.9 points of Recall@5 ahead of embeddings alone. Against the proposal's targets, Recall@5
-(0.835) and correct answers (0.655) are still below 0.85 and 80%.
+(0.835) and correct answers (0.651) are still below 0.85 and 80%.
 
 ### 3.4 Comparison of alternatives
 
