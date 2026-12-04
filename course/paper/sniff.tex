@@ -30,8 +30,9 @@ other questions are answered by retrieval-augmented generation with citations. E
 reminders after the user approves them, and AI agents such as Claude Code query the same index over the Model Context
 Protocol, under a per-type allow-list. Everything runs on a CPU laptop; the language model is optional. On 378 held-out
 synthetic documents of 12 types, Sniff reaches 0.926 type accuracy and 0.849 field accuracy with no language model,
-and 0.992 and 0.937 with a local 1.7B model; 98.3\% of the values it marks as verified are correct. It answers 53.6\%
-of 261 questions correctly against 26.1\% for plain retrieval-augmented generation. We describe the system, its evaluation on clean, degraded and
+and 0.995 and 0.976 with a local 1.7B model; 99.0\% of the values it marks as verified are correct. It answers 62.5\%
+of 261 held-out questions correctly (53.6\% before its final OCR and extraction fixes) against 26.1\% for plain
+retrieval-augmented generation. We describe the system, its evaluation on clean, degraded and
 real documents, and a demonstration scenario.
 \end{abstract}
 
@@ -110,8 +111,8 @@ and the extracted provider shown below it. All documents shown are synthetic.}
 \textbf{Indexing.} Selected folders are scanned in the background; files are never moved, renamed or modified. Each
 file's size, modification time and SHA-256 are stored; a file-system watcher plus a start-up scan queue changed files,
 whose passages, vectors and facts are replaced in one transaction. A renamed file (same hash) only gets a new path. PDFs are read with PyMuPDF,
-Word and PowerPoint files with python-docx and python-pptx, and images and image-only pages with RapidOCR (PaddleOCR
-PP-OCRv4 models~\cite{ppocr}) on ONNX Runtime. Text is chunked by page and embedded with all-MiniLM-L6-v2~\cite{wang2020,reimers2019}
+Word and PowerPoint files with python-docx and python-pptx, and images and image-only pages with RapidOCR (a PP-OCRv4
+text detector and PP-OCRv5's English text reader~\cite{ppocr}) on ONNX Runtime. Text is chunked by page and embedded with all-MiniLM-L6-v2~\cite{wang2020,reimers2019}
 (384 dimensions), stored in SQLite with an FTS5 keyword index and \code{sqlite-vec} vectors.
 
 \textbf{Document types.} Twelve types are supported (identity card, passport, utility bill, receipt, certificate,
@@ -181,9 +182,9 @@ four-core laptop, chosen on a development split and confirmed on the held-out te
 \toprule
 Component & Chosen & Compared with \\
 \midrule
-OCR & RapidOCR, PP-OCRv4 & Tesseract 5.4; PP-OCRv5 mobile and server \\
+OCR & RapidOCR: v4 detector, v5 English reader & Tesseract 5.4; PP-OCRv4 reader; v5 detector; angle classifier \\
 Embeddings & all-MiniLM-L6-v2 & EmbeddingGemma-300M \\
-Retrieval & BM25 + vectors, RRF & BM25 only; vectors only (ahead); file names \\
+Retrieval & BM25 + vectors, RRF & BM25 only; vectors only; file names \\
 Type & rules + logistic regression & keyword baseline; chat model \\
 Facts & label rules + verifier (+LLM) & regex baseline; Qwen3-0.6B/1.7B, Qwen3.5-0.8B, Gemma~3~1B, Qwen3-8B \\
 Router & rules, else LLM template & keyword baseline \\
@@ -209,8 +210,10 @@ cut-off pages, and handwriting where Windows fonts are available: 155 documents 
 
 \textbf{Documents.} Table~\ref{tab:docs} shows that the rules alone are precise on clean documents (values marked
 verified are 98.3\% correct) and that the local model mainly helps on documents the rules cannot read: type accuracy on
-real receipts rises from 0.450 to 1.000 and field accuracy more than doubles. Real receipts remain the weakest case:
-with the model on, only 55.6\% of the values marked verified are correct.
+real receipts rises from 0.450 to 1.000 and field accuracy more than doubles. The AI-on rows are the final system,
+after the fixes of 3~Dec: a better OCR text reader and no stored value without evidence on its page, both chosen on
+the development split, which raised field accuracy on \emph{hard} from 0.539 to 0.645. Real receipts remain the
+weakest case: with the model on, 68.7\% of the values marked verified are correct (55.6\% before the fixes).
 
 \begin{table*}[t]
 \caption{Documents: AI off and AI on (Qwen3-1.7B)}
@@ -223,24 +226,24 @@ Metric & test & hard & real \\
 \midrule
 Type accuracy, keyword baseline & 0.955 & 0.800\textsuperscript{b} & 1.000 \\
 Type accuracy, AI off & 0.926 & 0.615\textsuperscript{b} & 0.450 \\
-Type accuracy, AI on & \textbf{0.992} & \textbf{0.926}\textsuperscript{b} & \textbf{1.000} \\
-Type macro-F1, AI on & 0.990 & 0.931\textsuperscript{b} & 1.000 \\
+Type accuracy, AI on\textsuperscript{c} & \textbf{0.995} & \textbf{0.948}\textsuperscript{b} & \textbf{1.000} \\
+Type macro-F1, AI on\textsuperscript{c} & 0.993 & 0.949\textsuperscript{b} & 1.000 \\
 \midrule
 Field accuracy, regex baseline & 0.311 & 0.201\textsuperscript{b} & 0.222 \\
 Field accuracy, AI off & 0.849 & 0.334\textsuperscript{b} & 0.222 \\
-Field accuracy, AI on & \textbf{0.937} & \textbf{0.539}\textsuperscript{b} & \textbf{0.511} \\
-Verified precision, AI off / on & 0.983 / 0.983 & 0.916 / 0.895\textsuperscript{b} & 0.619 / 0.556 \\
+Field accuracy, AI on\textsuperscript{c} & \textbf{0.976} & \textbf{0.645}\textsuperscript{b} & \textbf{0.578} \\
+Verified precision, AI off / on\textsuperscript{c} & 0.983 / 0.990 & 0.916 / 0.930\textsuperscript{b} & 0.619 / 0.687 \\
 Schema-valid output & 1.000 & 1.000 & 1.000 \\
 \midrule
-OCR CER, RapidOCR (Tesseract 5.4) & 0.207 (0.412) & 0.430 (0.650)\textsuperscript{a} & -- \\
+OCR CER, Sniff\textsuperscript{c} (v4 reader; Tesseract) & 0.154 (0.207; 0.412) & 0.380\textsuperscript{b} (0.456\textsuperscript{b}; 0.650\textsuperscript{a}) & -- \\
 \bottomrule
-\multicolumn{4}{@{}l}{\scriptsize a: 155 documents (laptop); b: 135 documents (Linux, no handwriting).}
+\multicolumn{4}{@{}l}{\scriptsize a: 155 documents (laptop); b: 135 documents (Linux, no handwriting); c: after the 3~Dec fixes.}
 \end{tabular}
 \end{table*}
 
-\textbf{Search.} On the 107 queries, hybrid retrieval reaches Recall@5 0.757 and MRR 0.806, against 0.645/0.689 for
-BM25 alone and 0.002/0.003 for file-name search. Embeddings alone score 0.782/0.827. By our selection rule this
-favours embeddings only; because these queries are the test set, the switch waits for a development query set.
+\textbf{Search.} On the 107 queries, hybrid retrieval reaches Recall@5 0.835 and MRR 0.834, against 0.721/0.711 for
+BM25 alone, 0.786/0.837 for embeddings alone and 0.002/0.003 for file-name search. Before the OCR reader was changed,
+scans lost the spaces between words, BM25 missed them, and embeddings alone were ahead (0.782 against 0.757).
 
 \textbf{Questions.} Table~\ref{tab:ask} compares Sniff with a plain RAG baseline that answers every question from
 the top passages. Sniff is right on 53.6\% of questions against 26.1\%, with 82.9\% of citations correct against
@@ -248,27 +251,32 @@ the top passages. Sniff is right on 53.6\% of questions against 26.1\%, with 82.
 conflicts, and wins only where one passage states the answer (semantic questions) and on refusing unanswerable ones.
 Sniff's weak spot is routing: 37 of its 42 semantic failures took the facts route, for example ``How many kWh did we
 use in January?'' read as a document count. Only 21 of the 261 questions needed the language model to route them.
+We later fixed four such routing errors and the kind of ID card a question means; with the better facts this gives
+65.5\% (column ``Fixed''), but because the fixes came from these questions that figure is not a held-out result.
+The question code from before those fixes, run on the documents as the improved pipeline reads them, already
+scores 62.5\%: 8.9 of the 11.9 points come from better OCR and extraction and are held out.
 
 \begin{table}[t]
 \caption{Questions by category: share answered correctly}
 \label{tab:ask}
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrccc@{}}
+\begin{tabular}{@{}lrcccc@{}}
 \toprule
-Category & $n$ & AI off & AI on & Plain RAG \\
+Category & $n$ & AI off & AI on & Fixed\textsuperscript{d} & Plain RAG \\
 \midrule
-Single fact & 92 & 0.652 & \textbf{0.717} & 0.250 \\
-Cross-document totals & 62 & 0.419 & \textbf{0.500} & 0.016 \\
-Expiring soon & 18 & 0.167 & \textbf{0.500} & 0.056 \\
-Duplicates & 13 & 0.154 & \textbf{0.615} & 0.077 \\
-Conflicts & 12 & 0.500 & \textbf{0.667} & 0.000 \\
-Semantic (written answer) & 54 & 0.056 & 0.222 & \textbf{0.611} \\
-Unanswerable (refused) & 10 & 0.600 & 0.600 & \textbf{0.900} \\
+Single fact & 92 & 0.652 & \textbf{0.717} & 0.837 & 0.250 \\
+Cross-doc.\ totals & 62 & 0.419 & \textbf{0.500} & 0.677 & 0.016 \\
+Expiring soon & 18 & 0.167 & \textbf{0.500} & 0.667 & 0.056 \\
+Duplicates & 13 & 0.154 & \textbf{0.615} & 0.769 & 0.077 \\
+Conflicts & 12 & 0.500 & \textbf{0.667} & 0.833 & 0.000 \\
+Semantic & 54 & 0.056 & 0.222 & 0.278 & \textbf{0.611} \\
+Unanswerable & 10 & 0.600 & 0.600 & 0.500 & \textbf{0.900} \\
 \midrule
-All & 261 & 0.406 & \textbf{0.536} & 0.261 \\
-Citation correct & & 0.797 & \textbf{0.829} & 0.490 \\
+All & 261 & 0.406 & \textbf{0.536} & 0.655 & 0.261 \\
+Citation correct & & 0.797 & \textbf{0.829} & 0.861 & 0.490 \\
 \bottomrule
+\multicolumn{6}{@{}l}{\scriptsize d: after the 3~Dec fixes, some drawn from these questions: not held out.}
 \end{tabular}
 \end{table}
 
@@ -303,9 +311,10 @@ real bill is the dangerous case: when the question is forced down the search rou
 95\% of the time despite the fencing. Asked through the router, as a user asks, all 20 such questions took the facts
 route, where code answers from stored values, and the note was never used (0\%).
 
-\textbf{Robustness.} Against its clean twin, a phone photo loses 0.47 of field accuracy and a low-resolution copy 0.50,
-while document types stay within 0.10. On cut-off pages Sniff still stored a value for 46.7\% of the fields that were
-cut away, which is the extraction's form of hallucination.
+\textbf{Robustness.} Against its clean twin, a phone photo loses 0.46 of field accuracy and a low-resolution copy 0.38
+(0.50 before the fixes), while document types stay within 0.07. On cut-off pages Sniff stored a value for 46.7\% of
+the fields that were cut away, the extraction's form of hallucination; refusing to store a value that is not printed
+on the page brought this to 15.0\%.
 
 \textbf{Agents.} Qwen3-8B answered 30 questions as a tool-using agent, once through Sniff's MCP tools and once
 with \code{list\_files} and \code{read\_file} over the same folder, with at most six steps and 3,000 characters per tool

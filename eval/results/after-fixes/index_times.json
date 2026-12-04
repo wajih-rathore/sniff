@@ -1,0 +1,1514 @@
+{
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (17).pdf": {
+  "total_ms": 1130,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260628-WA0489.jpg": {
+  "total_ms": 6483,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (1).pdf": {
+  "total_ms": 4596,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (26).pdf": {
+  "total_ms": 85,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260126-WA0001.jpg": {
+  "total_ms": 2477,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260212-WA0433.jpg": {
+  "total_ms": 1969,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (8).pdf": {
+  "total_ms": 348,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_2346.pdf": {
+  "total_ms": 360,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20261110-WA0030.jpg": {
+  "total_ms": 13969,
+  "llm_ms": 9896
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/photo_7.png": {
+  "total_ms": 21612,
+  "llm_ms": 18545
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/b51ae56d.pdf": {
+  "total_ms": 90,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_6924.pdf": {
+  "total_ms": 118,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260907-WA0436.jpg": {
+  "total_ms": 4075,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20210414-WA0164.jpg": {
+  "total_ms": 3129,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20260827_122296.jpg": {
+  "total_ms": 2707,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_5361.pdf": {
+  "total_ms": 655,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20260225_143320.jpg": {
+  "total_ms": 2687,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 11-05-2026 11.19.pdf": {
+  "total_ms": 5012,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (23).pdf": {
+  "total_ms": 301,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_4713.pdf": {
+  "total_ms": 5785,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (24).pdf": {
+  "total_ms": 228,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2019-01-01.pdf": {
+  "total_ms": 86,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260110-WA0178.jpg": {
+  "total_ms": 4624,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (2).pdf": {
+  "total_ms": 799,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (26).pdf": {
+  "total_ms": 141,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (26).pdf": {
+  "total_ms": 221,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260604-WA0163.jpg": {
+  "total_ms": 2628,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 27.pdf": {
+  "total_ms": 19083,
+  "llm_ms": 15214
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (3).pdf": {
+  "total_ms": 93,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/photo_18.png": {
+  "total_ms": 3423,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_1056.pdf": {
+  "total_ms": 507,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2025-06-29.pdf": {
+  "total_ms": 223,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 3.pdf": {
+  "total_ms": 4767,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/scan_7322.pdf": {
+  "total_ms": 19238,
+  "llm_ms": 14154
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_18.png": {
+  "total_ms": 3935,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/217d4415.pdf": {
+  "total_ms": 22673,
+  "llm_ms": 22472
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_27.png": {
+  "total_ms": 2368,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_3893.pdf": {
+  "total_ms": 109,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-07-04.pdf": {
+  "total_ms": 373,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (26).pdf": {
+  "total_ms": 6453,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/4fb808e0.pdf": {
+  "total_ms": 442,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/fbe57422.pdf": {
+  "total_ms": 319,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_2633.pdf": {
+  "total_ms": 282,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260702-WA0327.jpg": {
+  "total_ms": 2369,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 11-06-2019 18.33.pdf": {
+  "total_ms": 4653,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-04-26 at 10.24.54.png": {
+  "total_ms": 2367,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260216-WA0227.jpg": {
+  "total_ms": 3110,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_9381.pdf": {
+  "total_ms": 3179,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20261003-WA0780.jpg": {
+  "total_ms": 3093,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_5499.jpg": {
+  "total_ms": 2340,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2026-02-14 at 13.53.48.png": {
+  "total_ms": 2705,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/be841ff1.pdf": {
+  "total_ms": 400,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_1804.pdf": {
+  "total_ms": 11152,
+  "llm_ms": 5497
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-10-02 at 22.16.28.png": {
+  "total_ms": 2999,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2025-06-21.pdf": {
+  "total_ms": 212,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (6).pdf": {
+  "total_ms": 163,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (20).pdf": {
+  "total_ms": 856,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/photo_5.png": {
+  "total_ms": 2079,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/24dff1e9.pdf": {
+  "total_ms": 218,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/4ef2bcb8.pdf": {
+  "total_ms": 408,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260408-WA0109.jpg": {
+  "total_ms": 3316,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260427-WA0220.jpg": {
+  "total_ms": 2735,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_6043.jpg": {
+  "total_ms": 2577,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/scan_2564.pdf": {
+  "total_ms": 5526,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_4143.pdf": {
+  "total_ms": 78,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/scan_1051.pdf": {
+  "total_ms": 4489,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 04-01-2025 17.48.pdf": {
+  "total_ms": 3037,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20261029-WA0435.jpg": {
+  "total_ms": 2740,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-02-04.pdf": {
+  "total_ms": 353,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_7374.pdf": {
+  "total_ms": 137,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_0138.jpg": {
+  "total_ms": 3425,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_4108.pdf": {
+  "total_ms": 415,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (5).pdf": {
+  "total_ms": 87,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_3556.pdf": {
+  "total_ms": 75,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 16.pdf": {
+  "total_ms": 6504,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2026-03-10 at 22.49.37.png": {
+  "total_ms": 3346,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2025-08-01 at 14.52.59.png": {
+  "total_ms": 2797,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260102-WA0326.jpg": {
+  "total_ms": 3651,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20240109-WA0538.jpg": {
+  "total_ms": 9101,
+  "llm_ms": 6008
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20261107-WA0971.jpg": {
+  "total_ms": 3325,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_16.png": {
+  "total_ms": 2493,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (22).pdf": {
+  "total_ms": 218,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/9c5e2a7b.pdf": {
+  "total_ms": 124,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20250317-WA0352.jpg": {
+  "total_ms": 3303,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-02-26 at 15.59.29.png": {
+  "total_ms": 2703,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 01-01-2019 21.17.pdf": {
+  "total_ms": 3769,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_7547.pdf": {
+  "total_ms": 724,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260714-WA0980.jpg": {
+  "total_ms": 2905,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (17).pdf": {
+  "total_ms": 425,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_249.pdf": {
+  "total_ms": 178,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_8008.pdf": {
+  "total_ms": 96,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_4500.pdf": {
+  "total_ms": 701,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2021-10-12 at 12.10.56.png": {
+  "total_ms": 3601,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/caf99ac0.pdf": {
+  "total_ms": 88,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-07-02.pdf": {
+  "total_ms": 132,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (14).pdf": {
+  "total_ms": 354,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2026-02-03 at 14.28.35.png": {
+  "total_ms": 2610,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (25).pdf": {
+  "total_ms": 113,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_6923.jpg": {
+  "total_ms": 1867,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 05-03-2026 19.48.pdf": {
+  "total_ms": 5328,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2025-07-10.pdf": {
+  "total_ms": 12340,
+  "llm_ms": 12244
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (29).pdf": {
+  "total_ms": 169,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_5033.jpg": {
+  "total_ms": 4397,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 01-07-2024 11.15.pdf": {
+  "total_ms": 4780,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20260516_150553.jpg": {
+  "total_ms": 3664,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_29.png": {
+  "total_ms": 3701,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260624-WA0572.jpg": {
+  "total_ms": 3128,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-09-21.pdf": {
+  "total_ms": 226,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2021-02-24.pdf": {
+  "total_ms": 100,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (7).pdf": {
+  "total_ms": 360,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/IMG_1906.jpg": {
+  "total_ms": 3639,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_3957.pdf": {
+  "total_ms": 89,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (14).pdf": {
+  "total_ms": 4528,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/df728af3.pdf": {
+  "total_ms": 94,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260219-WA0462.jpg": {
+  "total_ms": 2503,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260515-WA0708.jpg": {
+  "total_ms": 2603,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/f0cb14c4.pdf": {
+  "total_ms": 103,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_6636.pdf": {
+  "total_ms": 567,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-10-19.pdf": {
+  "total_ms": 374,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_3520.pdf": {
+  "total_ms": 692,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2026-01-23 at 19.12.43.png": {
+  "total_ms": 3196,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260114-WA0256.jpg": {
+  "total_ms": 3098,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-03-02.pdf": {
+  "total_ms": 309,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (30).pdf": {
+  "total_ms": 101,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_6839.jpg": {
+  "total_ms": 2687,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_2863.pdf": {
+  "total_ms": 173,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_2568.jpg": {
+  "total_ms": 2521,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (27).pdf": {
+  "total_ms": 451,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Scan 4.pdf": {
+  "total_ms": 4645,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 9.pdf": {
+  "total_ms": 22865,
+  "llm_ms": 17641
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20251014_95671.jpg": {
+  "total_ms": 2875,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (2).pdf": {
+  "total_ms": 559,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (5).pdf": {
+  "total_ms": 101,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20260416_176795.jpg": {
+  "total_ms": 2859,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20240220_163322.jpg": {
+  "total_ms": 3642,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/c2ef5ebf.pdf": {
+  "total_ms": 147,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (7).pdf": {
+  "total_ms": 7834,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/IMG_4724.jpg": {
+  "total_ms": 2587,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/af0e1c1a.pdf": {
+  "total_ms": 397,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/IMG_3154.jpg": {
+  "total_ms": 2725,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Scan 13.pdf": {
+  "total_ms": 23886,
+  "llm_ms": 19066
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_0640.jpg": {
+  "total_ms": 3825,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 12-01-2025 8.42.pdf": {
+  "total_ms": 5607,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (25).pdf": {
+  "total_ms": 352,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Screenshot 2026-09-13 at 18.59.10.png": {
+  "total_ms": 4099,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_4104.pdf": {
+  "total_ms": 6256,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/87fbbfda.pdf": {
+  "total_ms": 141,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_3217.jpg": {
+  "total_ms": 3313,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (3).pdf": {
+  "total_ms": 349,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_5324.pdf": {
+  "total_ms": 200,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2024-05-02 at 15.15.44.png": {
+  "total_ms": 10320,
+  "llm_ms": 7197
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 19.pdf": {
+  "total_ms": 3971,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (22).pdf": {
+  "total_ms": 82,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (19).pdf": {
+  "total_ms": 328,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/d3b46165.pdf": {
+  "total_ms": 713,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20260825_174690.jpg": {
+  "total_ms": 3218,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-07-02.pdf": {
+  "total_ms": 431,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260421-WA0984.jpg": {
+  "total_ms": 4778,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2026-06-04.pdf": {
+  "total_ms": 361,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (17).pdf": {
+  "total_ms": 16980,
+  "llm_ms": 16811
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20220902-WA0794.jpg": {
+  "total_ms": 2677,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Screenshot 2026-07-15 at 22.19.58.png": {
+  "total_ms": 2287,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2026-08-26 at 15.31.43.png": {
+  "total_ms": 3163,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20251105-WA0365.jpg": {
+  "total_ms": 3370,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (20).pdf": {
+  "total_ms": 3612,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Screenshot 2026-04-16 at 9.53.36.png": {
+  "total_ms": 2911,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_10.png": {
+  "total_ms": 2764,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_2813.jpg": {
+  "total_ms": 2451,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-05-01.pdf": {
+  "total_ms": 202,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_702.pdf": {
+  "total_ms": 116,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260928-WA0520.jpg": {
+  "total_ms": 2197,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260612-WA0839.jpg": {
+  "total_ms": 2507,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (4).pdf": {
+  "total_ms": 192,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2026-04-03.pdf": {
+  "total_ms": 370,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260806-WA0717.jpg": {
+  "total_ms": 4682,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20200331-WA0309.jpg": {
+  "total_ms": 2909,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_5800.pdf": {
+  "total_ms": 153,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2026-03-02.pdf": {
+  "total_ms": 803,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/IMG-20260126-WA0001.jpg": {
+  "total_ms": 4,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/file_1056.pdf": {
+  "total_ms": 2,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/file_7374.pdf": {
+  "total_ms": 3,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/CamScanner 01-01-2019 21.17.pdf": {
+  "total_ms": 8,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/file_4500.pdf": {
+  "total_ms": 3,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/PXL_20240220_163322.jpg": {
+  "total_ms": 3,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 13.pdf": {
+  "total_ms": 3645,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (14).pdf": {
+  "total_ms": 357,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_8661.pdf": {
+  "total_ms": 17589,
+  "llm_ms": 17228
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_7810.pdf": {
+  "total_ms": 638,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/eae468fa.pdf": {
+  "total_ms": 673,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/f8f8438d.pdf": {
+  "total_ms": 22530,
+  "llm_ms": 22189
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (18).pdf": {
+  "total_ms": 10358,
+  "llm_ms": 10160
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (15).pdf": {
+  "total_ms": 1121,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (26).pdf": {
+  "total_ms": 224,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/9b50afba.pdf": {
+  "total_ms": 397,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (2).pdf": {
+  "total_ms": 745,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-01-20.pdf": {
+  "total_ms": 229,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 01-01-2019 20.24.pdf": {
+  "total_ms": 7316,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190101-WA0360.jpg": {
+  "total_ms": 4637,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/f4126893.pdf": {
+  "total_ms": 206,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190103-WA0286.jpg": {
+  "total_ms": 26021,
+  "llm_ms": 19319
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20240302-WA0497.jpg": {
+  "total_ms": 3347,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20250115-WA0576.jpg": {
+  "total_ms": 2559,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2025-07-01.pdf": {
+  "total_ms": 261,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/photo_19.png": {
+  "total_ms": 3599,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (7).pdf": {
+  "total_ms": 585,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (17).pdf": {
+  "total_ms": 643,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Scan 24.pdf": {
+  "total_ms": 3789,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2019-01-01.pdf": {
+  "total_ms": 201,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (29).pdf": {
+  "total_ms": 4611,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (7).pdf": {
+  "total_ms": 565,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (12).pdf": {
+  "total_ms": 556,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (23).pdf": {
+  "total_ms": 685,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/scan_7832.pdf": {
+  "total_ms": 5418,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_7377.jpg": {
+  "total_ms": 5066,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (5).pdf": {
+  "total_ms": 814,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 6.pdf": {
+  "total_ms": 3999,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20230322-WA0284.jpg": {
+  "total_ms": 4350,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-07-31.pdf": {
+  "total_ms": 35435,
+  "llm_ms": 34887
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/IMG_1841.jpg": {
+  "total_ms": 21373,
+  "llm_ms": 13550
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2026-03-15.pdf": {
+  "total_ms": 309,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/e028a217.pdf": {
+  "total_ms": 495,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2019-01-01 at 16.17.11.png": {
+  "total_ms": 34720,
+  "llm_ms": 25834
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (1).pdf": {
+  "total_ms": 194,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (5).pdf": {
+  "total_ms": 6540,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (10).pdf": {
+  "total_ms": 220,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_1763.pdf": {
+  "total_ms": 132,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/scan_7545.pdf": {
+  "total_ms": 36529,
+  "llm_ms": 24279
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-06-15 at 9.50.59.png": {
+  "total_ms": 9603,
+  "llm_ms": 6527
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 01-01-2019 10.34.pdf": {
+  "total_ms": 43339,
+  "llm_ms": 33443
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 11-01-2026 11.34.pdf": {
+  "total_ms": 6309,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/2eb0807c.pdf": {
+  "total_ms": 37927,
+  "llm_ms": 37015
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20210605-WA0343.jpg": {
+  "total_ms": 2555,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_9832.jpg": {
+  "total_ms": 5064,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_2146.jpg": {
+  "total_ms": 9925,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (10).pdf": {
+  "total_ms": 26612,
+  "llm_ms": 26409
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_3782.pdf": {
+  "total_ms": 542,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20230531-WA0616.jpg": {
+  "total_ms": 5836,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 06-20-2022 20.26.pdf": {
+  "total_ms": 10006,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260528-WA0107.jpg": {
+  "total_ms": 4565,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (19).pdf": {
+  "total_ms": 1013,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190101-WA0938.jpg": {
+  "total_ms": 5973,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/scan_7901.pdf": {
+  "total_ms": 8775,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/download (18).pdf": {
+  "total_ms": 177,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/scan_5048.pdf": {
+  "total_ms": 17168,
+  "llm_ms": 12433
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Scan 2.pdf": {
+  "total_ms": 6966,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/3d01aadb.pdf": {
+  "total_ms": 16425,
+  "llm_ms": 16121
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20220801_161939.jpg": {
+  "total_ms": 3876,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20211205_92000.jpg": {
+  "total_ms": 3413,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 10-31-2026 14.27.pdf": {
+  "total_ms": 7395,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (25).pdf": {
+  "total_ms": 428,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 09-15-2020 13.39.pdf": {
+  "total_ms": 4921,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 09-15-2026 17.24.pdf": {
+  "total_ms": 6961,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (11).pdf": {
+  "total_ms": 7935,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/e1f8cc35.pdf": {
+  "total_ms": 37870,
+  "llm_ms": 36908
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-11-16 at 8.19.50.png": {
+  "total_ms": 31172,
+  "llm_ms": 22172
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20190101_205924.jpg": {
+  "total_ms": 3958,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (11).pdf": {
+  "total_ms": 4174,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_5443.pdf": {
+  "total_ms": 263,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (27).pdf": {
+  "total_ms": 14208,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/4644ae55.pdf": {
+  "total_ms": 210,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190702-WA0436.jpg": {
+  "total_ms": 30296,
+  "llm_ms": 24786
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (3).pdf": {
+  "total_ms": 36155,
+  "llm_ms": 26438
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 21.pdf": {
+  "total_ms": 4531,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (12).pdf": {
+  "total_ms": 8415,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_8915.pdf": {
+  "total_ms": 790,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20200418_128682.jpg": {
+  "total_ms": 40624,
+  "llm_ms": 36058
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260816-WA0253.jpg": {
+  "total_ms": 34467,
+  "llm_ms": 29412
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 4.pdf": {
+  "total_ms": 5094,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20220702-WA0039.jpg": {
+  "total_ms": 11284,
+  "llm_ms": 5364
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/IMG_9878.jpg": {
+  "total_ms": 25638,
+  "llm_ms": 21528
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2025-09-10.pdf": {
+  "total_ms": 379,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (27).pdf": {
+  "total_ms": 225,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20241201_124648.jpg": {
+  "total_ms": 5145,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/scan_9950.pdf": {
+  "total_ms": 5204,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_4967.jpg": {
+  "total_ms": 3853,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (15).pdf": {
+  "total_ms": 429,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260805-WA0718.jpg": {
+  "total_ms": 6535,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260518-WA0729.jpg": {
+  "total_ms": 4135,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260803-WA0647.jpg": {
+  "total_ms": 18022,
+  "llm_ms": 14804
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/355eff20.pdf": {
+  "total_ms": 234,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 2.pdf": {
+  "total_ms": 8754,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (1).pdf": {
+  "total_ms": 136,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190104-WA0408.jpg": {
+  "total_ms": 4375,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 04-01-2022 10.33.pdf": {
+  "total_ms": 5496,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/photo_25.png": {
+  "total_ms": 4611,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2019-01-01.pdf": {
+  "total_ms": 337,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 07-01-2020 16.21.pdf": {
+  "total_ms": 5353,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20190101_96194.jpg": {
+  "total_ms": 4687,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (20).pdf": {
+  "total_ms": 213,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (24).pdf": {
+  "total_ms": 4744,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/CamScanner 07-09-2026 14.35.pdf": {
+  "total_ms": 14844,
+  "llm_ms": 9999
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/b4245552.pdf": {
+  "total_ms": 156,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190101-WA0956.jpg": {
+  "total_ms": 3937,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/1a297fee.pdf": {
+  "total_ms": 33231,
+  "llm_ms": 32291
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/scan_0770.pdf": {
+  "total_ms": 5696,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_5860.pdf": {
+  "total_ms": 10818,
+  "llm_ms": 10472
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (4).pdf": {
+  "total_ms": 197,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (9).pdf": {
+  "total_ms": 486,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (3).pdf": {
+  "total_ms": 249,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20190705-WA0799.jpg": {
+  "total_ms": 4478,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (28).pdf": {
+  "total_ms": 7408,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-10-31.pdf": {
+  "total_ms": 510,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20240701_205121.jpg": {
+  "total_ms": 4614,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-08-31.pdf": {
+  "total_ms": 459,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Document (28).pdf": {
+  "total_ms": 5175,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/d01f5b02.pdf": {
+  "total_ms": 315,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/IMG_2397.jpg": {
+  "total_ms": 4961,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 22.pdf": {
+  "total_ms": 7316,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Print_2026-06-30.pdf": {
+  "total_ms": 430,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/ac1a1e54.pdf": {
+  "total_ms": 783,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Scan 18.pdf": {
+  "total_ms": 6500,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20230316-WA0902.jpg": {
+  "total_ms": 3808,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20230109-WA0612.jpg": {
+  "total_ms": 2540,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_9173.pdf": {
+  "total_ms": 189,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_6357.pdf": {
+  "total_ms": 146,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/scan_3550.pdf": {
+  "total_ms": 5608,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_833.pdf": {
+  "total_ms": 773,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/PXL_20230701_90922.jpg": {
+  "total_ms": 6550,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20220901-WA0889.jpg": {
+  "total_ms": 4460,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_8424.pdf": {
+  "total_ms": 278,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20250315_125849.jpg": {
+  "total_ms": 12169,
+  "llm_ms": 9007
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 7.pdf": {
+  "total_ms": 4141,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (9).pdf": {
+  "total_ms": 13730,
+  "llm_ms": 13360
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 01-01-2019 17.12.pdf": {
+  "total_ms": 4173,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2025-08-04 at 21.12.47.png": {
+  "total_ms": 6568,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 02-20-2023 17.35.pdf": {
+  "total_ms": 6335,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20260118-WA0819.jpg": {
+  "total_ms": 3313,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (10).pdf": {
+  "total_ms": 179,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Scan 25.pdf": {
+  "total_ms": 11772,
+  "llm_ms": 5078
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/photo_14.png": {
+  "total_ms": 21679,
+  "llm_ms": 15813
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20230701_98693.jpg": {
+  "total_ms": 5866,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/fd279634.pdf": {
+  "total_ms": 369,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_9034.pdf": {
+  "total_ms": 448,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20240723-WA0393.jpg": {
+  "total_ms": 33806,
+  "llm_ms": 27783
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 07-01-2026 16.57.pdf": {
+  "total_ms": 4899,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/CamScanner 01-01-2019 11.21.pdf": {
+  "total_ms": 4618,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (23).pdf": {
+  "total_ms": 7906,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (2).pdf": {
+  "total_ms": 766,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/photo_23.png": {
+  "total_ms": 8937,
+  "llm_ms": 6257
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_6938.pdf": {
+  "total_ms": 397,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_2271.pdf": {
+  "total_ms": 5267,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Scan 4.pdf": {
+  "total_ms": 7955,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (21).pdf": {
+  "total_ms": 201,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/photo_29.png": {
+  "total_ms": 2967,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2025-03-15.pdf": {
+  "total_ms": 165,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/WhatsApp Images/IMG-20250725-WA0246.jpg": {
+  "total_ms": 5438,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (21).pdf": {
+  "total_ms": 290,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Document (30).pdf": {
+  "total_ms": 212,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_4602.pdf": {
+  "total_ms": 355,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/download (30).pdf": {
+  "total_ms": 9366,
+  "llm_ms": 9178
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/photo_25.png": {
+  "total_ms": 5337,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_7103.pdf": {
+  "total_ms": 12174,
+  "llm_ms": 11859
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_1529.pdf": {
+  "total_ms": 6161,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/CamScanner 01-01-2019 17.15.pdf": {
+  "total_ms": 6014,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_6715.pdf": {
+  "total_ms": 141,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2026-02-06.pdf": {
+  "total_ms": 19187,
+  "llm_ms": 19061
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (17).pdf": {
+  "total_ms": 5977,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/download (11).pdf": {
+  "total_ms": 445,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Document (6).pdf": {
+  "total_ms": 5021,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/PXL_20240222_121865.jpg": {
+  "total_ms": 17739,
+  "llm_ms": 11387
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/file_6074.pdf": {
+  "total_ms": 439,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2023-06-20 at 15.16.22.png": {
+  "total_ms": 28610,
+  "llm_ms": 22958
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_0770.pdf": {
+  "total_ms": 5170,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/file_3347.pdf": {
+  "total_ms": 51831,
+  "llm_ms": 50238
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/a7de44d6.pdf": {
+  "total_ms": 154,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_81.pdf": {
+  "total_ms": 206,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Print_2021-03-15.pdf": {
+  "total_ms": 168,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/scan_4283.pdf": {
+  "total_ms": 6050,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-05-12.pdf": {
+  "total_ms": 8004,
+  "llm_ms": 7909
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/Screenshot 2022-07-20 at 11.30.33.png": {
+  "total_ms": 4624,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/Screenshot 2026-07-01 at 18.21.33.png": {
+  "total_ms": 3693,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Desktop/Print_2026-02-20.pdf": {
+  "total_ms": 235,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Downloads/file_4258.pdf": {
+  "total_ms": 8820,
+  "llm_ms": 8586
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Documents/old/PXL_20260831_214817.jpg": {
+  "total_ms": 25498,
+  "llm_ms": 18483
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/Document (12).pdf": {
+  "total_ms": 5,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/Document (27).pdf": {
+  "total_ms": 10,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/CamScanner 07-01-2026 16.57.pdf": {
+  "total_ms": 8,
+  "llm_ms": 0
+ },
+ "/home/wajih/codebases/tat/sniff/data/synth/out/test/Work/Backup/file_6074.pdf": {
+  "total_ms": 5,
+  "llm_ms": 0
+ }
+}

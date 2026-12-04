@@ -1,0 +1,16 @@
+{
+  "component": "ocr_hard",
+  "n": 135,
+  "rows": [
+    {
+      "system": "RapidOCR (PaddleOCR models)",
+      "CER": 0.3799311007087073
+    }
+  ],
+  "latency_ms": {
+    "p50": 1942,
+    "p95": 4086
+  },
+  "failures": 109,
+  "updated": "2026-12-03T23:29:43"
+}
