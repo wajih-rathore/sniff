@@ -1618,6 +1618,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "google-api-python-client" },
     { name = "google-auth-oauthlib" },
+    { name = "httpx" },
     { name = "keyring" },
     { name = "mcp" },
     { name = "openai" },
@@ -1635,7 +1636,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "faker" },
-    { name = "httpx" },
     { name = "pillow" },
     { name = "pytesseract" },
     { name = "pytest" },
@@ -1648,6 +1648,7 @@ requires-dist = [
     { name = "fastapi" },
     { name = "google-api-python-client" },
     { name = "google-auth-oauthlib" },
+    { name = "httpx" },
     { name = "keyring", specifier = ">=25.7.0" },
     { name = "mcp" },
     { name = "openai" },
@@ -1664,7 +1665,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "faker" },
-    { name = "httpx" },
     { name = "pillow" },
     { name = "pytesseract" },
     { name = "pytest" },
