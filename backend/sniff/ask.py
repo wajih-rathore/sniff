@@ -308,6 +308,10 @@ def names(conn: sqlite3.Connection, question: str) -> dict | None:
             best[role] = (score, texts | {text}, types | {row["doc_type"]})
     if any(len(texts) > 1 for _, texts, _ in best.values()):
         return None
+    # a person's name that a misread document also stored as a company (a letter typed as a receipt, its writer taken
+    # for the shop) names the person: as a company filter too it would hide every document of theirs
+    if "holder" in best and "provider" in best and set(next(iter(best["provider"][1])).split()) <= set(next(iter(best["holder"][1])).split()):
+        del best["provider"]
     out = {role: next(iter(texts)) for role, (_, texts, _) in best.items()}
     out["types"] = set().union(*(types for _, _, types in best.values())) if best else set()
     if "holder" not in out:  # "Sara's passport": a name the index does not have still filters (to nothing)
