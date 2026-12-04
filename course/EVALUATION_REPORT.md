@@ -47,27 +47,33 @@ exact copy in `Backup\`, the October bill again as a phone photo, a second ID ca
 dates, a DOCX offer letter, a PPTX certificate, three real receipts), starts a back end with an empty data folder and
 runs every use case against it, checking answers against `truth.json`.
 
-Run of 3 Dec on the current code, model on (VM; `eval/results/acceptance.json`). Each check compares against
-`truth.json`:
+Run on the final code after the usability fixes, model on (VM, 4 Dec 00:14 to 00:39;
+`eval/results/after-fixes/acceptance.json`), with the run of 3 Dec morning (`eval/results/acceptance.json`) in
+brackets. Each check compares against `truth.json`:
 
 | Step | Checks passed | Detail |
 |---|---|---|
-| Index | all 82 files findable | first file findable after 2.96 s (27 Nov: 53.5 s); all 82 findable after 272 s, all facts after 368 s |
-| Search | 25 of 27 queries | right file in the top 5; p50 31.9 ms, p95 43.2 ms; 133 of 135 calls under the 100 ms target |
-| Types and facts | 81 documents | type accuracy 1.000, field accuracy 0.948; no value stored for a field the document does not have |
-| Reminders | 4 of 4 | Upcoming has every expected date once, none extra; the conflicting ID card is flagged; the .ics has its two alarms |
-| Overview | 9 of 10 | counts, types, exact copies, near-duplicates, expiring, conflicts and errors right; 5 documents miss a required field (expected 0) |
-| Ask | 22 of 30 | totals 5/5, expiry windows 5/5, single facts 4/5, "my gas bill" 4/5, written answers 4/5, **conflicts 0/5** |
-| MCP | 6 of 7 | refused while off, allow-list, text only for full types, hidden types withheld, right answer, ID numbers masked; 13 of 19 calls logged |
-| Change detection | 6 of 6 kinds | new, edited, renamed, copied and deleted files picked up in 2.2 to 4.2 s (5 runs each) |
-| Bad input | 5 of 6 | corrupt, empty and password-protected PDFs recorded as errors; a large PDF indexed; an .xlsx ignored. The locked file is a Windows case; on Linux an unreadable stand-in was indexed instead of reported, to re-check on Windows |
+| Index | all 82 files findable | first file findable after 4.18 s (2.96 s; 27 Nov: 53.5 s); all 82 findable after 233 s (272 s), all facts after 252 s (368 s) |
+| Search | 26 of 27 queries (25) | right file in the top 5; p50 54 ms, p95 67 ms (32, 43 ms); 131 of 135 calls under the 100 ms target |
+| Types and facts | 81 documents | type accuracy 0.988 (1.000), field accuracy 0.982 (0.948), verified precision 0.995 (0.988); no value stored for a field the document does not have |
+| Reminders | 4 of 4 (4) | Upcoming has every expected date once, none extra; the conflicting ID card is flagged; the .ics has its two alarms |
+| Overview | 8 of 10 (9) | a job-application letter typed as a receipt by the model (expected `other`); 3 documents miss a required field (5; expected 0) |
+| Ask | 29 of 30 (22) | totals 5/5, expiry windows 5/5, single facts 5/5, "my gas bill" 5/5, **conflicts 5/5** (0/5), written answers 4/5 |
+| MCP | 6 of 7 (6) | refused while off, allow-list, text only for full types, hidden types withheld, right answer, ID numbers masked; 13 of 19 calls logged |
+| Change detection | 6 of 6 kinds (6) | new, edited, renamed, copied and deleted files picked up in 2.3 to 2.4 s (p50, 5 runs each) |
+| Bad input | 6 of 6 (5) | corrupt, empty and password-protected PDFs recorded as errors; a large PDF indexed; an .xlsx ignored; an unreadable file now recorded as an error |
 
-**Pass rate: 77 of 90 checks (86%)** over search queries, reminders, overview, questions, MCP, change detection and
-bad input (25+4+9+22+6+6+5 of 27+4+10+30+7+6+6); indexing and facts are measured as rates in the table.
+**Pass rate: 85 of 90 checks (94%)**, from 77 of 90 (86%), over search queries, reminders, overview, questions, MCP,
+change detection and bad input (26+4+8+29+6+6+6 of 27+4+10+30+7+6+6); indexing and facts are measured as rates.
+Three fixes came from this run itself, so the ask and MCP rows are not independent of it: a person's name that a
+misread document had stored as a shop name hid all of that person's documents (the five conflicts and two single
+facts), and the word "need" matched the shop "Daily Needs Mart". The remaining failures: the letter typed as a receipt,
+missing required fields, the tenancy notice question read as the end date, and 6 agent calls not logged.
 
-Against the performance targets in `docs/TESTING.md`: search under 100 ms passes; a fact answer within 2 s passes
-(p95 0.08 s); a new file findable within 2 s narrowly fails (about 2.5 s); the first word of a written answer within 3 s
-fails (p95 48.7 s on a shared CPU).
+Against the performance targets in `docs/TESTING.md`: search under 100 ms passes (p95 67 ms); a fact answer within
+2 s passes (p95 0.07 s); a new file findable within 2 s narrowly fails (about 2.4 s); the first word of a written
+answer within 3 s fails (p50 28 s, p95 84 s here, with two other evaluation runs sharing the chat model). Memory while
+answering: 175 MB for the back end and the embedding server.
 
 The first run (27 Nov, installed Windows build of 25 Nov) is in `docs/TESTING.md`. It passed the search speed and
 memory targets and failed on speed with the model on, router mistakes, a near-duplicate counted twice, and a locked file
