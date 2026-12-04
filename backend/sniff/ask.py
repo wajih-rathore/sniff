@@ -241,7 +241,10 @@ GENERIC = {"ltd", "limited", "pvt", "private", "company", "inc", "the", "and", "
            "university", "college", "institute", "school", "academy", "supply", "electric", "electricity", "gas", "internet", "water"}
 MONTHS = r"january|february|march|april|may(?=\s+\d{4})|june|july|august|september|october|november|december"
 BILL_OF = rf"\b(?:{MONTHS})(?:\s+\d{{4}})?\s+(?:[a-z]+\s+){{0,3}}bills?\b|\bbills?\s+(?:for|of)\s+(?:{MONTHS})"
-NOT_NAMES = STOP | {"today", "there", "here", "let", "everyone", "anyone", "somebody"}
+NOT_NAMES = STOP | {"today", "there", "here", "let", "everyone", "anyone", "somebody",
+                    # words of the question itself, which would otherwise match a name that starts with them ("Daily Needs Mart")
+                    "need", "needs", "want", "pay", "paid", "owe", "owed", "still", "have", "has", "had", "was", "were", "will",
+                    "can", "could", "should", "would", "show", "find", "tell", "give", "get", "got", "know", "you", "your", "mine"}
 
 
 def _plus_months(d: date, n: int) -> date:
