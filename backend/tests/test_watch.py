@@ -167,3 +167,8 @@ def test_suggested_folders_are_the_usual_places_not_watched_yet(tmp_path, monkey
     got = TestClient(api.app).get("/folders/suggest").json()
     assert got == [{"name": "Documents", "path": str(tmp_path / "Documents"), "files": 2, "seconds": 10},
                    {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop"), "files": 0, "seconds": 0}]
+
+
+def test_a_missing_folder_is_explained_in_plain_words(tmp_path):
+    r = TestClient(api.app).post("/watch", json={"folder": str(tmp_path / "Scanz")})
+    assert r.status_code == 400 and r.json()["detail"].startswith(f"There is no folder at {tmp_path / 'Scanz'}. Check the path")

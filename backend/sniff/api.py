@@ -118,11 +118,14 @@ class FactEdit(BaseModel):
     value: str  # as the user types it, e.g. "12/03/2026" or "Rs. 4,320"
 
 
+NO_FOLDER = "There is no folder at {folder}. Check the path, or choose one of the suggested folders."
+
+
 @app.post("/index")
 def index(req: IndexReq):
     folder = Path(req.folder).expanduser()
     if not folder.is_dir():
-        raise HTTPException(400, f"Folder not found: {folder}")
+        raise HTTPException(400, NO_FOLDER.format(folder=folder))
     if STATUS.get("indexing"):  # another /index request; a watcher scan does not count, /index waits for it
         raise HTTPException(409, "Indexing is already running")
     STATUS.update(indexing=True, running=True)
@@ -192,7 +195,7 @@ def watch_list():
 def watch_add(req: WatchReq):
     folder = Path(req.folder).expanduser()
     if not folder.is_dir():
-        raise HTTPException(400, f"Folder not found: {folder}")
+        raise HTTPException(400, NO_FOLDER.format(folder=folder))
     WATCHER.add(folder)
     return watch_list()
 
