@@ -26,6 +26,7 @@ from . import server
 
 TIMEOUT = 30.0
 LOCAL_TIMEOUT = 60.0  # this laptop's model answers slowly, but a minute of silence means it is stuck: no retries, say so
+WHOLE_REPLY = 180.0  # this laptop, a call that is not streamed (reading facts, the question router)
 GROQ_LIMIT = "Groq's free limit is used up for now. Try again in a minute."
 
 
@@ -48,7 +49,9 @@ class Local:
 
     def chat(self, messages: list[dict], **kw) -> tuple[str, tuple | None]:
         with server.using():  # starts the chat server if it is not running
-            r = client().chat.completions.create(model=config.LLM_MODEL, messages=messages, temperature=0, **kw)
+            # not streamed: nothing arrives until the whole reply is written, and reading a long document on a slow
+            # laptop (about 45 tokens a second) takes longer than the 60 s a streamed answer may stay silent
+            r = client().chat.completions.create(model=config.LLM_MODEL, messages=messages, temperature=0, **{"timeout": WHOLE_REPLY, **kw})
         return r.choices[0].message.content or "", _tokens(r.usage, "prompt_tokens", "completion_tokens")
 
     def stream(self, messages: list[dict], **kw):
@@ -243,7 +246,7 @@ def check() -> dict:
     """A one-token call to the saved provider: {"ok": True}, or {"ok": False, "error": a plain reason}."""
     p = provider()
     try:
-        chat([{"role": "user", "content": "Reply with OK."}], p=p, max_tokens=1)
+        chat([{"role": "user", "content": "Reply with OK."}], p=p, max_tokens=1, timeout=LOCAL_TIMEOUT)
         return {"ok": True}
     except Exception as e:
         return {"ok": False, "error": plain(e, p)}

@@ -124,3 +124,19 @@ def test_this_laptop_needs_the_program_and_the_model(llama_exe):
     llama_exe.touch()
     s = c.get("/ai/settings").json()
     assert s["local_available"] is True and s["local_problem"] is None
+
+
+def test_a_call_that_is_not_streamed_may_take_three_minutes(monkeypatch):
+    # reading a long document's facts writes the whole reply before sending a byte; the AI Test keeps the 60 s limit
+    import contextlib
+    from types import SimpleNamespace
+    seen = []
+    def create(**kw):
+        seen.append(kw["timeout"])
+        raise RuntimeError
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    monkeypatch.setattr(llm.server, "using", contextlib.nullcontext)
+    for kw in ({}, {"timeout": llm.LOCAL_TIMEOUT}):
+        with contextlib.suppress(RuntimeError):
+            llm.Local().chat([{"role": "user", "content": "x"}], **kw)
+    assert seen == [llm.WHOLE_REPLY, llm.LOCAL_TIMEOUT]
