@@ -65,13 +65,13 @@ def api(method, path, body=None, timeout=30):
     """(status, parsed json or text, seconds)"""
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Content-Type": "application/json"})
-    t = time.monotonic()
+    t = time.perf_counter()  # Windows monotonic() ticks every 15.6 ms
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             raw, status = r.read().decode("utf-8", "replace"), r.status
     except urllib.error.HTTPError as e:
         raw, status = e.read().decode("utf-8", "replace"), e.code
-    dt = time.monotonic() - t
+    dt = time.perf_counter() - t
     try:
         return status, json.loads(raw), dt
     except ValueError:
