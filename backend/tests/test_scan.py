@@ -102,11 +102,12 @@ def test_files_without_ocr_are_read_first(conn, tmp_path, monkeypatch):
         doc.new_page().insert_text((50, 50), "Electricity bill for March. Amount due 1200.")
         doc.save(tmp_path / "b_text.pdf")
     Image.new("RGB", (60, 40), "white").save(tmp_path / "c_photo.png")
+    os.utime(tmp_path / "a_scan.pdf", (0, 1e9))  # older than the photo, still read before it: a scan is a document
     (tmp_path / "d_notes.txt").write_text("Lecture notes on attention.")
     order = []
     monkeypatch.setattr(readers, "read_layout", lambda p: order.append(p.name) or ([(1, p.name)], {}))
     assert scan.scan(conn, tmp_path)["indexed"] == 4
-    assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and set(order[2:]) == {"a_scan.pdf", "c_photo.png"}
+    assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and order[2:] == ["a_scan.pdf", "c_photo.png"]
 
 
 def test_newest_files_are_read_first(conn, tmp_path, monkeypatch):

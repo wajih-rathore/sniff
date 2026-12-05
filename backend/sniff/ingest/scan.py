@@ -62,9 +62,9 @@ def _scan(conn, folder, ai, status) -> dict:
         todo.append(p)
         mtime[p] = st.st_mtime
     slow = {p: readers.needs_ocr(p) for p in todo}
-    # files without OCR first, so most of a new folder is searchable within minutes; newest first within each, as the
-    # files someone looks for soonest are usually the recent ones
-    todo.sort(key=lambda p: (slow[p], -mtime[p]))
+    # files without OCR first, so most of a new folder is searchable within minutes; then scanned PDFs, then pictures,
+    # which are often photos with no document in them. Newest first within each: recent files are looked for soonest
+    todo.sort(key=lambda p: (slow[p] + (slow[p] and p.suffix.lower() in readers.IMAGES), -mtime[p]))
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
     # unseen: files not in the index yet, so a progress bar knows how many there are before they are read
