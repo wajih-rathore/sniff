@@ -22,13 +22,17 @@ def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid", 
     by its name (scan.add_name); False for passages an answer is written from."""
     scores: dict[int, float] = {}
     if mode in ("hybrid", "bm25") and (match := fts_query(q)):
+        words = set(re.findall(r"\w+", q.lower())) - STOP
         for table in ["chunks_fts"] + ["names_fts"] * names:  # file names rank on their own, then join the fusion
             rows = conn.execute(
-                f"SELECT rowid AS id FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table}) LIMIT ?",
+                f"SELECT rowid AS id, text FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table}) LIMIT ?",
                 (match, CANDIDATES),
             ).fetchall()
             for rank, r in enumerate(rows):
-                scores[r["id"]] = scores.get(r["id"], 0) + 1 / (RRF_K + rank)
+                # a name holding every word of the query is what someone typing a file name wants: it counts double.
+                # Always doubling names put dates and "scan" in names above page text (search eval R@5 0.833 -> 0.817)
+                w = 2 if table == "names_fts" and words <= set(re.findall(r"\w+", r["text"].lower())) else 1
+                scores[r["id"]] = scores.get(r["id"], 0) + w / (RRF_K + rank)
     if mode in ("hybrid", "vector"):
         rows = conn.execute(
             "SELECT chunk_id AS id FROM chunk_vec WHERE embedding MATCH ? AND k = ? ORDER BY distance",

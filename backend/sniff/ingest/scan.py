@@ -182,22 +182,16 @@ def _retry_later(folder: Path, ai: bool) -> None:
     t.start()
 
 
-# words cameras, scanners, phones and browsers put in file names: they say nothing about the document
-NAME_NOISE = {"img", "image", "images", "dsc", "pxl", "mvimg", "photo", "photos", "pic", "screenshot", "screen", "shot",
-              "scan", "scanned", "scanner", "camscanner", "document", "documents", "doc", "docs", "download", "downloads",
-              "file", "files", "print", "copy", "new", "final", "untitled", "whatsapp", "wa", "at", "page", "version"}
-
-
 def add_name(conn: sqlite3.Connection, file_id: int, path: Path) -> None:
-    """The words of the file's name as a keyword-only chunk (page 0, no vector), so search finds a file by its name,
-    before it is read too. Answers are not written from it (search names=False). camelCase is split ("MetroGasBill"
-    is three words); numbers and NAME_NOISE are left out, as "Print_2026-03-02" or "IMG_3063" would only match dates
-    and counters in questions. An empty chunk matches nothing. Names have their own index (db names_fts); in the page
-    index they cost 0.8 points of R@5 on the search eval, apart they leave it unchanged (0.835)."""
-    words = re.findall(r"[^\W\d_]{2,}", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", path.stem))
+    """The file's name, as typed and with camelCase split ("CamScanner", "Cam Scanner"), and its folder's name
+    ("WhatsApp Images"), as a keyword-only chunk (page 0, no vector): search finds a file by its name before it is
+    read too. Answers are not written from it (search names=False). Names have their own index (db names_fts): in
+    the page index they shifted BM25's statistics and cost 0.8 points of R@5; apart, the search eval moves from 0.835
+    to 0.833 (the folder names), and every one of the 327 test-set file names, typed as a search, finds its file first."""
+    split = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", path.stem)
     conn.execute("DELETE FROM chunks WHERE file_id=? AND page=0", (file_id,))
     conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 0, ?)",
-                 (file_id, " ".join(w for w in words if w.lower() not in NAME_NOISE)))
+                 (file_id, " ".join(dict.fromkeys([path.stem, split, path.parent.name]))))
 
 
 def index_file(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) -> int:

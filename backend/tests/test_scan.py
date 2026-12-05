@@ -211,3 +211,14 @@ def test_reading_waits_while_paused(conn, tmp_path, monkeypatch):
         scan.RESUMED.set()
     t.join(5)
     assert read == ["a.txt"]
+
+
+def test_a_file_name_typed_as_a_search_finds_that_file_first(conn, tmp_path):
+    (tmp_path / "WhatsApp Images").mkdir()
+    (tmp_path / "WhatsApp Images" / "IMG-20260427-WA0220.txt").write_text("Fee voucher, Northfield College, Rs 45,000")
+    (tmp_path / "CamScanner 01-01-2019.txt").write_text("Electricity bill, scanned with a phone app")
+    (tmp_path / "notes.txt").write_text("I scanned the 2019 bill with CamScanner, see the WhatsApp images folder")
+    scan.scan(conn, tmp_path)
+    assert search(conn, "CamScanner 01-01-2019", mode="bm25")[0].name == "CamScanner 01-01-2019.txt"
+    assert search(conn, "IMG-20260427-WA0220", mode="bm25")[0].name == "IMG-20260427-WA0220.txt"
+    assert search(conn, "whatsapp", mode="bm25")[0].name == "IMG-20260427-WA0220.txt"  # by its folder
