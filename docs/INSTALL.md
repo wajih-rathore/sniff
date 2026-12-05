@@ -5,8 +5,8 @@ terminal or a manual model download.
 
 | System | File | Status |
 |---|---|---|
-| Windows 10/11, x64 | `Sniff_0.2.0_x64-setup.exe` | Built by CI; v0.1.0 tested on our laptop |
-| macOS, Apple Silicon | `Sniff_0.2.0_aarch64.dmg` | Built by CI, not run yet |
+| Windows 10/11, x64 | `Sniff_0.2.0_x64-setup.exe` | Tested on our laptop (v0.1.0) and on a GitHub Windows machine: install, first run, search ([results](PLATFORM_TESTS.md)) |
+| macOS, Apple Silicon | `Sniff_0.2.0_aarch64.dmg` | Tested on a GitHub Mac (M1): install, first run, search ([results](PLATFORM_TESTS.md)) |
 | macOS, Intel | `Sniff_0.2.0_x64.dmg` | Built by CI, not run yet |
 | Linux x64, any distribution | `Sniff_0.2.0_amd64.AppImage` | Built by CI, not run yet |
 | Debian, Ubuntu 22.04 or newer | `Sniff_0.2.0_amd64.deb` | Built by CI, not run yet |
