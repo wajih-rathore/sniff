@@ -207,9 +207,16 @@ def mac_diagnostics():
 def launch():
     if MAC:
         p = run(["open", "-a", "Sniff"])
-        R.setdefault("first_run", {})["open_result"] = {"rc": p.returncode, "out": (p.stdout + p.stderr).strip()[-300:]}
+        r = R.setdefault("first_run", {})["open_result"] = {"rc": p.returncode, "out": (p.stdout + p.stderr).strip()[-300:]}
+        if p.returncode:  # shell-copied apps are not in Launch Services yet on a runner (Finder registers a dragged one): register, retry
+            lsr = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+            run([lsr, "-f", "/Applications/Sniff.app"])
+            p = run(["open", "-a", "Sniff"])
+            r["retry_after_lsregister"] = {"rc": p.returncode, "out": (p.stdout + p.stderr).strip()[-300:]}
         return p
     if WIN:
+        # the runner's own console window covers the desktop: minimise it so the screenshots show the app
+        run(["powershell", "-NoProfile", "-Command", "(New-Object -ComObject Shell.Application).MinimizeAll()"])
         return subprocess.Popen([str(app_dir() / "Sniff.exe")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

@@ -119,8 +119,9 @@ jobs:
       - name: Back end, OCR models and the test split
         run: |
           cd backend && uv sync
+          mkdir -p ../models  # fetch_models.py does not create it and then retries for ever
           uv run python ../eval/fetch_models.py ocr-en ocr-en-dict
-          uv run python ../data/synth/generate.py --splits test
+          uv run python ../data/synth/generate.py  # both splits: its self-check fails with --splits test alone
       - name: Windows English OCR language
         if: runner.os == 'Windows'
         continue-on-error: true
