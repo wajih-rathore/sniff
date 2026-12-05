@@ -251,7 +251,7 @@ def test_an_openai_compatible_provider_without_url_or_model_says_so(conn, store)
 
 # ---------- one provider per call chain ----------
 @pytest.fixture
-def local_then_cloud(conn, sent):
+def local_then_cloud(conn, sent, llama_exe):
     """AI is on this laptop's model; the returned function moves it to a cloud provider, as a user could at any moment."""
     config.MODELS_DIR.mkdir()
     (config.MODELS_DIR / server.MODEL_FILE).touch()

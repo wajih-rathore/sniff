@@ -146,9 +146,10 @@ const mockPage = (mark: boolean, ar = .5) => 'data:image/svg+xml,' + encodeURICo
 ${Array.from({ length: Math.floor((1190 * ar - 78) / 60) }, (_, i) => 90 + i * 60).map((y, i) => `<rect x="60" y="${y}" width="${[420, 300, 360, 520, 280, 340, 400, 260][i % 8]}" height="18" rx="4" fill="#d9d6ce"/><rect x="${i % 2 ? 900 : 960}" y="${y}" width="${i % 2 ? 230 : 170}" height="18" rx="4" fill="#d9d6ce"/>`).join('')}
 ${mark ? '<rect x="940" y="380" width="210" height="38" rx="4" fill="rgb(79 70 229 / .16)" stroke="rgb(79 70 229)" stroke-width="3"/>' : ''}</svg>`)
 
-// POST /ask/stream: server-sent events. "token" pieces arrive while a search answer is written, then one "answer".
-async function askStream(question: string, onToken: (text: string) => void): Promise<Answer> {
-  if (MOCK) return (await import('./mock')).mockStream(question, onToken)
+// POST /ask/stream: server-sent events. "reading" says how many documents go to the model, "token" pieces arrive while a
+// search answer is written, then one "answer". An "error" event carries the back end's plain reason.
+async function askStream(question: string, onToken: (text: string) => void, onReading: (documents: number) => void = () => {}): Promise<Answer> {
+  if (MOCK) return (await import('./mock')).mockStream(question, onToken, onReading)
   const r = await fetch(BASE + '/ask/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) })
   if (!r.ok || !r.body) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`)
   const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -163,7 +164,8 @@ async function askStream(question: string, onToken: (text: string) => void): Pro
       buf = buf.slice(end + 2)
       const kind = /^event: (.*)$/m.exec(ev)?.[1]
       const data = JSON.parse(/^data: (.*)$/m.exec(ev)?.[1] ?? 'null')
-      if (kind === 'token') onToken(data)
+      if (kind === 'reading') onReading(data)
+      else if (kind === 'token') onToken(data)
       else if (kind === 'answer') return data as Answer
       else if (kind === 'error') throw new Error(data)
     }

@@ -25,6 +25,15 @@ def no_chat_server(monkeypatch):
     monkeypatch.setattr(server, "ensure", lambda: None)
 
 
+@pytest.fixture
+def llama_exe(tmp_path, monkeypatch):
+    """A llama-server program on disk (an empty file). This laptop's AI needs it and the model file, both."""
+    exe = tmp_path / "llama-server"
+    exe.touch()
+    monkeypatch.setenv("SNIFF_LLAMA_SERVER", str(exe))
+    return exe
+
+
 @pytest.fixture(autouse=True)
 def own_database(tmp_path, monkeypatch):
     """Model calls read the AI settings from the database: never from the developer's own, nor from SNIFF_AI. Whether

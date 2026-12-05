@@ -133,6 +133,8 @@ export default function Launcher() {
   const [stream, setStream] = useState('')
   const [asking, setAsking] = useState(false)
   const [starting, setStarting] = useState(false) // the chat model is loading: the first written answer waits for it
+  const [reading, setReading] = useState(0) // how many documents the model is reading for this answer
+  const [secs, setSecs] = useState(0) // seconds this answer has taken so far
   const [details, setDetails] = useState(false)
   const [xOpen, setXOpen] = useState<Record<string, boolean>>({})
   // review
@@ -175,6 +177,7 @@ export default function Launcher() {
   const lastH = useRef(0)
   const hAnim = useRef<Animation | null>(null)
   const toastT = useRef(0)
+  const testSeq = useRef(0) // only the newest Test's result is shown: a slow, older one must not replace it
 
   const say = (text: string, icon: LucideIcon = Check) => {
     setErr('')
@@ -245,6 +248,12 @@ export default function Launcher() {
     return () => clearInterval(t)
   }, [screen, lm?.running])
 
+  useEffect(() => {
+    if (!asking) return
+    const t = setInterval(() => setSecs((n) => n + 1), 1000)
+    return () => clearInterval(t)
+  }, [asking])
+
   // Reading progress: every 2 s while Sniff reads files, every 5 s otherwise, so a folder just added shows up quickly
   useEffect(() => {
     let t = 0, alive = true
@@ -277,21 +286,18 @@ export default function Launcher() {
       api.mcpLog().then(setLog, () => setLog([]))
       api.aiSettings().then(setAi, fail('load the AI settings'))
       api.localModel().then(setLm, () => setLm(null))
+      testSeq.current++; setAiTest(null) // a Test from an earlier visit may be out of date
     }
     input.current?.focus()
   }
+  const showSearch = () => { setScreen('search'); setQ(question) } // the search results for the same question
   const ask = (text: string) => {
     const id = ++seq.current
-    setScreen('answer'); setQuestion(text); setAns(null); setStream(''); setAsking(true); setStarting(false); setDetails(false); setXOpen({}); setErr(''); setPanel(false); setPreview(false); setSel(0)
+    setScreen('answer'); setQuestion(text); setAns(null); setStream(''); setAsking(true); setStarting(false); setReading(0); setSecs(0); setDetails(false); setXOpen({}); setErr(''); setPanel(false); setPreview(false); setSel(0)
     // Nothing arrives while the chat model loads (seconds on a cold start), so ask the back end whether it is loading.
     const poll = window.setInterval(() => api.model().then((m) => id === seq.current && setStarting(m.starting), () => {}), 1500)
-    api.askStream(text, (t) => { if (id === seq.current) { clearInterval(poll); setStarting(false); setStream((s) => s + t) } })
-      .then((a) => { if (id === seq.current) setAns(a) }, (e) => {
-        if (id !== seq.current) return
-        // the openai client's message when nothing answers on the chat model's port
-        if (/APIConnectionError|Connection error/.test(msg(e))) setErr('Sniff cannot write an answer right now: its AI is not running. Search still works. To turn AI answers on, open Settings > AI')
-        else fail('answer')(e)
-      })
+    api.askStream(text, (t) => { if (id === seq.current) { clearInterval(poll); setStarting(false); setStream((s) => s + t) } }, (n) => { if (id === seq.current) setReading(n) })
+      .then((a) => { if (id === seq.current) setAns(a) }, (e) => { if (id === seq.current) fail('answer')(e) }) // the back end's reason is plain: the time limit, or why the AI did not start
       .finally(() => { clearInterval(poll); if (id === seq.current) { setAsking(false); setStarting(false) } })
   }
 
@@ -344,6 +350,7 @@ export default function Launcher() {
 
   /* ---------- answer ---------- */
   const h = ans ? headline(ans) : null
+  const failed = screen === 'answer' && !asking && !ans && !stream && !!err // no answer came: the reason is in err
   const alts = ans?.alternatives ?? []
   const choices = alts.length
     ? alts.map((x, i) => { const v = ans!.conflicts.flatMap((c) => c.values).find((v) => v.fact_id === x.fact_id); return { key: x.key, fact_id: x.fact_id, src: x.source, value: v ? plain(v.value) : h?.alts?.[i] ?? '' } })
@@ -440,7 +447,7 @@ export default function Launcher() {
   const saveAi = (patch: Partial<AiSave>, done?: string) => !ai ? Promise.resolve(false)
     : api.saveAi({ provider: ai.provider, base_url: ai.base_url, model: ai.model, allow: ai.allow, ...patch })
       .then((s) => {
-        setAi(s); setAiTest(null)
+        setAi(s); testSeq.current++; setAiTest(null)
         if (done) say(ai.key_saved && !s.key_saved && !('key' in patch) ? `${done}. The key was for the old server, so it was removed` : done)
         return true
       }, (e) => { fail('save')(e); return false })
@@ -451,7 +458,11 @@ export default function Launcher() {
     saveAi(f === 'key' ? { key: v } : { [f]: v }, f === 'key' ? (v ? "Saved the key in the system's password store" : 'Removed the key') : `Saved the ${f === 'model' ? 'model' : 'base URL'}`)
       .then((ok) => { if (ok) { setEditing(null); setQ('') } })
   }
-  const runTest = () => { setAiTest('busy'); api.aiTest().then(setAiTest, (e) => setAiTest({ ok: false, error: msg(e) })) }
+  const runTest = () => {
+    const id = ++testSeq.current
+    setAiTest('busy')
+    api.aiTest().then((r) => id === testSeq.current && setAiTest(r), (e) => id === testSeq.current && setAiTest({ ok: false, error: msg(e) }))
+  }
   const openAiPreview = () => { sub('aipreview'); setAiPv(null); setPvOpen({}); api.recent(6).then(setPvDocs, () => setPvDocs([])) }
   const loadPv = (o: { file_id: number } | { question: string }, of: string) => {
     const doc = 'file_id' in o
@@ -656,7 +667,7 @@ export default function Launcher() {
   const escape = () => {
     if (panel) return closePanel()
     if (screen === 'search') { if (preview) setPreview(false); else if (q) setQ(''); else native.hide() }
-    else if (screen === 'answer') { if (details) showDetails(false); else { setScreen('search'); setQ(question) } }
+    else if (screen === 'answer') { if (details) showDetails(false); else showSearch() }
     else if (screen === 'settings' && adding) { setAdding(false); setQ('') }
     else if (screen === 'settings' && editing) { setEditing(null); setQ('') }
     else if (screen === 'settings' && level === 'aipreview' && aiPv) { setAiPv(null); setSel(0); setQ('') }
@@ -689,7 +700,7 @@ export default function Launcher() {
         if (move(e, dRows.length, sel, setSel)) return
         if (/^[1-9]$/.test(k) && choices[+k - 1]) { e.preventDefault(); pick(+k - 1) }
         else if (k === 'Enter') { e.preventDefault(); dRows[sel]?.run() }
-      } else if (k === 'Enter') { e.preventDefault(); answerPrimary() }
+      } else if (k === 'Enter') { e.preventDefault(); if (failed) ask(question); else answerPrimary() }
     } else if (screen === 'review') {
       if (!item || ctrl) return
       const key = k.toLowerCase()
@@ -814,12 +825,14 @@ export default function Launcher() {
   if (screen === 'answer') {
     const streaming = !ans && !!stream
     const sources = ans?.sources ?? []
-    const failed = !asking && !ans && !stream && !!err // no answer came, e.g. the chat model is not running
+    const slow = asking && !stream && !ans && (starting || secs >= 2) // it is worth saying what the wait is for
+    const step = starting ? "Starting this laptop's AI (first time takes up to a minute)…"
+      : reading ? `Reading ${plural(reading, 'document', 'documents')}…` : 'Looking through your documents…'
     body = (
       <div className="main">
         {!details ? (
           <div className="ans" data-scroll style={{ flex: 1 }}>
-            {starting && !stream && <p className="sent lead">Starting the model…</p>}
+            {slow && <p className="sent lead">{step} <span className="muted">{secs} s</span></p>}
             {failed && <p className="sent lead">{err}</p>}
             {(h?.value || h?.alts || (asking && !stream && !ans && !starting)) && (
               <div className="fig">
@@ -894,9 +907,14 @@ export default function Launcher() {
     const n = ans?.counted.length || ans?.sources.length || 0
     live = !ans ? '' : h?.alts ? `Not final: ${h.alts.join(' or ')}. Two files disagree.` : `${h?.value ? h.value + '. ' : ''}${h?.sentence ?? ''}`
     // the reason is in the body, so the footer only says how to go back
-    if (failed) foot = <Foot ctx="Esc goes back to your search" toast={toast}>{actK}</Foot>
+    if (failed) foot = (
+      <Foot ctx="Esc goes back to your search" toast={toast}>
+        <Act k={['Enter']} run={() => ask(question)}>Try again</Act>
+        <Act k={['Esc']} run={showSearch}>Use search instead</Act>
+        {actK}
+      </Foot>)
     else foot = errFoot(
-      asking ? (stream ? 'Writing the answer' : starting ? 'The model loads only when an answer needs it. The first one can take about 40 seconds' : 'Reading your documents')
+      asking ? (stream ? 'Writing the answer' : starting ? 'The model loads only when an answer needs it' : 'Reading your documents')
       : details ? 'Esc returns to the answer'
       : !ans ? ''
       : alts.length ? 'The total is not final. Sniff does not choose between the two files.'
@@ -904,6 +922,7 @@ export default function Launcher() {
       : n ? `Answered from ${plural(n, 'document', 'documents')} on this laptop${ans.unreviewed.length ? `. ${plural(ans.unreviewed.length, 'value is', 'values are')} not reviewed yet` : ''}`
       : 'Nothing in your documents answers this',
       <>
+        {slow && <Act k={['Esc']} run={showSearch}>Use search instead</Act>}
         {ans && !details && (ans.route !== 'none' || n > 0) && <Act k={['Enter']} run={answerPrimary}>{alts.length ? 'Pick the right value' : ans.route === 'none' ? 'Open the first' : 'Copy'}</Act>}
         {details && choices.length > 0 && <Act k={choices.slice(0, 2).map((_, i) => String(i + 1))} run={() => setXOpen((o) => ({ ...o, conflict: true }))}>Pick a value</Act>}
         {details && !choices.length && dRows[sel]?.kind === 'fact' && <Act k={['Enter']} run={() => dRows[sel].run()}>Open source</Act>}

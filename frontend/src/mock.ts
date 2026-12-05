@@ -102,9 +102,10 @@ function ask(question: string): Answer {
 }
 /** The streamed ask: a written (search) answer arrives word by word, a facts answer whole, as /ask/stream sends them. */
 let cold = true, loading = false // the first written answer waits for the chat model to load
-export async function mockStream(question: string, onToken: (t: string) => void): Promise<Answer> {
+export async function mockStream(question: string, onToken: (t: string) => void, onReading: (n: number) => void): Promise<Answer> {
   const a = ask(question)
   if (a.route !== 'search') return delay(a, 700)
+  onReading(a.sources.length)
   if (cold) { cold = false; loading = true; await delay(null, 3500); loading = false }
   await delay(null, 500)
   for (const [i, w] of a.answer.split(' ').entries()) { onToken((i ? ' ' : '') + w); await delay(null, 70) }

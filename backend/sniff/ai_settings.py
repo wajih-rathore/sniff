@@ -3,7 +3,7 @@ MCP server read the same ones. AI is off until the user picks a provider:
 - anthropic: Claude with the user's own key (claude-haiku-5-5 unless they name another model)
 - openai: any OpenAI-compatible endpoint (OpenAI, OpenRouter, Groq, Gemini, Ollama, LM Studio, llama.cpp) with a base
   URL, a model and a key; a local server needs no key
-- local: this laptop's bundled llama-server, when its model file is downloaded
+- local: this laptop's llama-server, when its model file is downloaded and the program is there
 The key is kept only in the OS password store (keyring). The database, logs and error messages never hold it.
 
 What a provider other than this laptop may get (llm.py and its callers apply it; GET /ai/preview shows it): the
@@ -53,7 +53,7 @@ def may_send(s: dict, doc_type: str | None) -> bool:
 
 
 def local_available() -> bool:
-    return (config.MODELS_DIR / server.MODEL_FILE).exists()
+    return server.missing() is None
 
 
 def key(provider: str) -> str | None:
@@ -81,8 +81,8 @@ def save(conn: sqlite3.Connection, provider: str, base_url: str = "", model: str
         raise ValueError("The base URL must start with https://.")
     if url.scheme == "http" and url.hostname not in THIS_LAPTOP:
         raise ValueError("Use https://. Plain http:// is only for a server on this laptop (localhost).")
-    if provider == "local" and not local_available():
-        raise ValueError("This laptop's model is not downloaded.")
+    if provider == "local" and (why := server.missing()):
+        raise ValueError(why)
     keys = {provider: new_key.strip()} if new_key is not None and provider in ("anthropic", "openai") else {}
     old = urlsplit(load(conn)["base_url"])
     if old.netloc and (old.scheme, old.netloc) != (url.scheme, url.netloc) and "openai" not in keys:
@@ -108,4 +108,5 @@ def save(conn: sqlite3.Connection, provider: str, base_url: str = "", model: str
 def payload(s: dict) -> dict:
     """What GET and PUT /ai/settings return: never the key, only whether one is saved."""
     return {**s, "key_saved": bool(key(s["provider"])), "hidden": HIDDEN, "local_available": local_available(),
+            "local_problem": server.missing(),  # why This laptop cannot be used yet, or null
             "default_model": DEFAULT_MODEL.get(s["provider"], "")}

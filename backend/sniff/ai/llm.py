@@ -1,7 +1,8 @@
 """The chat model behind Sniff's optional AI layer, through one small provider interface. Callers use chat,
 chat_stream and chat_json and never see which provider answers. The saved settings (ai_settings.py) pick it per call:
 - off (the default): every call raises Unavailable, and the callers keep what the rules and code found
-- local: this laptop's llama-server, started on demand (server.py); its errors pass through as before
+- local: this laptop's llama-server, started on demand (server.py); its errors pass through (the facts worker keeps
+  a file queued when the server is down), and plain() gives the reason a screen shows
 - openai: any OpenAI-compatible endpoint; anthropic: Claude through the official SDK
 For the last two, ID numbers are masked in everything sent (outgoing), requests time out after TIMEOUT seconds,
 and any failure becomes Unavailable with a plain reason, never the SDK's text: an error can quote part of the key."""
@@ -16,7 +17,7 @@ from typing import TypeVar
 from urllib.parse import urlsplit
 
 import anthropic
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from .. import ai_settings, config
@@ -24,6 +25,7 @@ from ..mcp_settings import mask_ids
 from . import server
 
 TIMEOUT = 30.0
+LOCAL_TIMEOUT = 60.0  # this laptop's model answers slowly, but a minute of silence means it is stuck: no retries, say so
 GROQ_LIMIT = "Groq's free limit is used up for now. Try again in a minute."
 
 
@@ -34,7 +36,7 @@ class Unavailable(Exception):
 @lru_cache(1)
 def client() -> OpenAI:
     """This laptop's chat server."""
-    return OpenAI(base_url=config.LLM_URL, api_key="local", timeout=180)
+    return OpenAI(base_url=config.LLM_URL, api_key="local", timeout=LOCAL_TIMEOUT, max_retries=0)
 
 
 def _tokens(usage, sent: str, got: str) -> tuple | None:
@@ -42,7 +44,7 @@ def _tokens(usage, sent: str, got: str) -> tuple | None:
 
 
 class Local:
-    remote, name, model = False, "local", config.LLM_MODEL
+    remote, name, model, timeout = False, "local", config.LLM_MODEL, LOCAL_TIMEOUT
 
     def chat(self, messages: list[dict], **kw) -> tuple[str, tuple | None]:
         with server.using():  # starts the chat server if it is not running
@@ -146,9 +148,11 @@ def outgoing(messages: list[dict], remote: bool) -> list[dict]:
 
 def plain(e: Exception, p=None) -> str:
     """A reason the user can act on, from a provider's error. Never the error's own text: it can quote the key.
-    p: the provider that failed, for a reason that names it."""
-    if isinstance(e, Unavailable):
+    p: the provider that failed, for a reason that names it and its time limit."""
+    if isinstance(e, (Unavailable, server.CannotStart)):
         return str(e)
+    local = p is not None and not p.remote
+    who = "This laptop's AI" if local else "The provider"
     code = getattr(e, "status_code", None)
     if code == 429 and getattr(p, "groq", False):
         return GROQ_LIMIT
@@ -159,11 +163,11 @@ def plain(e: Exception, p=None) -> str:
     if code in (402, 429):
         return "The provider is limiting requests, or the account has no credit left."
     if code:
-        return f"The provider answered with error {code}."
+        return f"{who} answered with error {code}."
     if "Timeout" in type(e).__name__:
-        return f"The provider did not answer within {TIMEOUT:.0f} seconds."
+        return f"{who} did not answer within {getattr(p, 'timeout', TIMEOUT):.0f} seconds."
     if "Connection" in type(e).__name__:
-        return "Could not reach the provider."
+        return "Could not reach this laptop's AI." if local else "Could not reach the provider."
     return "The provider's reply could not be read."
 
 
@@ -230,13 +234,19 @@ def chat_stream(messages: list[dict], p=None, **kw):
     raise Unavailable(why)
 
 
+def reason(e: Exception, p=None) -> str:
+    """What a screen says about a failed call: plain() for an AI provider's failure, the error's own words for any other."""
+    return plain(e, p) if isinstance(e, (Unavailable, OpenAIError)) else f"{type(e).__name__}: {e}"
+
+
 def check() -> dict:
     """A one-token call to the saved provider: {"ok": True}, or {"ok": False, "error": a plain reason}."""
+    p = provider()
     try:
-        chat([{"role": "user", "content": "Reply with OK."}], max_tokens=1)
+        chat([{"role": "user", "content": "Reply with OK."}], p=p, max_tokens=1)
         return {"ok": True}
     except Exception as e:
-        return {"ok": False, "error": plain(e)}
+        return {"ok": False, "error": plain(e, p)}
 
 
 def clean(text: str) -> str:

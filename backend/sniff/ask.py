@@ -973,7 +973,8 @@ def answer_from_search(conn, question: str, k: int = TOP) -> Answer:
 
 
 def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = None):
-    """ask() for the launcher: yields ("token", text) while a search answer is being written, then ("answer", Answer).
+    """ask() for the launcher: yields ("reading", how many documents go to the model), ("token", text) while a search
+    answer is being written, then ("answer", Answer).
     A facts answer is computed by code, so it comes in one piece."""
     today = today or date.today()
     r, how = understand(conn, question, today)
@@ -986,6 +987,7 @@ def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = Non
     if not hits:
         yield "answer", nothing_sent(conn, question, s).model_copy(update={"parser": how})
         return
+    yield "reading", len({h.file_id for h in hits})  # the launcher says "Reading 3 documents…" while the model starts and thinks
     text, sent = "", 0
     try:
         for delta in llm.chat_stream(messages, p=llm.provider(s)):

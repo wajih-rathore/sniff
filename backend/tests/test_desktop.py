@@ -105,7 +105,7 @@ def test_first_run_fetches_the_embedding_model_and_ocr_reader_only(registry, mon
     assert not (config.MODELS_DIR / desktop.CHAT).exists()
 
 
-def test_this_laptops_model_is_an_optional_download(registry):
+def test_this_laptops_model_is_an_optional_download(registry, llama_exe):
     c = TestClient(desktop.app)
     s = c.get("/ai/local").json()
     assert (s["name"], s["ready"], s["have"], s["running"]) == (desktop.CHAT, False, 0, False)

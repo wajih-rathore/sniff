@@ -225,8 +225,8 @@ def ask_route(req: AskReq, conn=Depends(get_conn)):
 
 @app.post("/ask/stream")
 def ask_stream_route(req: AskReq):
-    """/ask as server-sent events: "token" events while a search answer is being written, then one "answer" event with
-    the whole Answer, as /ask returns it. "error" if it fails."""
+    """/ask as server-sent events: "reading" (how many documents go to the model) and "token" events while a search answer
+    is being written, then one "answer" event with the whole Answer, as /ask returns it. "error" (a plain reason) if it fails."""
     WORKER.user_active()
 
     def events():
@@ -240,7 +240,7 @@ def ask_stream_route(req: AskReq):
                     item = titles.name_sources(conn, item)
                 yield f"event: {kind}\ndata: {item.model_dump_json() if kind == 'answer' else json.dumps(item)}\n\n"
         except Exception as e:
-            yield f"event: error\ndata: {json.dumps(f'{type(e).__name__}: {e}')}\n\n"
+            yield f"event: error\ndata: {json.dumps(llm.reason(e, llm.provider()))}\n\n"
         finally:
             conn.close()
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
