@@ -346,7 +346,7 @@ def card_asked(q: str, holder: str | None) -> str | None:
 def card_kind(conn: sqlite3.Connection, d: records.Doc) -> str | None:
     """The kind of ID card a document is: the title printed on it, else a national identity card if its number is in
     CNIC form (#####-#######-#)."""
-    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=?", (d.id,))).lower()
+    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=? AND page>0", (d.id,))).lower()
     return next((k for k, (_, printed) in CARDS.items() if re.search(printed, text)),
                 "national identity card" if verify.CNIC.fullmatch(d.get("id_number") or "") else None)
 
@@ -875,9 +875,9 @@ def passage(text: str, q: str, limit: int = PASSAGE_WORDS) -> str:
 def _search_prompt(conn, question: str, k: int, s: dict):
     if ai_settings.remote(s):  # only types the user lets leave this laptop; fetch extra, as hidden ones drop out
         guessed = db.guessed(conn)  # a guessed type counts as unclassified
-        hits = [h for h in search(conn, question, k=k * 4) if ai_settings.may_send(s, None if h.file_id in guessed else h.doc_type)][:k]
+        hits = [h for h in search(conn, question, k=k * 4, names=False) if ai_settings.may_send(s, None if h.file_id in guessed else h.doc_type)][:k]
     else:
-        hits = search(conn, question, k=k)
+        hits = search(conn, question, k=k, names=False)
     texts = [passage(conn.execute("SELECT text FROM chunks WHERE id=?", (h.chunk_id,)).fetchone()["text"], question) for h in hits]
     passages = "\n\n".join(f"[{i}] ({h.name}, page {h.page}) {t}" for i, (h, t) in enumerate(zip(hits, texts), 1))
     return hits, [
@@ -931,7 +931,7 @@ def no_writer(question: str, hits, why: llm.Unavailable) -> Answer:
 
 def nothing_sent(conn, question: str, s: dict, k: int = TOP) -> Answer:
     """No passage could go to the model: not found, unless search found documents the settings keep from the provider."""
-    if ai_settings.remote(s) and (held := search(conn, question, k=k)):
+    if ai_settings.remote(s) and (held := search(conn, question, k=k, names=False)):
         return no_writer(question, held, llm.Unavailable("Your settings keep these documents from the AI provider."))
     return Answer(question=question, answer=NOT_FOUND, route="none")
 

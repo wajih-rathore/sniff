@@ -53,7 +53,7 @@ def test_changed_file_replaces_old_rows(conn, tmp_path):
     assert scan.scan(conn, tmp_path)["indexed"] == 1
     assert search(conn, "March", mode="bm25") == []
     assert search(conn, "April", mode="bm25")[0].name == "a.txt"
-    assert count(conn, "chunks") == count(conn, "chunk_vec")  # no orphan vectors
+    assert count(conn, "chunks WHERE page>0") == count(conn, "chunk_vec")  # no orphan vectors (page 0: the name, no vector)
 
 
 def test_rename_keeps_rows_without_reindexing(conn, tmp_path):
@@ -162,3 +162,34 @@ def test_scanning_one_folder_leaves_a_sibling_with_the_same_prefix_alone(conn, t
     scan.scan(conn, tmp_path / "docs2")
     assert scan.scan(conn, tmp_path / "docs")["removed"] == 0
     assert count(conn, "files") == 2
+
+
+def test_a_file_is_found_by_its_name_before_it_is_read(conn, tmp_path, monkeypatch):
+    (tmp_path / "a_notes.txt").write_text("Lecture notes on attention.")
+    Image.new("RGB", (60, 40), "white").save(tmp_path / "passport_scan.png")  # needs OCR: read last
+    seen = []
+
+    def read(p):
+        if p.name == "a_notes.txt":  # while the first file is read, the photo is still waiting
+            seen.extend((h.name, h.reading) for h in search(conn, "passport", mode="bm25"))
+        return [(1, "Lecture notes" if p.suffix == ".txt" else "")], {}
+    monkeypatch.setattr(readers, "read_layout", read)
+    scan.scan(conn, tmp_path)
+    assert seen == [("passport_scan.png", True)]
+
+
+def test_the_name_stays_findable_but_answers_are_not_written_from_it(conn, tmp_path):
+    (tmp_path / "MetroGasBill.txt").write_text("Amount due 1200 by 15 October.")
+    scan.scan(conn, tmp_path)
+    assert [h.name for h in search(conn, "gas", mode="bm25")] == ["MetroGasBill.txt"]  # camelCase split into words
+    assert search(conn, "gas", mode="bm25", names=False) == []
+    assert search(conn, "amount", mode="bm25", names=False)[0].page == 1
+
+
+def test_a_renamed_file_is_found_by_its_new_name(conn, tmp_path):
+    (tmp_path / "scan1.txt").write_text("Electricity bill for March")
+    scan.scan(conn, tmp_path)
+    (tmp_path / "scan1.txt").rename(tmp_path / "lesco.txt")
+    assert scan.scan(conn, tmp_path)["renamed"] == 1
+    assert [h.name for h in search(conn, "lesco", mode="bm25")] == ["lesco.txt"]
+    assert search(conn, "scan1", mode="bm25") == [] and count(conn, "files") == 1

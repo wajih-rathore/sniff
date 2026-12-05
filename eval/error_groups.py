@@ -146,7 +146,7 @@ def search_cause(f, conn) -> str:
         full = str((SETS["test"] / rel_path).resolve())
         row = conn.execute("SELECT id, copy_of FROM files WHERE path=?", (full,)).fetchone()
         if row:
-            text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=?", (row["copy_of"] or row["id"],))).lower()
+            text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=? AND page>0", (row["copy_of"] or row["id"],))).lower()
             if any(w in text for w in words):
                 return "search: query words are in the document but it ranked lower"
     return "search: no query word in the document (vocabulary gap)"

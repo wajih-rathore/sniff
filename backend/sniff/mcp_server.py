@@ -109,7 +109,7 @@ def list_documents(doc_type: str | None = None) -> list[dict]:
         log("list_documents", {"doc_type": doc_type}, [], refused=True)
         raise ToolError(f"{doc_type.replace('_', ' ').capitalize()} documents are hidden from agents in Sniff's settings.")
     with closing(db.connect()) as conn:
-        rows = [r for r in conn.execute("SELECT * FROM files WHERE copy_of IS NULL AND (? IS NULL OR doc_type=?) ORDER BY path",
+        rows = [r for r in conn.execute("SELECT * FROM files WHERE copy_of IS NULL AND status<>'new' AND (? IS NULL OR doc_type=?) ORDER BY path",
                                         (doc_type, doc_type)) if allowed(r["doc_type"]) and not r["type_guessed"]]
         out = [{"file": r["path"], "type": r["doc_type"],
                 "facts": {f["field"]: mask_ids(f["value"]) for f in conn.execute("SELECT field, value FROM facts WHERE file_id=?", (r["id"],))

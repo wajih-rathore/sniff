@@ -55,7 +55,7 @@ def score(conn, gold: list[dict], times: dict, tag: dict) -> tuple[dict, dict, l
     for g in gold:
         r = files[g["file"]]
         pred = (r["doc_type"] or "other") if r["status"] == "indexed" else "error"
-        text = " ".join(x["text"] for x in conn.execute("SELECT text FROM chunks WHERE file_id=? ORDER BY id", (owner(r),)))
+        text = " ".join(x["text"] for x in conn.execute("SELECT text FROM chunks WHERE file_id=? AND page>0 ORDER BY id", (owner(r),)))
         type_pairs.append((g["type"], pred))
         base_pairs.append((g["type"], baselines.classify_keywords(text)))
         t = times.get(str(path_of(g)))

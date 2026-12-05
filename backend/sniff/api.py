@@ -270,7 +270,7 @@ def _canonical(conn, file_id: int):
 @app.get("/documents", response_model=list[Document])
 def documents(type: str | None = None, recent: int | None = None, conn=Depends(get_conn)):
     """recent=N: the N documents read most recently, newest first (the launcher's empty state)."""
-    sql = "SELECT * FROM files WHERE copy_of IS NULL" + (" AND doc_type=?" if type else "")
+    sql = "SELECT * FROM files WHERE copy_of IS NULL AND status<>'new'" + (" AND doc_type=?" if type else "")
     sql += " AND status='indexed' ORDER BY indexed_at DESC, id DESC LIMIT ?" if recent else " ORDER BY path"
     return [_document(conn, r) for r in conn.execute(sql, (*([type] if type else []), *([recent] if recent else [])))]
 

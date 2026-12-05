@@ -95,7 +95,7 @@ def test_off_by_default_and_nothing_is_called(conn, monkeypatch):
     assert llm.check() == {"ok": False, "error": "AI is off."}
 
     add_chunks(conn, "The recipe needs 3 eggs.")
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("other")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("other")[:k])
     a = ask.ask(conn, "what does the recipe say?")
     assert a.route == "none" and a.answer.startswith("AI is off. Sniff needs AI to write an answer") and a.sources
 
@@ -137,7 +137,7 @@ def test_a_remote_provider_never_sorts_whole_documents(conn, sent):
 def test_written_answers_leave_out_hidden_types(conn, sent, monkeypatch):
     use(conn, "openai")
     add_chunks(conn, "Passport No AB1234567, expires 2031", "The gas bill is due on 15 Nov 2026")
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("passport", "utility_bill")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("passport", "utility_bill")[:k])
     sent.reply = lambda req: _openai_reply("It is due on 15 Nov 2026 [1].")
     a = ask.answer_from_search(conn, "when is it due?")
     body = json.dumps(sent[0][2]["messages"])
@@ -150,7 +150,7 @@ def test_a_guessed_type_is_sent_only_as_an_unclassified_document_would_be(conn, 
     add_chunks(conn, "The electricity bill is due on 15 Nov 2026", "The gas bill is due on 20 Nov 2026")
     conn.execute("UPDATE files SET doc_type='utility_bill', type_guessed=1 WHERE id=1")  # the classifier's guess
     conn.commit()
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("utility_bill", "utility_bill")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("utility_bill", "utility_bill")[:k])
     sent.reply = lambda req: _openai_reply("It is due on 20 Nov 2026 [1].")
     ask.answer_from_search(conn, "when is it due?")
     body = json.dumps(sent[0][2]["messages"])
@@ -178,7 +178,7 @@ def test_a_failed_call_keeps_the_rules_facts(conn, sent, monkeypatch, reply):
     facts = {f["field"]: f["value"] for f in REAL_EXTRACT("utility_bill", [(1, BILL)])}
     assert facts["amount_due"] == "4320.0" and "current_charges" not in facts
     add_chunks(conn, "The recipe needs 3 eggs.")
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("other")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("other")[:k])
     use(conn, "openai", allow=["other"])
     a = ask.ask(conn, "what does the recipe say?")
     assert a.route == "none" and "Sniff needs AI to write an answer" in a.answer
@@ -238,7 +238,7 @@ def test_sniff_ai_overrides_the_saved_provider(conn, monkeypatch):
 def test_documents_kept_from_the_provider_are_named_not_reported_missing(conn, sent, monkeypatch):
     use(conn, "openai")
     add_chunks(conn, "Passport No AB1234567, expires 2031")
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("passport")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("passport")[:k])
     a = ask.answer_from_search(conn, "when does it expire?")
     assert sent == [] and a.route == "none" and a.answer.startswith("Your settings keep these documents from the AI provider.")
     assert [s.name for s in a.sources] == ["passport.txt"]
@@ -276,7 +276,7 @@ def test_a_retry_never_goes_to_a_provider_the_privacy_check_did_not_see(conn, se
 def test_a_written_answer_goes_to_the_provider_its_passages_were_chosen_for(conn, sent, monkeypatch, local_then_cloud):
     add_chunks(conn, "Passport No AB1234567, expires 2031")
 
-    def search_then_switch(conn, q, k):
+    def search_then_switch(conn, q, k, names=True):
         local_then_cloud()  # the user switches while the passages are being chosen
         return hits("passport")[:k]
     monkeypatch.setattr(ask, "search", search_then_switch)

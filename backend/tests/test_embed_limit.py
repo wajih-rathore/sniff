@@ -36,6 +36,6 @@ def test_a_chunk_the_server_refuses_does_not_fail_the_file(conn, tmp_path, monke
     assert scan.scan(conn, tmp_path)["errors"] == 0
     row = conn.execute("SELECT status, error FROM files").fetchone()
     assert row["status"] == "indexed" and row["error"].startswith("1 of 2 chunks could not be embedded")
-    assert conn.execute("SELECT count(*) FROM chunks").fetchone()[0] == 2
+    assert conn.execute("SELECT count(*) FROM chunks WHERE page>0").fetchone()[0] == 2
     assert conn.execute("SELECT count(*) FROM chunk_vec").fetchone()[0] == 1
     assert [h.name for h in api.search(conn, "refused", mode="bm25")] == ["a.txt"]  # still found by keyword

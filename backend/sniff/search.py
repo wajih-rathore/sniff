@@ -17,16 +17,18 @@ def fts_query(q: str) -> str:
     return " OR ".join(f'"{w}"' for w in words)
 
 
-def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid") -> list[Hit]:
-    """mode: hybrid | bm25 | vector (the last two exist so the evaluation can compare them)."""
+def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid", names: bool = True) -> list[Hit]:
+    """mode: hybrid | bm25 | vector (the last two exist so the evaluation can compare them). names: a file may match
+    by its name (scan.add_name); False for passages an answer is written from."""
     scores: dict[int, float] = {}
     if mode in ("hybrid", "bm25") and (match := fts_query(q)):
-        rows = conn.execute(
-            "SELECT rowid AS id FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) LIMIT ?",
-            (match, CANDIDATES),
-        ).fetchall()
-        for rank, r in enumerate(rows):
-            scores[r["id"]] = scores.get(r["id"], 0) + 1 / (RRF_K + rank)
+        for table in ["chunks_fts"] + ["names_fts"] * names:  # file names rank on their own, then join the fusion
+            rows = conn.execute(
+                f"SELECT rowid AS id FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table}) LIMIT ?",
+                (match, CANDIDATES),
+            ).fetchall()
+            for rank, r in enumerate(rows):
+                scores[r["id"]] = scores.get(r["id"], 0) + 1 / (RRF_K + rank)
     if mode in ("hybrid", "vector"):
         rows = conn.execute(
             "SELECT chunk_id AS id FROM chunk_vec WHERE embedding MATCH ? AND k = ? ORDER BY distance",
@@ -38,14 +40,14 @@ def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid") 
     hits: dict[int, Hit] = {}  # best chunk per file
     for cid, score in sorted(scores.items(), key=lambda x: -x[1]):
         row = conn.execute(
-            "SELECT c.file_id, c.page, c.text, f.path, f.doc_type, EXISTS(SELECT 1 FROM queue q WHERE q.file_id=c.file_id) AS reading "
+            "SELECT c.file_id, c.page, c.text, f.path, f.doc_type, f.status='new' OR EXISTS(SELECT 1 FROM queue q WHERE q.file_id=c.file_id) AS reading "
             "FROM chunks c JOIN files f ON f.id=c.file_id WHERE c.id=?",
             (cid,),
         ).fetchone()
         if not row or row["file_id"] in hits:
             continue
         hits[row["file_id"]] = Hit(
-            chunk_id=cid, file_id=row["file_id"], path=row["path"], name=Path(row["path"]).name, page=row["page"],
+            chunk_id=cid, file_id=row["file_id"], path=row["path"], name=Path(row["path"]).name, page=max(row["page"], 1),
             snippet=snippet(row["text"], q), score=round(score, 5), doc_type=row["doc_type"], reading=bool(row["reading"]),
         )
         if len(hits) == k:

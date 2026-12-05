@@ -32,7 +32,7 @@ def test_search_answer_prompt_fences_the_passages(conn, monkeypatch):
     cid = conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 1, ?)", (fid, EVIL)).lastrowid
     conn.commit()
     seen = []
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: [type("H", (), dict(chunk_id=cid, file_id=fid, path="C:/d/a.txt", name="a.txt", page=1))()])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: [type("H", (), dict(chunk_id=cid, file_id=fid, path="C:/d/a.txt", name="a.txt", page=1))()])
     monkeypatch.setattr(llm, "chat", lambda messages, **kw: seen.append(messages) or "Nothing. [1]")
     ask.answer_from_search(conn, "what does it say?")
     system, user = seen[0]

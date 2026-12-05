@@ -3,6 +3,7 @@ import ctypes
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -66,9 +67,16 @@ def _scan(conn, folder, ai, status) -> dict:
     # which are often photos with no document in them. Newest first within each: recent files are looked for soonest
     todo.sort(key=lambda p: (slow[p] + (slow[p] and p.suffix.lower() in readers.IMAGES), -mtime[p]))
 
+    for p in todo:  # found, not read yet: a row now (status 'new'), so search finds it by its name while it waits
+        if str(p) not in known:
+            add_name(conn, conn.execute("INSERT INTO files(path) VALUES (?)", (str(p),)).lastrowid, p)
+    for r in conn.execute("SELECT id, path FROM files f WHERE status='indexed' AND copy_of IS NULL AND NOT EXISTS "
+                          "(SELECT 1 FROM chunks WHERE file_id=f.id AND page=0)").fetchall():  # read before names were kept
+        add_name(conn, r["id"], Path(r["path"]))
+    conn.commit()
+
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
-    # unseen: files not in the index yet, so a progress bar knows how many there are before they are read
-    status.update(running=True, done=0, total=len(todo), current=None, errors=0, unseen=sum(str(p) not in known for p in todo))
+    status.update(running=True, done=0, total=len(todo), current=None, errors=0)
     locked, left, took = [], Counter(slow.values()), {False: deque(maxlen=20), True: deque(maxlen=20)}
     for p in todo:
         status.update(current=str(p), seconds_left=_seconds_left(left, took))
@@ -82,7 +90,6 @@ def _scan(conn, folder, ai, status) -> dict:
             counts["errors"] += 1
             status["errors"] += 1
             status["done"] += 1
-            status["unseen"] -= str(p) not in known  # it has a row now
             continue
         if r and r["status"] == "indexed" and r["sha256"] == h:  # touched, content unchanged
             conn.execute("UPDATE files SET size=?, mtime=? WHERE id=?", (st.st_size, st.st_mtime, r["id"]))
@@ -90,7 +97,12 @@ def _scan(conn, folder, ai, status) -> dict:
         elif not r and h in gone_by_hash:  # moved or renamed: same content, new path
             old = gone_by_hash.pop(h)
             gone.pop(old["path"], None)
+            if found := conn.execute("SELECT id FROM files WHERE path=? AND status='new'", (str(p),)).fetchone():
+                db.delete_file_data(conn, found["id"])  # the row made for it at the start of this scan
+                conn.execute("DELETE FROM files WHERE id=?", (found["id"],))
             conn.execute("UPDATE files SET path=?, size=?, mtime=? WHERE id=?", (str(p), st.st_size, st.st_mtime, old["id"]))
+            if old["copy_of"] is None:
+                add_name(conn, old["id"], p)
             db.log(conn, "renamed", f"{old['path']} -> {p}")
             counts["renamed"] += 1
         else:
@@ -109,7 +121,6 @@ def _scan(conn, folder, ai, status) -> dict:
         conn.commit()
         QUEUED.set()  # after the commit, so the worker's own connection sees the new queue row
         status["done"] += 1
-        status["unseen"] -= str(p) not in known
 
     for r in gone.values():
         db.release(conn, r["id"])  # a copy elsewhere keeps the document alive
@@ -133,13 +144,12 @@ def _seconds_left(left: Counter, took: dict) -> int:
 
 
 def progress(conn: sqlite3.Connection, status: dict) -> dict:
-    """File counts over the whole index for a progress bar. found also counts the files a running scan has not
-    reached yet; read means phase 2 is done too (a copy is read when its document is)."""
-    searchable, read, errors = conn.execute(
+    """File counts over the whole index for a progress bar. found also counts the files a scan has found but not read
+    yet (status 'new'); read means phase 2 is done too (a copy is read when its document is)."""
+    searchable, read, errors, new = conn.execute(
         "SELECT coalesce(sum(status='indexed'), 0), coalesce(sum(status='indexed' AND coalesce(copy_of, id) NOT IN (SELECT file_id FROM queue)), 0), "
-        "coalesce(sum(status='error'), 0) FROM files").fetchone()
-    unseen = status.get("unseen", 0) if status.get("running") else 0
-    return {"found": searchable + errors + unseen, "searchable": searchable, "read": read, "errors": errors}
+        "coalesce(sum(status='error'), 0), coalesce(sum(status='new'), 0) FROM files").fetchone()
+    return {"found": searchable + errors + new, "searchable": searchable, "read": read, "errors": errors}
 
 
 def _retry_later(folder: Path, ai: bool) -> None:
@@ -159,6 +169,24 @@ def _retry_later(folder: Path, ai: bool) -> None:
     t = _retries[str(folder)] = threading.Timer(RETRY_AFTER, run)
     t.daemon = True
     t.start()
+
+
+# words cameras, scanners, phones and browsers put in file names: they say nothing about the document
+NAME_NOISE = {"img", "image", "images", "dsc", "pxl", "mvimg", "photo", "photos", "pic", "screenshot", "screen", "shot",
+              "scan", "scanned", "scanner", "camscanner", "document", "documents", "doc", "docs", "download", "downloads",
+              "file", "files", "print", "copy", "new", "final", "untitled", "whatsapp", "wa", "at", "page", "version"}
+
+
+def add_name(conn: sqlite3.Connection, file_id: int, path: Path) -> None:
+    """The words of the file's name as a keyword-only chunk (page 0, no vector), so search finds a file by its name,
+    before it is read too. Answers are not written from it (search names=False). camelCase is split ("MetroGasBill"
+    is three words); numbers and NAME_NOISE are left out, as "Print_2026-03-02" or "IMG_3063" would only match dates
+    and counters in questions. An empty chunk matches nothing. Names have their own index (db names_fts); in the page
+    index they cost 0.8 points of R@5 on the search eval, apart they leave it unchanged (0.835)."""
+    words = re.findall(r"[^\W\d_]{2,}", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", path.stem))
+    conn.execute("DELETE FROM chunks WHERE file_id=? AND page=0", (file_id,))
+    conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 0, ?)",
+                 (file_id, " ".join(w for w in words if w.lower() not in NAME_NOISE)))
 
 
 def index_file(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) -> int:
@@ -205,6 +233,7 @@ def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
         cid = conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?,?,?)", (file_id, page, text)).lastrowid
         if vec is not None:  # refused by the embedding server: keyword search still finds the chunk
             conn.execute("INSERT INTO chunk_vec(chunk_id, embedding) VALUES (?,?)", (cid, vec.tobytes()))
+    add_name(conn, file_id, path)
     missed = sum(v is None for v in vectors)
     if ai and pieces:
         conn.execute("INSERT OR REPLACE INTO queue(file_id, pages, boxes, added_at) VALUES (?,?,?,?)",

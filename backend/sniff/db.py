@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS files(
   size INTEGER, mtime REAL, sha256 TEXT,
   doc_type TEXT,
   indexed_at TEXT,
-  status TEXT NOT NULL DEFAULT 'new',   -- new | indexed | error
+  status TEXT NOT NULL DEFAULT 'new',   -- new (found, not read yet) | indexed | error
   error TEXT,
   copy_of INTEGER,                      -- set when this path holds the same bytes as an indexed file; it has no rows of its own
   type_guessed INTEGER NOT NULL DEFAULT 0  -- 1: doc_type is the classifier's guess (scan.read_facts), not confirmed in review
@@ -28,11 +28,19 @@ CREATE TABLE IF NOT EXISTS chunks(
 );
 CREATE INDEX IF NOT EXISTS chunks_file ON chunks(file_id);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(text, content='chunks', content_rowid='id');
-CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
+-- page 0 is a file's name (scan.add_name), kept in names_fts: in chunks_fts it would change how page text ranks
+CREATE VIRTUAL TABLE IF NOT EXISTS names_fts USING fts5(text);
+CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks WHEN new.page > 0 BEGIN
   INSERT INTO chunks_fts(rowid, text) VALUES (new.id, new.text);
 END;
-CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
+CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks WHEN old.page > 0 BEGIN
   INSERT INTO chunks_fts(chunks_fts, rowid, text) VALUES ('delete', old.id, old.text);
+END;
+CREATE TRIGGER IF NOT EXISTS names_ai AFTER INSERT ON chunks WHEN new.page = 0 BEGIN
+  INSERT INTO names_fts(rowid, text) VALUES (new.id, new.text);
+END;
+CREATE TRIGGER IF NOT EXISTS names_ad AFTER DELETE ON chunks WHEN old.page = 0 BEGIN
+  DELETE FROM names_fts WHERE rowid = old.id;
 END;
 CREATE VIRTUAL TABLE IF NOT EXISTS chunk_vec USING vec0(chunk_id INTEGER PRIMARY KEY, embedding float[{config.EMBED_DIM}] distance_metric=cosine);
 CREATE TABLE IF NOT EXISTS facts(
@@ -93,6 +101,9 @@ def connect(path=None) -> sqlite3.Connection:
     conn.enable_load_extension(True)
     sqlite_vec.load(conn)
     conn.enable_load_extension(False)
+    old = conn.execute("SELECT sql FROM sqlite_master WHERE name='chunks_ai'").fetchone()
+    if old and " WHEN " not in old[0]:  # made before names had their own index: SCHEMA makes the triggers again
+        conn.executescript("DROP TRIGGER chunks_ai; DROP TRIGGER chunks_ad;")
     conn.executescript(SCHEMA)
     for table, column, decl in MIGRATIONS:  # databases made before these columns existed
         if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
