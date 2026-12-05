@@ -200,7 +200,7 @@ export const api = {
   watched: () => call<WatchInfo>('GET', '/watch'),
   suggestFolders: () => call<SuggestedFolder[]>('GET', '/folders/suggest'),
   watch: (folder: string) => call<WatchInfo>('POST', '/watch', { folder }),
-  unwatch: (folder: string) => call<WatchInfo>('DELETE', '/watch', { folder }),
+  unwatch: (folder: string) => call<WatchInfo & { removed: number }>('DELETE', '/watch', { folder }), // removed: documents taken out of the index
   mcpSettings: () => call<McpSettings>('GET', '/mcp/settings'),
   saveMcp: (enabled: boolean, allow: McpSettings['allow']) => call<McpSettings>('PUT', '/mcp/settings', { enabled, allow }),
   mcpLog: () => call<McpLogEntry[]>('GET', '/mcp/log?limit=50'),

@@ -233,7 +233,7 @@ export async function mock(method: string, path: string, body?: unknown): Promis
     const folder = (body as { folder?: string } | undefined)?.folder ?? ''
     if (method === 'POST' && !watched.includes(folder)) { watched = [...watched, folder]; counts![folder] = { files: 0, errors: 0, waiting: 0 } }
     if (method === 'DELETE') watched = watched.filter((f) => f !== folder)
-    return delay({ folders: watched, last: null, error: null, counts } satisfies WatchInfo, 80)
+    return delay({ folders: watched, last: null, error: null, counts, removed: method === 'DELETE' ? counts![folder]?.files ?? 0 : 0 } satisfies WatchInfo & { removed: number }, 80)
   }
   if (p === '/mcp/settings') {
     if (method === 'PUT') mcp = { ...mcp, ...(body as Pick<McpSettings, 'enabled' | 'allow'>) }

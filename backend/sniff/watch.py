@@ -5,6 +5,7 @@ the changed files have stopped growing, then runs scan.scan on the folder. That 
 edited files (index_file, _mark_error on failure), renames (same content, new path) and deletes.
 The watched folders are rows in the `watched` table, so they come back after a restart (restore).
 """
+import os
 import threading
 import time
 from datetime import datetime
@@ -88,7 +89,9 @@ class Watcher:
         self._watch(folder)
         return folder
 
-    def remove(self, folder) -> bool:
+    def remove(self, folder) -> int | None:
+        """Stop watching a folder and take its documents out of the index. Returns how many documents went, or None if
+        the folder was not watched. A copy in another watched folder keeps its document (db.release)."""
         folder = str(Path(folder).expanduser().resolve())
         conn = db.connect()
         try:
@@ -99,10 +102,27 @@ class Watcher:
         with self.lock:
             handle = self.watches.pop(folder, None)
             self.pending.pop(folder, None)
+            kept = tuple(f.rstrip(os.sep) + os.sep for f in self.watches)  # files under these folders stay
         if handle:
             self.observer.unschedule(handle)
         self.status["watching"] = self.folders()
-        return handle is not None
+        if not handle:
+            return None
+        prefix = folder.rstrip(os.sep) + os.sep  # "docs" must not claim "docs2"
+        removed = 0
+        conn = db.connect()
+        try:
+            for r in conn.execute("SELECT id, path FROM files").fetchall():
+                if r["path"].startswith(prefix) and not r["path"].startswith(kept):
+                    # read copy_of now: an earlier release may have made this copy the document
+                    is_doc = conn.execute("SELECT copy_of IS NULL FROM files WHERE id=?", (r["id"],)).fetchone()[0]
+                    removed += db.release(conn, r["id"]) is None and bool(is_doc)
+                    conn.execute("DELETE FROM files WHERE id=?", (r["id"],))
+                    db.log(conn, "removed", r["path"])
+            conn.commit()
+        finally:
+            conn.close()
+        return removed
 
     def restore(self) -> None:
         """Start watching the folders saved in the database. Folders that are gone are kept in the table but not watched."""

@@ -202,9 +202,10 @@ def watch_add(req: WatchReq):
 
 @app.delete("/watch")
 def watch_remove(req: WatchReq):
-    if not WATCHER.remove(req.folder):
+    removed = WATCHER.remove(req.folder)  # also takes the folder's documents out of the index
+    if removed is None:
         raise HTTPException(404, "This folder is not being watched")
-    return watch_list()
+    return {**watch_list(), "removed": removed}
 
 
 @app.get("/search", response_model=list[Hit])

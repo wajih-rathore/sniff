@@ -163,6 +163,7 @@ export default function Launcher() {
   const [suggest, setSuggest] = useState<SuggestedFolder[]>([]) // usual folders, offered while adding
   const [google, setGoogle] = useState(false) // Google Calendar connected
   const [confirm, setConfirm] = useState<{ p: ReminderPreview; f: Fact } | null>(null) // what Google would receive, shown before sending
+  const [rm, setRm] = useState<{ folder: string; files: number } | null>(null) // a folder to remove, shown before removing
 
   const input = useRef<HTMLInputElement>(null)
   const pInput = useRef<HTMLInputElement>(null)
@@ -588,7 +589,7 @@ export default function Launcher() {
     ] : []),
     ...(screen === 'settings' && level === 'top' && rCur?.id.startsWith('w') ? [
       { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.t) },
-      { icon: ListX, name: 'Stop watching this folder', run: () => attempt(api.unwatch(rCur.t).then(setWatch), `Stopped watching ${rCur.t}`, Check, 'stop watching') },
+      { icon: ListX, name: 'Remove from Sniff…', run: () => { setRm({ folder: rCur.t, files: watch?.counts?.[rCur.t]?.files ?? 0 }); setPanel(true); setPSel(0) } },
     ] : []),
   ]
   // Screens (Overview, Review, Settings) are listed when nothing is selected, and found by typing their name.
@@ -597,9 +598,13 @@ export default function Launcher() {
     { icon: Check, name: 'Add to Google Calendar', keys: ['Enter'], run: () => attempt(api.remind(confirm.f.id), `Added to Google Calendar for ${fmtDay(confirm.p.date)}`, Check, 'add it to Google Calendar') },
     { icon: X, name: 'Cancel', keys: ['Esc'], run: () => {} },
   ] : []
-  const pActs = confirm ? sendActs : acts
-  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null) }
-  const closePanel = () => { setPanel(false); setConfirm(null); input.current?.focus() }
+  const rmActs: PAct[] = rm ? [
+    { icon: ListX, name: 'Remove from Sniff', keys: ['Enter'], run: () => api.unwatch(rm.folder).then((w) => { setWatch(w); say(`Removed ${plural(w.removed, 'document', 'documents')} from Sniff`) }, fail('remove the folder')) },
+    { icon: X, name: 'Cancel', keys: ['Esc'], run: () => {} },
+  ] : []
+  const pActs = confirm ? sendActs : rm ? rmActs : acts
+  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null); setRm(null) }
+  const closePanel = () => { setPanel(false); setConfirm(null); setRm(null); input.current?.focus() }
   const runAct = (a?: PAct) => { if (!a) return; closePanel(); a.run() }
 
   /* ---------- layout after every render: fit the window, keep the selection in view, place the panel ---------- */
@@ -994,13 +999,14 @@ export default function Launcher() {
                 <p className="p-info">Google Calendar will receive exactly this: <b>{confirm.p.title}</b>, {fmtDay(confirm.p.date)}, all day, with pop-ups a week and a day before. Note: {confirm.p.description} Nothing else is sent.
                   {!confirm.p.reviewed && ' This date is not reviewed yet.'}</p>
               )}
+              {rm && <p className="p-info">{plural(rm.files, 'document', 'documents')} in <b>{rm.folder}</b> will be removed from Sniff, so search no longer finds them. A document with a copy in another watched folder stays. The files on your disk are not touched.</p>}
               {pActs.map((a, n) => (
                 <div key={a.name} className="prow" role="option" aria-selected={n === pSel} onMouseMove={() => setPSel(n)} onClick={() => runAct(a)}>
                   <I i={a.icon} /><span>{a.name}</span>{a.keys && <span className="k"><Keys k={a.keys} /></span>}
                 </div>
               ))}
               {!pActs.length && <div className="p-none">No actions match</div>}
-              {!confirm && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
+              {!confirm && !rm && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
             </div>
           )}
           <div className="sr" aria-live="polite">{live}</div>
