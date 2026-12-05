@@ -743,7 +743,8 @@ export default function Launcher() {
             : <b style={{ '--p': `${Math.round(((doneN + 1) / total) * 100)}%` } as CSSProperties} />}
         </div>
       )}
-      <button type="button" tabIndex={-1} onClick={escape} aria-label="Escape"><kbd>Esc</kbd></button>
+      {/* says what Esc does, for people who use the mouse: close on the home list, back everywhere else */}
+      <button type="button" tabIndex={-1} onClick={escape} className="esc">{screen === 'search' && !q && !preview && !panel ? 'Close' : 'Back'} <kbd>Esc</kbd></button>
       <div className={`load${loading ? ' on' : ''}`} />
     </div>
   )

@@ -320,3 +320,4 @@ kbd + kbd { margin-left: 3px; }
   .load.on::after { animation: none; left: 0; width: 100%; opacity: .6; }
   .tog::after, .ctx .toast, .ctx .base, .xrow .chev { transition-duration: 0ms; }
 }
+.esc { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
