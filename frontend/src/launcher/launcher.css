@@ -321,3 +321,4 @@ kbd + kbd { margin-left: 3px; }
   .tog::after, .ctx .toast, .ctx .base, .xrow .chev { transition-duration: 0ms; }
 }
 .esc { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
+.crop.stale { opacity: .3; } /* the previous page, while the next one loads: never read as the new caption's page */

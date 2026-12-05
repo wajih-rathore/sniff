@@ -120,6 +120,7 @@ export default function Launcher() {
   const [preview, setPreview] = useState(false)
   const [paneAr, setPaneAr] = useState<number | null>(null) // the preview pane's free height over its width, for the page crop
   const [pvSel, setPvSel] = useState(0) // the row shown in the preview: follows the selection after a 120 ms dwell
+  const [pvShown, setPvShown] = useState('') // the picture on screen: the previous page fades until the next one loads
   const [recent, setRecent] = useState<Document[] | null>(null)
   const [panel, setPanel] = useState(false)
   const [pSel, setPSel] = useState(0)
@@ -327,6 +328,7 @@ export default function Launcher() {
   const at = Math.min(sel, Math.max(items.length - 1, 0))
   const cur = items[at] as Item | undefined
   const pv = items[Math.min(pvSel, items.length - 1)] as Item | undefined
+  const pvSrc = pv?.src && paneAr ? api.cropUrl(pv.src.file_id, { ...(pv.hit?.fact ? { fact_id: pv.hit.fact.id } : { page: pv.src.page, q: pv.hit ? query : '' }), ar: paneAr }) : ''
   const canPreview = !!cur && (cur.kind === 'file' || cur.kind === 'fold')
   const showPane = screen === 'search' && preview && canPreview
   const enterItem = (it?: Item) => {
@@ -784,8 +786,8 @@ export default function Launcher() {
           <div className="pane fade">{/* kept mounted while arrowing: the old page stays up until the next one loads, no blank flash */}
             {pv.kind === 'fold' ? <p className="pv-note">Press Enter to show the {plural(weak.length, 'weaker match', 'weaker matches')}.</p> : pv.src && (
               <>
-                {paneAr && <img className="crop" alt={`Page ${pv.hit?.fact?.page ?? pv.src.page} of ${pv.src.name}`} style={{ aspectRatio: `auto 1 / ${paneAr}` }}
-                  src={api.cropUrl(pv.src.file_id, { ...(pv.hit?.fact ? { fact_id: pv.hit.fact.id } : { page: pv.src.page, q: pv.hit ? query : '' }), ar: paneAr })} />}
+                {paneAr && <img className={pvSrc === pvShown ? 'crop' : 'crop stale'} alt={`Page ${pv.hit?.fact?.page ?? pv.src.page} of ${pv.src.name}`} style={{ aspectRatio: `auto 1 / ${paneAr}` }}
+                  src={pvSrc} onLoad={(e) => setPvShown(e.currentTarget.getAttribute('src') ?? '')} />}
                 <div className="pv-field">
                   <span className="l">{pv.hit?.fact ? label(pv.hit.fact.field) : pv.hit ? 'Text' : label(typeName(pv.type))}</span>
                   <span className="v">{pv.hit?.fact ? show(pv.hit.fact) : pv.hit ? around(pv.hit.snippet, query) : (pv.title as string)}</span>
