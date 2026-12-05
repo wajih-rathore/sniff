@@ -493,8 +493,18 @@ clean scan and a phone-photo-like copy, some English lines):
 | English first, unsure lines re-read with the Arabic-script one | 0.38, 40% | 0.66, 8% | 1.34 |
 
 Most Pakistani documents print Urdu in Nastaliq, where the best small reader finds 8% of the words, so Sniff stays
-English-only. The operating systems' own OCR (Windows OCR, Apple Vision) is measured on real machines in
-[PLATFORM_TESTS.md](PLATFORM_TESTS.md).
+English-only. The operating systems' own OCR was measured on GitHub's Windows and macOS runners (6 Dec, 40 pages:
+12 photos, 28 scanned PDFs; details in [PLATFORM_TESTS.md](PLATFORM_TESTS.md)):
+
+| Engine | CER | Word recall | ms per page, p50 |
+|---|---|---|---|
+| RapidOCR (Sniff), Windows | 0.139 | 0.958 | 1588 |
+| Windows OCR | 0.441 | 0.841 | 209 |
+| RapidOCR (Sniff), macOS | 0.139 | 0.958 | 2887 |
+| Apple Vision (accurate) | 0.367 | 0.917 | 1949 |
+
+The system engines were worse by more than 0.2 CER on 27 (Windows) and 19 (macOS) of the 40 pages and better on
+none; Windows OCR found 61% of the words on phone photos. `SNIFF_OCR=system` stays off by default.
 
 ### Latency, memory and cost
 
