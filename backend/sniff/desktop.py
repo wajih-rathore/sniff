@@ -42,6 +42,8 @@ MODELS = {
 SETUP = ["all-minilm-l6-v2.gguf", "en_PP-OCRv5_rec_mobile.onnx", "ppocrv5_en_dict.txt"]
 CHAT = "qwen3-1.7b-q4_k_m.gguf"  # optional: This laptop's chat model (server.MODEL_FILE)
 CHUNK = 1 << 20
+OFFLINE = ("Sniff cannot reach the download right now. Check that this computer is online. It tries again in 10 "
+           "seconds and keeps what it already has.")
 STATE = {"running": False, "error": None}  # the first-run download
 CHAT_STATE = {"running": False, "error": None}  # the chat model's download
 
@@ -63,7 +65,8 @@ def fetch(name: str, state: dict = STATE) -> None:
                     f.write(b)
                     state["error"] = None
         except (OSError, http.client.HTTPException) as e:  # dropped or stalled connection: show it, wait, resume
-            state["error"] = f"{type(e).__name__}: {e}. Retrying in 10 s."
+            print(f"download {name}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)  # the details, in the log
+            state["error"] = OFFLINE
             time.sleep(10)
     h = hashlib.sha256()
     with open(part, "rb") as f:
@@ -71,7 +74,8 @@ def fetch(name: str, state: dict = STATE) -> None:
             h.update(b)
     if h.hexdigest() != digest:
         part.unlink()
-        raise RuntimeError(f"{name} did not match its checksum, so it was deleted. Press Download to try again.")
+        print(f"download {name}: sha256 {h.hexdigest()}, expected {digest}", file=sys.stderr, flush=True)
+        raise RuntimeError("The download arrived damaged, so Sniff deleted it. Press Download to try again.")
     part.rename(dest)
 
 
@@ -155,6 +159,13 @@ def check() -> None:
     print(f"OCR read {text!r}; sqlite-vec {vec}")
 
 
+def first_run() -> None:
+    """Start the first-run download as soon as the back end starts, so the setup screen shows progress at once instead
+    of waiting for a press (its Download button stays for a resume after an error)."""
+    if not all((config.MODELS_DIR / n).exists() for n in SETUP):
+        start(SETUP, STATE)
+
+
 def end_with_parent(poll: float = 2.0) -> None:
     """macOS and Linux: the desktop app starts this back end as the leader of its own process group, and the chat
     server started here stays in that group. The app stops the group when it quits; if the app dies without doing so
@@ -174,4 +185,8 @@ if __name__ == "__main__":
 
         mcp.run(transport="stdio")
     else:
-        check() if "--check" in sys.argv else uvicorn.run(app, host="127.0.0.1", port=PORT)
+        if "--check" in sys.argv:
+            check()
+        else:
+            first_run()
+            uvicorn.run(app, host="127.0.0.1", port=PORT)

@@ -80,7 +80,7 @@ def test_download_resumes_after_a_dropped_connection(model, tmp_path, monkeypatc
 
 def test_download_with_a_wrong_checksum_is_deleted(model, tmp_path, monkeypatch):
     monkeypatch.setattr(desktop.urllib.request, "urlopen", lambda req, timeout: Response(b"x" * len(model)))
-    with pytest.raises(RuntimeError, match="checksum"):
+    with pytest.raises(RuntimeError, match="arrived damaged"):
         desktop.fetch("m.gguf")
     assert list(tmp_path.iterdir()) == []
 
@@ -163,3 +163,32 @@ def test_mcp_mode_uses_the_apps_data_and_writes_only_json_rpc_to_stdout(tmp_path
     assert [r["id"] for r in replies] == [1, 2] and "turned off" in replies[1]["result"]["content"][0]["text"]
     assert "turned off" in p.stderr.read()
     assert (config.app_home(env=env) / "data" / "mcp_access.log").exists()
+
+
+def test_the_first_run_download_starts_by_itself(model, monkeypatch):
+    fetched = []
+    monkeypatch.setattr(desktop, "fetch", lambda name, state: fetched.append(name))
+    desktop.first_run()
+    assert wait_for_download() and fetched == desktop.SETUP
+    for name in desktop.SETUP:
+        (desktop.config.MODELS_DIR / name).write_bytes(b"x")
+    fetched.clear()
+    desktop.first_run()  # everything on disk: nothing to fetch
+    assert fetched == []
+
+
+def wait_for_download(seconds=5):
+    end = time.time() + seconds
+    while desktop.STATE["running"] and time.time() < end:
+        time.sleep(0.01)
+    return not desktop.STATE["running"]
+
+
+def test_an_offline_download_says_so_in_plain_words(model, monkeypatch):
+    def offline(req, timeout):
+        raise OSError("[Errno 11001] getaddrinfo failed")
+    monkeypatch.setattr(desktop.urllib.request, "urlopen", offline)
+    monkeypatch.setattr(desktop.time, "sleep", lambda s: (_ for _ in ()).throw(KeyboardInterrupt))  # stop after one try
+    with pytest.raises(KeyboardInterrupt):
+        desktop.fetch("m.gguf")
+    assert desktop.STATE["error"] == desktop.OFFLINE and "Errno" not in desktop.STATE["error"]
