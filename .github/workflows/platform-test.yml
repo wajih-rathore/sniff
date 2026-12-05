@@ -136,6 +136,12 @@ jobs:
           pkg=winocr; [ "$RUNNER_OS" = macOS ] && pkg=ocrmac
           cd backend
           time uv run --with $pkg python ../eval/run_ocr.py --limit 40 2>&1 | tee "../$OUT/run_ocr.log"
+      - name: The same 40 pages page by page (median CER, word recall, by format)
+        continue-on-error: true
+        run: |
+          pkg=winocr; [ "$RUNNER_OS" = macOS ] && pkg=ocrmac
+          cd backend
+          uv run --with $pkg python ../.github/platform-test/ocr_pages.py 2>&1 | tee "../$OUT/ocr_pages.log"
       - name: Windows only, retry after installing the OCR language
         if: ${{ runner.os == 'Windows' && steps.cer.outcome == 'failure' }}
         continue-on-error: true

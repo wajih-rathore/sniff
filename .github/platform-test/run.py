@@ -177,6 +177,13 @@ def install(installer: Path):
             run(["hdiutil", "detach", str(mnt)])
         run(["xattr", "-cr", "/Applications/Sniff.app"])
     R["installer"]["install_seconds"] = round(time.monotonic() - t, 2)
+    if WIN:
+        q = "$s=Get-AuthenticodeSignature $env:F; \"$($s.Status) | $($s.SignerCertificate.Subject)\""
+        R["installer"]["signature"] = run(["powershell", "-NoProfile", "-Command", q], env={**os.environ, "F": str(installer)}).stdout.strip()
+    else:
+        sh = lambda c: (lambda p: (p.stdout + p.stderr).strip())(run(c, shell=True))
+        R["installer"]["signature"] = sh("codesign -dvv /Applications/Sniff.app 2>&1 | grep -E 'Signature|TeamIdentifier|Authority'")
+        R["installer"]["gatekeeper"] = sh("spctl -a -vv /Applications/Sniff.app 2>&1")
     d = app_dir()
     R["installer"].update(installed_to=str(d), installed_mb=round(tree_size(d) / 2**20, 1))
     try:
@@ -369,15 +376,42 @@ def mcp():
 
 # ---------------------------------------------------------------- uninstall
 
-def stop_app():
+def stop_app() -> list:
+    """Stop the app the way a user can (Windows: end Sniff.exe alone, as a crash would; macOS: Quit) and return the
+    helper processes still running afterwards, then stop everything."""
+    left = []
     if WIN:
+        run(["taskkill", "/F", "/IM", "Sniff.exe"])
+        time.sleep(4)
+        tl = run(["tasklist"]).stdout.lower()
+        left = [n for n in ("sniff-backend.exe", "llama-server.exe") if n in tl]
         for n in ("Sniff.exe", "sniff-backend.exe", "llama-server.exe"):
             run(["taskkill", "/F", "/T", "/IM", n])
     else:
         run(["osascript", "-e", 'tell application "Sniff" to quit'])
-        time.sleep(3)
+        time.sleep(5)
+        ps = run(["ps", "-axo", "command"]).stdout
+        left = [n for n in ("sniff-backend", "llama-server") if any(n in l and "ps -axo" not in l for l in ps.splitlines())]
         for n in ("Sniff", "sniff-backend", "llama-server"):
             run(["pkill", "-f", n])
+    time.sleep(1)
+    return left
+
+
+@phase("relaunch")
+def relaunch():
+    """The second start, with the models on disk: what the user sees every day."""
+    f = R["relaunch"] = {"helpers_left_after_stopping_app": stop_app()}
+    t0 = time.monotonic()
+    p = launch()
+    if MAC and p.returncode:
+        raise RuntimeError(f"open -a failed: {p.stderr}")
+    up = poll(lambda: api("GET", "/setup", timeout=2)[0] == 200, 120, 0.2)
+    f["launch_to_backend_seconds"] = round(time.monotonic() - t0, 2) if up is not None else None
+    srv = poll(lambda: api("GET", "/setup", timeout=5)[1]["servers"], 180, 0.2)
+    f["launch_to_servers_seconds"] = round(time.monotonic() - t0, 2) if srv is not None else None
+    f["setup"] = api("GET", "/setup")[1]
+    shot("04-second-launch", delay=2)
 
 
 def leftovers() -> list:
@@ -395,6 +429,8 @@ def leftovers() -> list:
             for h in hit:
                 p = Path(dirpath) / h
                 out.append({"path": str(p), "mb": round(tree_size(p) / 2**20, 1) if p.is_dir() else round(p.stat().st_size / 2**20, 2)})
+                if p.is_dir():
+                    out[-1]["children"] = {c.name: round(tree_size(c) / 2**20, 1) if c.is_dir() else round(c.stat().st_size / 2**20, 2) for c in list(p.iterdir())[:20]}
             if depth >= 3:
                 dirs[:] = []
             dirs[:] = [d for d in dirs if not ("sniff" in d.lower() or "pk.edu.nu" in d.lower())  # listed, not walked
@@ -410,7 +446,7 @@ def leftovers() -> list:
 def uninstall():
     f = R["uninstall"] = {}
     d = app_dir()
-    stop_app()
+    f["helpers_left_after_stopping_app"] = stop_app()
     # the data folders after this run, with their sizes (what a user's uninstall would have to deal with)
     f["data_before"] = {str(p): round(tree_size(p) / 2**20, 1) for p in [data_home()] if p.exists()}
     t = time.monotonic()
@@ -461,6 +497,7 @@ def main():
         else:
             R["failures"].append({"phase": "indexing+search", "error": "skipped: the first-run download never finished"})
         mcp()
+        relaunch()
         collect_logs()
         uninstall()
     save()
