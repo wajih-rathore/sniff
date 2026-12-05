@@ -187,22 +187,44 @@ def install(installer: Path):
 
 # ---------------------------------------------------------------- launch and first run
 
+def mac_diagnostics():
+    """The app did not start: what the system says about it, for the write-up."""
+    def sh(c):
+        p = run(c, shell=True, timeout=120)
+        return f"$ {c}\n{p.stdout}{p.stderr}\n"
+    app = "/Applications/Sniff.app"
+    support = "~/Library/Application\\ Support"
+    out = [sh("ps aux | grep -i -E 'sniff|llama' | grep -v grep"), sh(f"file {app}/Contents/MacOS/*"),
+           sh(f"codesign -dvv {app} 2>&1 | head -20"), sh(f"spctl -a -vv {app}"), sh(f"xattr -lr {app} | head"),
+           sh(f"ls -la ~/Library/Logs/DiagnosticReports {support} 2>&1 | head -30"),
+           sh("log show --last 4m --style compact --predicate 'process == \"Sniff\" OR process == \"sniff-backend\" OR "
+              "process == \"launchservicesd\" OR process == \"amfid\" OR eventMessage CONTAINS \"Sniff\"' 2>&1 | tail -60"),
+           sh(f"(perl -e 'alarm 15; exec @ARGV' {app}/Contents/MacOS/Sniff 2>&1 | head -40); ls {support}/Sniff 2>&1 | head")]
+    (OUT / "mac-diagnostics.txt").write_text("\n".join(out), encoding="utf-8")
+    shot("01b-after-timeout")
+
+
 def launch():
+    if MAC:
+        p = run(["open", "-a", "Sniff"])
+        R.setdefault("first_run", {})["open_result"] = {"rc": p.returncode, "out": (p.stdout + p.stderr).strip()[-300:]}
+        return p
     if WIN:
         return subprocess.Popen([str(app_dir() / "Sniff.exe")], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return subprocess.Popen(["open", "-a", "Sniff"])
 
 
 @phase("first_run")
 def first_run():
-    f = R["first_run"] = {}
+    f = R.setdefault("first_run", {})
     t0 = time.monotonic()
     launch()
-    up = poll(lambda: api("GET", "/setup", timeout=2)[0] == 200, 180, 0.2)
+    up = poll(lambda: api("GET", "/setup", timeout=2)[0] == 200, 120, 0.2)
     f["launch_to_backend_seconds"] = round(time.monotonic() - t0, 2) if up is not None else None
     if up is None:
         shot("01-launch")
-        raise RuntimeError("the back end did not answer GET /setup within 180 s")
+        if MAC:
+            mac_diagnostics()
+        raise RuntimeError("the back end did not answer GET /setup within 120 s")
     f["setup_at_launch"] = api("GET", "/setup")[1]
     shot("01-launch", delay=3)
     t1 = time.monotonic()
@@ -368,7 +390,8 @@ def leftovers() -> list:
                 out.append({"path": str(p), "mb": round(tree_size(p) / 2**20, 1) if p.is_dir() else round(p.stat().st_size / 2**20, 2)})
             if depth >= 3:
                 dirs[:] = []
-            dirs[:] = [d for d in dirs if not ("sniff" in d.lower() or "pk.edu.nu" in d.lower())]  # listed, not walked
+            dirs[:] = [d for d in dirs if not ("sniff" in d.lower() or "pk.edu.nu" in d.lower())  # listed, not walked
+                       and not os.path.isjunction(Path(dirpath) / d)]  # Windows' "Application Data" junction loops back
     if WIN:
         for key in (r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall"):
             p = run(["reg", "query", key, "/s", "/f", "sniff", "/d"])
