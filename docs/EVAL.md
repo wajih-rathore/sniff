@@ -533,6 +533,15 @@ Memory, peak working set / private bytes (commit), MB, sampled every 0.5 s. AI o
 Indexing is the peak. The indexing row misses the first 25 or so documents, which ran before the sampler started. The 4.5 GB budget is what an 8 GB laptop leaves for apps after Windows; this laptop has 32 GB, so
 the totals are compared with the budget, not measured on an 8 GB machine.
 
+On 5 Dec on the VM (Linux, resident memory, sampled every second) the numbers agree, and two are new:
+- **Back end:** 115 MB idle and 828 MB at the peak while reading 10 PDFs and 10 photos. It stays at 368 MB after
+  reading: the OCR models are released after 5 idle minutes, but the memory is not handed back to the system (still
+  368 MB 5 minutes later, issue #56).
+- **Embedding server:** 86 to 94 MB.
+- **Local chat model** (Qwen3-1.7B Q4_K_M with Sniff's flags, `-c 8192 --cache-ram 512`): **2.29 GB** once loaded.
+  With AI on this laptop, the peak total is therefore about 3.2 GB, inside the 4.5 GB budget but more than the
+  1.5 GB the docs used to quote.
+
 Cost per request: **$0**. With AI off no request calls a model, local or remote. Electricity is not counted.
 
 ## Results with the model on (3 Dec 2026)
