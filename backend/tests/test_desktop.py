@@ -43,8 +43,8 @@ def registry(monkeypatch):
     """Both models under their real names, with small fake contents from a fake registry. Returns the files asked for."""
     files = {name: os.urandom(desktop.CHUNK + 7) for name in desktop.MODELS}
     monkeypatch.setattr(desktop, "MODELS", {n: (f"http://models.test/{n}", hashlib.sha256(d).hexdigest(), len(d)) for n, d in files.items()})
-    monkeypatch.setattr(desktop, "STATE", {"running": False, "error": None})
-    monkeypatch.setattr(desktop, "CHAT_STATE", {"running": False, "error": None})
+    monkeypatch.setattr(desktop, "STATE", {"running": False, "error": None, "checking": False, "cancel": False})
+    monkeypatch.setattr(desktop, "CHAT_STATE", {"running": False, "error": None, "checking": False, "cancel": False})
     asked = []
 
     def urlopen(req, timeout):
@@ -109,15 +109,15 @@ def test_this_laptops_model_is_an_optional_download(registry, llama_exe):
     c = TestClient(desktop.app)
     s = c.get("/ai/local").json()
     assert (s["name"], s["ready"], s["have"], s["running"]) == (desktop.CHAT, False, 0, False)
-    assert c.get("/ai/settings").json()["local_available"] is False  # Settings > AI hides This laptop
+    assert c.get("/ai/settings").json()["local_available"] is False  # not usable yet
     assert c.put("/ai/settings", json={"provider": "local"}).status_code == 422
 
     c.post("/ai/local/download")
     s = finished(c, "/ai/local")
     assert registry == [desktop.CHAT]
     assert (s["ready"], s["have"], s["error"]) == (True, s["size"], None)
-    assert c.get("/ai/settings").json()["local_available"] is True
-    assert c.put("/ai/settings", json={"provider": "local"}).json()["provider"] == "local"
+    ai = c.get("/ai/settings").json()
+    assert ai["local_available"] is True and ai["provider"] == "local"  # the finished download switched to it
 
 
 def test_progress_is_right_while_the_part_file_is_renamed(registry, monkeypatch):

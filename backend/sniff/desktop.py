@@ -4,7 +4,7 @@ The desktop app (desktop/src-tauri) starts this with SNIFF_HOME set, and starts 
 model file is on disk. The first run downloads that file and the OCR text reader (8 MB): search, types and facts need
 nothing else (the other OCR models ship inside the back end). The download screen (frontend/src/views/Setup.tsx) reads GET /setup and starts
 POST /setup/download. The chat model for Settings > AI > This laptop is optional: GET /ai/local reports it and
-POST /ai/local/download fetches it. The chat model server is started by this back end only when a model call needs
+POST /ai/local/download fetches it (POST /ai/local/cancel stops it; the .part file stays for a resume). The chat model server is started by this back end only when a model call needs
 it (ai/server.py). Imports are absolute so PyInstaller can run this file as the main script.
 """
 import hashlib
@@ -16,11 +16,12 @@ import sys
 import threading
 import time
 import urllib.request
+from contextlib import closing
 from urllib.parse import urlparse
 
 import uvicorn
 
-from sniff import config
+from sniff import ai_settings, config, db
 from sniff.api import app
 
 PORT = 8765  # same as desktop/src-tauri/src/main.rs and frontend/src/api.ts
@@ -44,8 +45,14 @@ CHAT = "qwen3-1.7b-q4_k_m.gguf"  # optional: This laptop's chat model (server.MO
 CHUNK = 1 << 20
 OFFLINE = ("Sniff cannot reach the download right now. Check that this computer is online. It tries again in 10 "
            "seconds and keeps what it already has.")
-STATE = {"running": False, "error": None}  # the first-run download
-CHAT_STATE = {"running": False, "error": None}  # the chat model's download
+# running; error: the back end's words; checking: all bytes are here and the sha256 is being checked (about 40 s on a slow
+# disk); cancel: the screen asked to stop
+STATE = {"running": False, "error": None, "checking": False, "cancel": False}  # the first-run download
+CHAT_STATE = {"running": False, "error": None, "checking": False, "cancel": False}  # the chat model's download
+
+
+class Cancelled(Exception):
+    """The person pressed Cancel. Not an error: the .part file stays, so Download resumes where it stopped."""
 
 
 def fetch(name: str, state: dict = STATE) -> None:
@@ -64,14 +71,25 @@ def fetch(name: str, state: dict = STATE) -> None:
                 while b := r.read(CHUNK):
                     f.write(b)
                     state["error"] = None
+                    if state.get("cancel"):
+                        raise Cancelled
         except (OSError, http.client.HTTPException) as e:  # dropped or stalled connection: show it, wait, resume
             print(f"download {name}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)  # the details, in the log
             state["error"] = OFFLINE
-            time.sleep(10)
+            for _ in range(10):  # wait 10 s, but not through a Cancel
+                if state.get("cancel"):
+                    raise Cancelled
+                time.sleep(1)
     h = hashlib.sha256()
-    with open(part, "rb") as f:
-        while b := f.read(CHUNK):
-            h.update(b)
+    state["checking"] = True  # the screen says "Checking the download…" instead of sitting on 100%
+    try:
+        with open(part, "rb") as f:
+            while b := f.read(CHUNK):
+                if state.get("cancel"):
+                    raise Cancelled
+                h.update(b)
+    finally:
+        state["checking"] = False
     if h.hexdigest() != digest:
         part.unlink()
         print(f"download {name}: sha256 {h.hexdigest()}, expected {digest}", file=sys.stderr, flush=True)
@@ -79,20 +97,32 @@ def fetch(name: str, state: dict = STATE) -> None:
     part.rename(dest)
 
 
-def download(names: list[str], state: dict) -> None:
+def download(names: list[str], state: dict, then=None) -> None:
+    """then: runs once every file has arrived."""
     try:
         for name in names:
             fetch(name, state)
+        if then:
+            then()
+    except Cancelled:
+        state["error"] = None
     except Exception as e:
         state["error"] = str(e)
     finally:
-        state["running"] = False
+        state.update(running=False, cancel=False)
 
 
-def start(names: list[str], state: dict) -> None:
+def start(names: list[str], state: dict, then=None) -> None:
     if not state["running"]:
-        state.update(running=True, error=None)
-        threading.Thread(target=download, args=(names, state), daemon=True).start()
+        state.update(running=True, error=None, cancel=False)
+        threading.Thread(target=download, args=(names, state, then), daemon=True).start()
+
+
+def use_local() -> None:
+    """The chat model has arrived: switch Settings > AI to This laptop (the other settings stay), so nobody has to pick it by hand."""
+    with closing(db.connect()) as conn:
+        s = ai_settings.load(conn)
+        ai_settings.save(conn, "local", s["base_url"], "", s["allow"])
 
 
 def progress(name: str) -> dict:
@@ -141,7 +171,15 @@ def local_model():
 
 @app.post("/ai/local/download")
 def start_local_download():
-    start([CHAT], CHAT_STATE)
+    start([CHAT], CHAT_STATE, use_local)
+    return local_model()
+
+
+@app.post("/ai/local/cancel")
+def cancel_local_download():
+    """Stop the chat model's download. The thread stops after the chunk it is on and keeps the .part file."""
+    if CHAT_STATE["running"]:
+        CHAT_STATE["cancel"] = True
     return local_model()
 
 

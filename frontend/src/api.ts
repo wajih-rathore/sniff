@@ -107,7 +107,8 @@ export type AiSettings = {
   allow: string[] // hidden types the user lets go to a provider off this laptop
   key_saved: boolean // a key for this provider is in the system's password store
   hidden: string[] // types never sent unless allowed: the ones agent access hides by default
-  local_available: boolean // this laptop's model file is downloaded
+  local_available: boolean // this laptop's model file is downloaded and its llama-server program is there
+  local_problem: string | null // which of the two is missing, in words; null when This laptop can run
   default_model: string
 }
 export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow'> & { key?: string } // key: "" removes it
@@ -116,7 +117,8 @@ export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow
 export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean }
 // a usual folder not watched yet: files Sniff would read there, and about how long until they are searchable
 export type SuggestedFolder = { name: string; path: string; files: number; seconds: number }
-export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; error: string | null }
+// checking: every byte is here and the file's checksum is being checked
+export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; checking: boolean; error: string | null }
 // GET /ai/preview: exactly what each model call would send, masked as sent. While AI is off, what a cloud provider would get.
 // note: for a document not sorted into a type yet, what sorting it means for what is sent.
 export type AiPreview = { provider: AiProvider; leaves_laptop: boolean; note: string | null; calls: { purpose: string; messages: { role: string; content: string }[] }[] }
@@ -211,5 +213,6 @@ export const api = {
   aiTest: () => call<{ ok: boolean; error?: string }>('POST', '/ai/test'), // one token, nothing from your files
   localModel: () => call<LocalModel>('GET', '/ai/local'),
   downloadLocal: () => call<LocalModel>('POST', '/ai/local/download'), // starts or resumes; a second call while it runs does nothing
+  cancelLocal: () => call<LocalModel>('POST', '/ai/local/cancel'), // stops after the piece it is on; what was downloaded stays, so Download resumes
   aiPreview: (o: { file_id: number } | { question: string }) => call<AiPreview>('GET', `/ai/preview?${new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)]))}`),
 }

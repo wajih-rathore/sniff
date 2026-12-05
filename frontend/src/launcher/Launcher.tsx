@@ -15,8 +15,8 @@ import { Act, Foot, I, Keys, St, Tile, Tog, type Toast } from './parts'
 import { inDesktop, native } from './native'
 
 type Screen = 'search' | 'answer' | 'review' | 'overview' | 'settings'
-type Level = 'top' | 'agent' | 'advanced' | 'log' | 'ai' | 'provider' | 'aipreview'
-const PARENT: Record<Level, Level> = { top: 'top', agent: 'top', advanced: 'top', log: 'agent', ai: 'top', provider: 'ai', aipreview: 'ai' }
+type Level = 'top' | 'agent' | 'advanced' | 'log' | 'ai' | 'provider' | 'aipreview' | 'localsetup'
+const PARENT: Record<Level, Level> = { top: 'top', agent: 'top', advanced: 'top', log: 'agent', ai: 'top', provider: 'ai', aipreview: 'ai', localsetup: 'provider' }
 type AiField = 'base_url' | 'model' | 'key'
 const PROVIDERS: Record<AiProvider, [name: string, note: string]> = {
   off: ['Off', 'Search, facts and totals still work'], local: ['This laptop', 'Free and private. Nothing leaves this laptop'],
@@ -42,6 +42,7 @@ const msg = (e: unknown) => e instanceof TypeError && /fetch|network|load failed
   ? "Sniff's background service is not answering. Quit Sniff from the tray and open it again" : (e as Error)?.message ?? String(e)
 const plain = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? money(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDay(v) : v) // a stored value as people read it
 const mb = (n: number) => Math.round(n / 1e6).toLocaleString('en-US') // megabytes, as the first-run screen counts them
+const gb = (n: number) => (n / 1e9).toFixed(1)
 const words = (q: string) => q.toLowerCase().split(/\W+/).filter((w) => w.length > 1)
 const shortTitle = (s: Pick<Source, 'title' | 'name'>, type?: string | null) => (s.title || s.name).replace(type ? `, ${typeName(type)}` : /, (utility bill|receipt|bank statement|fee voucher)(?=,)/, '')
 const dayDiff = (iso: string) => Math.round((new Date(new Date().toDateString()).getTime() - new Date(new Date(iso).toDateString()).getTime()) / 86_400_000)
@@ -243,7 +244,9 @@ export default function Launcher() {
     if (screen !== 'settings' || !lm?.running) return
     const t = setInterval(() => api.localModel().then((v) => {
       setLm(v)
-      if (v.ready && !v.running) { api.aiSettings().then(setAi, () => {}); say("This laptop's model is ready. Pick This laptop under Provider") }
+      if (v.ready && !v.running) { // the back end has switched to This laptop by now
+        api.aiSettings().then((s) => { setAi(s); say(s.provider === 'local' ? "This laptop's AI is ready and in use" : "This laptop's model is downloaded") }, () => {})
+      }
     }, () => {}), 1000)
     return () => clearInterval(t)
   }, [screen, lm?.running])
@@ -470,16 +473,25 @@ export default function Launcher() {
     api.aiPreview(o).then((r) => setAiPv({ of, doc, r }), (e) => { setAiPv(null); fail('make the preview')(e) })
   }
   // This laptop's model, as the first-run screen downloads the search model: its size, then progress, paused, or the back end's error
-  const downloadLocal = () => api.downloadLocal().then(setLm, fail('start the download'))
+  const downloadLocal = () => api.downloadLocal().then((v) => { setLm(v); return true }, (e) => { fail('start the download')(e); return false })
+  const cancelLocal = () => api.cancelLocal().then(setLm, fail('cancel the download')) // what came stays; Resume download continues from it
   const localRow = (m: LocalModel): SRow => {
     const started = m.running || m.have > 0
     return { id: 'local', icon: Download, t: "This laptop's model",
-      m: started ? `${mb(m.have)} of ${mb(m.size)} MB${m.running ? '' : ', paused'}` : `Not downloaded yet, ${mb(m.size)} MB`,
+      m: m.checking ? 'Checking the download…' : started ? `${mb(m.have)} of ${mb(m.size)} MB${m.running ? '' : ', paused'}` : `Not downloaded yet, ${mb(m.size)} MB`,
       right: m.error ? <St kind="warn">{m.running ? 'Retrying' : 'Failed'}</St>
         : started ? <span className="prog"><b style={{ '--p': `${Math.round((m.have / m.size) * 100)}%` } as CSSProperties} /></span> : undefined,
-      act: m.running ? undefined : m.have ? 'Resume download' : 'Download', run: m.running ? undefined : downloadLocal,
-      ctx: 'It runs here, so nothing leaves this laptop. Once it is here, pick This laptop under Provider' }
+      act: m.running ? 'Cancel' : m.have ? 'Resume download' : 'Download', run: m.running ? cancelLocal : downloadLocal,
+      ctx: 'It runs here, so nothing leaves this laptop. When it is here, Sniff switches to it' }
   }
+  // Choosing This laptop before its model is here: what the download costs, then Download or Cancel
+  const localSetupRows = (): SRow[] => !lm ? [] : [
+    { id: 'lsabout', icon: Info, pl: true, t: `This laptop's AI runs on your computer, so nothing leaves it. It needs a one-time download of ${gb(lm.size)} GB, `
+      + `about ${Math.max(1, Math.round((lm.size * 8) / 50e6 / 60))} minutes on a 50 Mbit/s connection, and uses about 2.3 GB of memory while it answers.` },
+    { id: 'lsgo', icon: Download, t: lm.have ? 'Resume the download and use This laptop' : 'Download and use This laptop', act: 'Download',
+      run: () => downloadLocal().then((ok) => ok && sub('ai')) },
+    { id: 'lscancel', icon: X, t: 'Cancel', m: 'Go back without downloading', act: 'Cancel', run: () => sub('provider') },
+  ]
   const aiRows = (): SRow[] => !ai ? [] : [
     { id: 'provider', icon: Sparkles, t: 'Provider', m: isGroq(ai) ? 'Groq (free tier)' : PROVIDERS[ai.provider][0], chev: true, act: 'Change', run: () => sub('provider'),
       ctx: ai.provider === 'off' ? 'Search, facts and sums work without AI' : 'AI only fills gaps: fields the rules missed, and written answers' },
@@ -509,13 +521,17 @@ export default function Launcher() {
         ctx: 'Other types send only the lines near a missing field, with ID numbers masked' }
     }) : []),
   ]
-  const providerRows = (): SRow[] => (Object.keys(PROVIDERS) as AiProvider[]).filter((p) => p !== 'local' || ai?.local_available || ai?.provider === 'local')
-    .flatMap((p) => [{ id: `p${p}`, icon: { off: Power, anthropic: Sparkles, openai: Link, local: Cpu }[p], t: PROVIDERS[p][0], m: PROVIDERS[p][1],
-      right: ai?.provider === p && !isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: 'Use',
-      run: () => { saveAi({ provider: p, model: p === ai?.provider ? ai.model : '' }).then((ok) => ok && sub('ai')) } },
+  // This laptop is always listed. Without its model it offers the download; with the model but no llama-server it says so.
+  const providerRows = (): SRow[] => (Object.keys(PROVIDERS) as AiProvider[])
+    .flatMap((p) => {
+      const blocked = p === 'local' && !!ai && !ai.local_available, setup = blocked && !!lm && !lm.ready
+      return [{ id: `p${p}`, icon: { off: Power, anthropic: Sparkles, openai: Link, local: Cpu }[p], t: PROVIDERS[p][0],
+        m: setup ? `Needs a one-time download, ${gb(lm!.size)} GB` : blocked ? ai!.local_problem ?? PROVIDERS[p][1] : PROVIDERS[p][1],
+        right: ai?.provider === p && !isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: setup ? 'Set up' : blocked ? undefined : 'Use',
+        run: setup ? () => { sub('localsetup'); setSel(1) } : blocked ? undefined : () => { saveAi({ provider: p, model: p === ai?.provider ? ai.model : '' }).then((ok) => ok && sub('ai')) } },
     ...(p === 'openai' ? [{ id: 'pgroq', icon: Zap, t: 'Groq (free tier)', m: 'Open models, with your own free key',
       right: isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: 'Use',
-      run: () => { saveAi({ provider: 'openai', base_url: GROQ.base_url, model: (isGroq(ai) && ai?.model) || GROQ.model }).then((ok) => ok && sub('ai')) } }] : [])])
+      run: () => { saveAi({ provider: 'openai', base_url: GROQ.base_url, model: (isGroq(ai) && ai?.model) || GROQ.model }).then((ok) => ok && sub('ai')) } }] : [])] })
   const pvRows = (): SRow[] => {
     if (!aiPv) return (pvDocs ?? []).map((d, i) => ({ id: `d${d.id}`, head: i ? undefined : 'Or pick a document', tile: <Tile type={d.doc_type} size="xs" />,
       t: d.title || d.name, act: 'Preview', run: () => loadPv({ file_id: d.id }, d.title || d.name) }))
@@ -559,7 +575,7 @@ export default function Launcher() {
     { id: 'log', icon: History, t: 'Access log', m: log?.length ? `Last request ${ago(log[0].time)}` : 'No agent has asked anything yet', chev: true, act: 'Open', run: () => sub('log') },
   ] : level === 'advanced' ? [
     { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
-  ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
+  ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'localsetup' ? localSetupRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
   const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Added ${f}`, Check, 'add this folder')
   const browseRow: SRow[] = inDesktop ? [{ id: 'browse', icon: FolderSearch, t: 'Browse…', m: 'Pick any folder on this computer or a USB drive', act: 'Browse',
@@ -731,7 +747,7 @@ export default function Launcher() {
   const FIELD = { base_url: 'Base URL', model: 'Model', key: 'API key' }
   const chip: [LucideIcon, string] | null = screen === 'review' ? [ClipboardCheck, 'Review'] : screen === 'overview' ? [LayoutGrid, 'Overview']
     : screen === 'settings' ? (adding ? [Plus, 'Add folder'] : editing ? [Pencil, FIELD[editing]] : level === 'agent' ? [Bot, 'Agent access'] : level === 'advanced' ? [Wrench, 'Advanced']
-      : level === 'log' ? [History, 'Access log'] : level === 'ai' ? [Sparkles, 'AI'] : level === 'provider' ? [Sparkles, 'AI provider'] : level === 'aipreview' ? [Eye, 'What AI gets']
+      : level === 'log' ? [History, 'Access log'] : level === 'ai' ? [Sparkles, 'AI'] : level === 'provider' ? [Sparkles, 'AI provider'] : level === 'localsetup' ? [Cpu, 'This laptop'] : level === 'aipreview' ? [Eye, 'What AI gets']
       : [SlidersHorizontal, 'Settings'])
     : null
   const placeholder = screen === 'search' ? 'Search files or ask a question…' : screen === 'overview' ? 'Filter…'
