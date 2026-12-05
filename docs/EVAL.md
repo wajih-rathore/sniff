@@ -451,6 +451,51 @@ v4 reader drops ("BILAL AHMED", not "BILALAHMED"); it is downloaded on the first
 OCR as pixels instead of a PNG, which saved about 1.25 s per page with identical text on 16 of 16 `dev` scans. The
 test-set numbers after these changes are in [After the usability fixes](#after-the-usability-fixes-3-dec).
 
+#### Other OCR options (5 Dec, `dev`)
+
+Measured with the scripts in `eval/ocr_options/` on the VM (Xeon E5-4640 v2 from 2013, no AVX2, 4 threads) on the
+44 `dev` scans and photos. That harness normalises text a little differently from `run_ocr.py`, so compare rows
+within a table, not with the table above.
+
+| Detector + reader | CER | Seconds per file | Fields, AI off (verified precision) |
+|---|---|---|---|
+| **PP-OCRv4 + PP-OCRv5 English (shipped)** | **0.130** | 2.56 | **0.981** (0.997) |
+| Same models on OpenVINO instead of ONNX Runtime | not recorded | 2.60 | not run |
+| PP-OCRv4 + PP-OCRv6 tiny | 0.137 | **1.67** | 0.951 (0.986) |
+| PP-OCRv4 + PP-OCRv6 small | 0.129 | 2.49 | not run |
+| PP-OCRv6 tiny + PP-OCRv5 English | 0.126 | 2.53 | not run |
+| PP-OCRv6 small + PP-OCRv5 English | 0.133 | 3.65 | not run |
+
+The PP-OCRv6 tiny reader is a third faster but reads 3 points fewer fields right, so the shipped setting stays.
+
+**Small vision-language OCR models** (llama.cpp b12628 `llama-mtmd-cli`, 4 threads, the GGUFs their makers or
+ggml-org publish; two `dev` pages, a receipt photo and a driving-licence screenshot; seconds include loading the model):
+
+| Model | Receipt photo | Licence screenshot |
+|---|---|---|
+| **RapidOCR (shipped)** | **1.1 s**, CER 0.34 | **1.5 s**, CER 0.00 |
+| Granite-Docling 258M, Q8 | 91 s, 0.44 | 95 s, 0.74 |
+| LightOnOCR-2 1B, Q8 | 83 s, 0.32 | 324 s, 0.26 |
+| HunyuanOCR 1B, Q8 | 52 s, 0.34 | 240 s, 0.22 |
+| PaddleOCR-VL-1.8 0.9B, BF16 | 97 s, 0.34 | 274 s, 0.22 |
+
+Their CER also counts markdown and reading-order differences, so it overstates their errors somewhat. Even so, none
+was more accurate on these pages, and all were 50 to 200 times slower on a CPU. None is used.
+
+**Urdu.** PaddleOCR's Arabic-script reader (`arabic_PP-OCRv5_mobile_rec`, 8 MB, which lists Urdu) on 60 synthetic
+Urdu pages (`urdu_gen.py`: bills, rent agreements, fee vouchers, receipts and ID cards in Nastaliq and Naskh, each as a
+clean scan and a phone-photo-like copy, some English lines):
+
+| Reader | Naskh: CER, words found | Nastaliq: CER, words found | Seconds per page |
+|---|---|---|---|
+| Shipped English reader | 0.85, 3% | 0.79, 4% | 0.81 |
+| Arabic-script reader | 0.27, 42% | 0.69, 8% | 0.98 |
+| English first, unsure lines re-read with the Arabic-script one | 0.38, 40% | 0.66, 8% | 1.34 |
+
+Most Pakistani documents print Urdu in Nastaliq, where the best small reader finds 8% of the words, so Sniff stays
+English-only. The operating systems' own OCR (Windows OCR, Apple Vision) is measured on real machines in
+[PLATFORM_TESTS.md](PLATFORM_TESTS.md).
+
 ### Latency, memory and cost
 
 System benchmark (`scripts/benchmark.py`, AI off, attached to the running embedding server, mains): 20 `test`
