@@ -32,7 +32,10 @@ const API_PORT: u16 = 8765;
 const NOTIFY_DAYS: i64 = 7; // dates this close get a notification, at most once a day per document
 
 #[derive(Default)]
-struct Children(Mutex<Vec<Child>>);
+struct Children(Mutex<Vec<(String, Child)>>);
+
+// Set when Quit starts stopping the children, so the watchers below do not start them again.
+static QUITTING: AtomicBool = AtomicBool::new(false);
 
 struct Hotkey(Mutex<String>); // the shortcut registered now
 
@@ -65,7 +68,7 @@ fn get(path: &str) -> Option<String> {
 }
 
 /// Start `exe` with its output in logs/<name>.log, and keep the handle so Quit can stop it.
-fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[&str]) {
+fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
     let mut cmd = Command::new(exe);
     cmd.args(args).env("SNIFF_HOME", home()).stdin(Stdio::null());
     platform::prepare(&mut cmd);
@@ -76,13 +79,67 @@ fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[&str]) {
         cmd.stdout(out);
     }
     match cmd.spawn() {
-        Ok(child) => {
+        Ok(mut child) => {
             let adopted = platform::adopt(&child);
             log(&format!("started {name} (pid {}, ends with Sniff: {adopted})", child.id()));
-            app.state::<Children>().0.lock().unwrap().push(child);
+            let mut kids = app.state::<Children>().0.lock().unwrap();
+            if QUITTING.load(Ordering::Relaxed) {
+                platform::stop(&mut child); // Quit already took its list, so nobody else would stop this one
+            } else {
+                kids.push((name.to_string(), child));
+            }
         }
         Err(e) => log(&format!("could not start {name}: {e}")),
     }
+}
+
+const MAX_RESTARTS: usize = 3; // in RESTART_WINDOW; a service that keeps dying is broken, not unlucky
+const RESTART_WINDOW: Duration = Duration::from_secs(300);
+
+/// Start `exe`, and start it again if it exits while Sniff runs (not on Quit), at most MAX_RESTARTS times in
+/// RESTART_WINDOW, with a longer wait each time. Each restart is logged with the exit status.
+fn keep_running(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
+    spawn(app, name, exe, args);
+    let (app, name, exe, args) = (app.clone(), name.to_string(), exe.to_path_buf(), args.to_vec());
+    std::thread::spawn(move || {
+        let mut restarts: Vec<Instant> = Vec::new();
+        loop {
+            std::thread::sleep(Duration::from_secs(2));
+            if QUITTING.load(Ordering::Relaxed) {
+                return;
+            }
+            let exited = {
+                let mut kids = app.state::<Children>().0.lock().unwrap();
+                match kids.iter_mut().position(|(n, _)| *n == name) {
+                    Some(i) => match kids[i].1.try_wait() {
+                        Ok(Some(status)) => {
+                            kids.remove(i);
+                            Some(status.to_string())
+                        }
+                        _ => None,
+                    },
+                    None => Some("it never started".to_string()), // spawn failed
+                }
+            };
+            let Some(status) = exited else { continue };
+            restarts.retain(|t| t.elapsed() < RESTART_WINDOW);
+            if restarts.len() >= MAX_RESTARTS {
+                log(&format!("{name} exited ({status}); giving up after {MAX_RESTARTS} restarts in {} minutes", RESTART_WINDOW.as_secs() / 60));
+                return;
+            }
+            let wait = 2 * (restarts.len() as u64 + 1);
+            log(&format!("{name} exited ({status}); restarting in {wait}s"));
+            std::thread::sleep(Duration::from_secs(wait));
+            if QUITTING.load(Ordering::Relaxed) {
+                return;
+            }
+            restarts.push(Instant::now());
+            // keep what it printed before it died: spawn starts a fresh log file
+            let log_file = home().join("logs").join(format!("{name}.log"));
+            let _ = fs::rename(&log_file, log_file.with_file_name(format!("{name}.previous.log")));
+            spawn(&app, &name, &exe, &args);
+        }
+    });
 }
 
 /// Reuse a model server that already answers on its port. Otherwise start the bundled llama-server, with the
@@ -101,10 +158,9 @@ fn model_servers(app: AppHandle, llama: PathBuf) {
             if port_open(*port) {
                 log(&format!("{name}: reusing the server on port {port}"));
             } else if file.exists() {
-                let port = port.to_string();
-                let mut args = vec!["-m", file.to_str().unwrap(), "--port", &port];
-                args.extend(flags.split(' '));
-                spawn(&app, name, &llama, &args);
+                let mut args: Vec<String> = ["-m", file.to_str().unwrap(), "--port", &port.to_string()].map(String::from).into();
+                args.extend(flags.split(' ').map(String::from));
+                keep_running(&app, name, &llama, &args);
             } else {
                 continue;
             }
@@ -371,7 +427,7 @@ fn main() {
             if port_open(API_PORT) {
                 log(&format!("backend: port {API_PORT} is already in use, reusing it"));
             } else if backend.exists() {
-                spawn(app.handle(), "backend", &backend, &[]);
+                keep_running(app.handle(), "backend", &backend, &[]);
             }
             let llama = res.join("llama").join(format!("llama-server{}", std::env::consts::EXE_SUFFIX));
             if llama.exists() {
@@ -407,7 +463,8 @@ fn main() {
         .expect("could not start Sniff")
         .run(|app, e| {
             if let RunEvent::Exit = e {
-                for mut child in app.state::<Children>().0.lock().unwrap().drain(..) {
+                QUITTING.store(true, Ordering::Relaxed);
+                for (_, mut child) in app.state::<Children>().0.lock().unwrap().drain(..) {
                     platform::stop(&mut child);
                 }
                 log("quit: child processes stopped");

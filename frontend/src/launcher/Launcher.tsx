@@ -38,8 +38,11 @@ const ACTION_DATES = [...EXPIRY, 'due_date'] // ACTION_DATE_FIELDS in schemas.py
 const PLATFORM = navigator.userAgent // names the system's own words: File Explorer, Finder; Windows, macOS
 const FILES = /Mac/.test(PLATFORM) ? 'Finder' : /Windows/.test(PLATFORM) ? 'File Explorer' : 'the file manager'
 const SIGN_IN = /Mac/.test(PLATFORM) ? 'Start with macOS' : /Windows/.test(PLATFORM) ? 'Start with Windows' : 'Start when you sign in'
-const msg = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
-  ? "Sniff's background service is not answering. Quit Sniff from the tray and open it again" : (e as Error)?.message ?? String(e)
+const down = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
+const RECONNECT = "Reconnecting to Sniff's background service…" // the desktop app starts it again, up to 3 times
+const GIVE_UP = "Sniff's background service is not answering. Quit Sniff from the tray and open it again"
+const GIVE_UP_AFTER = 18 // missed status checks (5 s apart) before the reconnecting message gives way to GIVE_UP
+const msg = (e: unknown) => down(e) ? RECONNECT : (e as Error)?.message ?? String(e)
 const plain = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? money(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDay(v) : v) // a stored value as people read it
 const mb = (n: number) => Math.round(n / 1e6).toLocaleString('en-US') // megabytes, as the first-run screen counts them
 const gb = (n: number) => (n / 1e9).toFixed(1)
@@ -148,6 +151,7 @@ export default function Launcher() {
   const [up, setUp] = useState<UpcomingItem[]>([])
   const [queued, setQueued] = useState(0)
   const [ix, setIx] = useState<IndexStatus | null>(null) // reading progress, polled below
+  const [misses, setMisses] = useState(0) // status checks in a row the back end did not answer; 0 when it answers
   const [watch, setWatch] = useState<WatchInfo | null>(null)
   const [level, setLevel] = useState<Level>('top')
   const [mcp, setMcp] = useState<McpSettings | null>(null)
@@ -186,7 +190,10 @@ export default function Launcher() {
     clearTimeout(toastT.current)
     toastT.current = window.setTimeout(() => setToast(null), 2400)
   }
-  const fail = (what: string) => (e: unknown) => setErr(`Could not ${what}: ${msg(e)}`)
+  const fail = (what: string) => (e: unknown) => {
+    if (down(e)) setMisses((m) => m || 1)
+    setErr(down(e) ? msg(e) : `Could not ${what}: ${msg(e)}`)
+  }
   const attempt = (p: Promise<unknown>, done: string, icon: LucideIcon, what: string) => p.then(() => say(done, icon), fail(what))
   const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.name} at page ${s.page}`, ExternalLink, 'open the file')
   const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in ${FILES}`, Check, `show it in ${FILES}`)
@@ -260,11 +267,17 @@ export default function Launcher() {
   // Reading progress: every 2 s while Sniff reads files, every 5 s otherwise, so a folder just added shows up quickly
   useEffect(() => {
     let t = 0, alive = true
-    const tick = () => api.indexStatus().then((x) => { if (alive) { setIx(x); t = window.setTimeout(tick, x.running || x.queued ? 2000 : 5000) } },
-      () => { if (alive) t = window.setTimeout(tick, 5000) })
+    const tick = () => api.indexStatus().then((x) => { if (alive) { setIx(x); setMisses(0); t = window.setTimeout(tick, x.running || x.queued ? 2000 : 5000) } },
+      () => { if (alive) { setMisses((m) => m + 1); t = window.setTimeout(tick, 5000) } })
     tick()
     return () => { alive = false; clearTimeout(t) }
   }, [])
+  // The back end answers again after missing checks: drop the error and load this screen's data again.
+  const wasDown = useRef(false)
+  useEffect(() => {
+    if (misses) { wasDown.current = true; return }
+    if (wasDown.current) { wasDown.current = false; setErr(''); load(screen) }
+  }, [misses])
   useEffect(() => { if (screen === 'settings') api.watched().then(setWatch, () => {}) }, [ix?.done, ix?.queued]) // folder counts follow the reading
   useEffect(() => { if (adding) { setSel(0); api.suggestFolders().then(setSuggest, () => setSuggest([])) } }, [adding])
   useEffect(() => { if (ix && !ix.running) loadRecent() }, [ix?.running])
@@ -272,6 +285,11 @@ export default function Launcher() {
   /* ---------- screens ---------- */
   const go = (s: Screen) => {
     setScreen(s); setSel(0); setQ(''); setPanel(false); setPreview(false); setErr(''); setEdit(null); setEditErr(''); setCapturing(false); setAdding(false); setEditing(null)
+    if (s === 'settings') setLevel('top')
+    load(s)
+    input.current?.focus()
+  }
+  const load = (s: Screen) => {
     if (s === 'search') loadRecent()
     if (s === 'review') { setQueue(null); api.review().then((l) => { setQueue(l); setTotal(l.length) }, fail('load the facts to review')) }
     if (s === 'overview') {
@@ -283,7 +301,6 @@ export default function Launcher() {
       api.review().then(setQueue, () => {})
     }
     if (s === 'settings') {
-      setLevel('top')
       api.watched().then(setWatch, fail('load the folders'))
       api.mcpSettings().then(setMcp, fail('load agent access'))
       api.mcpLog().then(setLog, () => setLog([]))
@@ -291,7 +308,6 @@ export default function Launcher() {
       api.localModel().then(setLm, () => setLm(null))
       testSeq.current++; setAiTest(null) // a Test from an earlier visit may be out of date
     }
-    input.current?.focus()
   }
   const showSearch = () => { setScreen('search'); setQ(question) } // the search results for the same question
   const ask = (text: string) => {
@@ -442,7 +458,7 @@ export default function Launcher() {
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
     if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">{ix.paused ? 'Paused at' : 'Reading'} {ix.done ?? 0} of {ix.total ?? 0}</St>
-    return !c ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
+    return !c || misses || err ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
@@ -780,8 +796,9 @@ export default function Launcher() {
   )
 
   let body: ReactNode = null, foot: ReactNode = null, live = ''
+  const lost = !misses ? '' : misses < GIVE_UP_AFTER ? RECONNECT : GIVE_UP
   const errFoot = (base: ReactNode, children: ReactNode, warn = false) =>
-    <Foot ctx={err || base} warn={!!err || warn} toast={toast}>{children}</Foot>
+    <Foot ctx={lost || err || base} warn={!!(lost || err) || warn} toast={toast}>{children}</Foot>
   const actK = <Act k={['Ctrl', 'K']} on={panel} run={() => (panel ? closePanel() : openPanel())}>Actions</Act>
 
   if (screen === 'search') {
