@@ -18,6 +18,7 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
 
 mod platform;
@@ -181,6 +182,7 @@ fn fit_window(window: WebviewWindow, height: f64) {
 }
 
 static BACKDROP: AtomicBool = AtomicBool::new(false); // platform::backdrop(): the window has a see-through backdrop
+static PICKING: AtomicBool = AtomicBool::new(false); // the folder picker is open: the launcher stays up behind it
 
 /// "see-through", or "solid" when there is no see-through backdrop (Linux) or Windows transparency effects are off
 /// (Settings, Personalization, Colors); the frontend then paints an opaque background.
@@ -235,6 +237,16 @@ fn open_file(path: String, page: Option<u32>) -> Result<(), String> {
         return Err(format!("File not found: {path}"));
     }
     platform::open(file, page)
+}
+
+/// The system's folder picker, for Add folder; None when the person cancels. Async, so it runs off the main thread,
+/// as the blocking picker must.
+#[tauri::command]
+async fn pick_folder(app: AppHandle) -> Option<String> {
+    PICKING.store(true, Ordering::Relaxed);
+    let picked = app.dialog().file().set_title("Choose a folder for Sniff to read").blocking_pick_folder();
+    PICKING.store(false, Ordering::Relaxed);
+    picked.and_then(|p| p.into_path().ok()).map(|p| p.display().to_string())
 }
 
 /// Show the file selected in the file manager.
@@ -315,9 +327,10 @@ fn main() {
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(Children::default())
         .manage(Hotkey(Mutex::new(SHORTCUT.to_string())))
-        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, hotkey_note, fit_window, backdrop])
+        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, hotkey_note, fit_window, backdrop, pick_folder])
         .setup(|app| {
             let _ = fs::create_dir_all(home().join("logs"));
             let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
@@ -384,7 +397,7 @@ fn main() {
             }
             WindowEvent::Focused(false) => {
                 let just_shown = SHOWN_AT.lock().unwrap().is_some_and(|t| t.elapsed() < Duration::from_millis(800));
-                if !just_shown {
+                if !just_shown && !PICKING.load(Ordering::Relaxed) {
                     let _ = w.hide(); // a launcher goes away when you click elsewhere
                 }
             }
