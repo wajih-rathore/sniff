@@ -13,7 +13,8 @@ terminal or a manual model download.
 
 The macOS and Linux files come from `.github/workflows/release.yml`, which builds every installer on GitHub's
 machines and starts each one's back end once as a smoke test (the file names above are the ones it produced).
-The macOS and Linux installers have been built but are less tested than Windows.
+The Apple Silicon installer has been installed and used on a GitHub-hosted Mac (6 Dec 2026, [results](PLATFORM_TESTS.md)).
+The Intel Mac and Linux installers are built and their back end is started by CI, but nobody has installed them yet.
 
 ## Windows
 
@@ -116,8 +117,8 @@ them too (`data`, `models`, `logs`, `secrets` and the WebView2 cache). From a te
 
 ## macOS
 
-Not run on a Mac yet: everything in this section is what the build is set up to do. CI builds both installers and
-starts their back end once. It needs macOS 15 or later: the OpenCV wheel the text reader uses is built for 15, and
+The Apple Silicon build was installed, started and searched on a GitHub-hosted Mac (M1, macOS 15) on 6 Dec 2026;
+that test removed the download flag, so the warning steps below were not seen there. It needs macOS 15 or later: the OpenCV wheel the text reader uses is built for 15, and
 running from source needs it too.
 
 1. Download the `.dmg` for your Mac: `aarch64` for Apple Silicon (M1 and later), `x64` for Intel. Apple menu >
@@ -243,8 +244,8 @@ From source, the copy buttons give the uv command for your checkout instead (doc
 
 ## Known limitations
 
-- Only the Windows build has been run. CI builds the macOS and Linux installers and smoke-tests their back end,
-  but nobody has installed them yet.
+- Installed and used: Windows (our laptop and a GitHub machine) and Apple Silicon (a GitHub Mac). The Intel Mac and
+  Linux installers are built and their back end smoke-tested by CI, but nobody has installed them yet.
 - macOS: not notarised, so the first start needs the steps above.
 - Linux on Wayland: no global shortcut; use `sniff --toggle`.
 - Opening a PDF at the matching page works on Windows only (through Edge). Elsewhere the file opens on page 1.

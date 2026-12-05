@@ -51,7 +51,7 @@ The recordings use made-up documents.
 
 Sniff lives in the tray (Windows: bottom right; Windows 11 hides new icons behind the **^** arrow) or the menu bar (Mac). The tray menu has Open, Settings and Quit. Closing the window only hides it; **Quit** stops Sniff.
 
-The Windows build is the one we use every day. The macOS and Linux builds are new: they are built and started by our CI on every release, but few people have run them yet, so please [tell us](https://github.com/wajih-rathore/sniff/issues) if something breaks. The full guide for each system, including where files go and how to uninstall, is in [docs/INSTALL.md](docs/INSTALL.md).
+The Windows build is the one we use every day. The macOS and Linux builds are new: the Apple Silicon one has been installed and tested on a GitHub-hosted Mac ([results](docs/PLATFORM_TESTS.md)), but few people have run them yet, so please [tell us](https://github.com/wajih-rathore/sniff/issues) if something breaks. The full guide for each system, including where files go and how to uninstall, is in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## AI is optional
 
