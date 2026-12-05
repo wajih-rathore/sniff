@@ -54,14 +54,17 @@ def _scan(conn, folder, ai, status) -> dict:
     gone_by_hash = {r["sha256"]: r for r in gone.values() if r["sha256"]}
 
     # cheap check first: size and modification time
-    todo = []
+    todo, mtime = [], {}
     for p_str, p in on_disk.items():
         st, r = p.stat(), known.get(p_str)
         if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
             continue
         todo.append(p)
+        mtime[p] = st.st_mtime
     slow = {p: readers.needs_ocr(p) for p in todo}
-    todo.sort(key=slow.get)  # files without OCR first: most of a new folder is searchable within minutes
+    # files without OCR first, so most of a new folder is searchable within minutes; newest first within each, as the
+    # files someone looks for soonest are usually the recent ones
+    todo.sort(key=lambda p: (slow[p], -mtime[p]))
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
     # unseen: files not in the index yet, so a progress bar knows how many there are before they are read

@@ -109,6 +109,17 @@ def test_files_without_ocr_are_read_first(conn, tmp_path, monkeypatch):
     assert set(order[:2]) == {"b_text.pdf", "d_notes.txt"} and set(order[2:]) == {"a_scan.pdf", "c_photo.png"}
 
 
+def test_newest_files_are_read_first(conn, tmp_path, monkeypatch):
+    for i, name in enumerate(["old.txt", "newest.txt", "middle.txt"]):
+        (tmp_path / name).write_text(f"Note {name}")
+        os.utime(tmp_path / name, (0, [1e9, 3e9, 2e9][i]))
+    Image.new("RGB", (60, 40), "white").save(tmp_path / "photo.png")  # newer than all, but needs OCR: still last
+    order = []
+    monkeypatch.setattr(readers, "read_layout", lambda p: order.append(p.name) or ([(1, p.name)], {}))
+    scan.scan(conn, tmp_path)
+    assert order == ["newest.txt", "middle.txt", "old.txt", "photo.png"]
+
+
 def test_a_photo_without_text_is_not_read_in_full(conn, tmp_path, monkeypatch):
     """The real detector decides; recognition is faked, so the test shows which images reach it."""
     Image.new("RGB", (1600, 1200), (90, 140, 70)).save(tmp_path / "garden.jpg")
