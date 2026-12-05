@@ -248,7 +248,7 @@ to 5); Cohen's kappa per pair and Fleiss' kappa (`eval/ratings.py score`). No mo
 
 Laptop, AI off (28 Nov): search p50 33 ms, p95 205 ms; an answer p50 76 ms, p95 384 ms; indexing a file p50 6.7 s, p95
 19.8 s; OCR a page p50 12.6 s, p95 18.7 s. Peak memory of all Sniff processes: 1,019 MB while indexing 378 documents,
-167 MB while answering; the chat server adds about 1.5 GB while it runs and stops after 120 s idle. Cost per request:
+167 MB while answering; the chat server adds about 2.3 GB while it runs (2.29 GB measured on 5 Dec) and stops after 120 s idle. Cost per request:
 $0 (all local).
 
 Model on (VM, shared by up to four evaluation jobs, so upper bounds): 868 model calls logged, **0 errors**.
