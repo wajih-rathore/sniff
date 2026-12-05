@@ -287,7 +287,7 @@ export default function Launcher() {
       .then((a) => { if (id === seq.current) setAns(a) }, (e) => {
         if (id !== seq.current) return
         // the openai client's message when nothing answers on the chat model's port
-        if (/APIConnectionError|Connection error/.test(msg(e))) setErr('The chat model is not running, so Sniff cannot answer this. Search works without it')
+        if (/APIConnectionError|Connection error/.test(msg(e))) setErr('Sniff cannot write an answer right now: its AI is not running. Search still works. To turn AI answers on, open Settings > AI')
         else fail('answer')(e)
       })
       .finally(() => { clearInterval(poll); if (id === seq.current) { setAsking(false); setStarting(false) } })
@@ -546,7 +546,7 @@ export default function Launcher() {
     { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
-  const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${f}`, Check, 'watch this folder')
+  const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Added ${f}`, Check, 'add this folder')
   const browseRow: SRow[] = inDesktop ? [{ id: 'browse', icon: FolderSearch, t: 'Browse…', m: 'Pick any folder on this computer or a USB drive', act: 'Browse',
     ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => { native.pickFolder().then((f) => { if (f) addFolder(f) }, fail('open the folder picker')) } }] : []
   const suggestRows = (): SRow[] => query ? [] : [...browseRow, ...suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
