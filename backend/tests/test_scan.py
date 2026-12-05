@@ -1,5 +1,7 @@
 """Functional tests for F1: indexing and keeping the index in step with the disk."""
 import os
+import threading
+import time
 
 import pymupdf
 from PIL import Image, ImageDraw, ImageFont
@@ -193,3 +195,19 @@ def test_a_renamed_file_is_found_by_its_new_name(conn, tmp_path):
     assert scan.scan(conn, tmp_path)["renamed"] == 1
     assert [h.name for h in search(conn, "lesco", mode="bm25")] == ["lesco.txt"]
     assert search(conn, "scan1", mode="bm25") == [] and count(conn, "files") == 1
+
+
+def test_reading_waits_while_paused(conn, tmp_path, monkeypatch):
+    (tmp_path / "a.txt").write_text("Electricity bill")
+    read = []
+    monkeypatch.setattr(readers, "read_layout", lambda p: read.append(p.name) or ([(1, "Electricity bill")], {}))
+    scan.RESUMED.clear()
+    try:
+        t = threading.Thread(target=scan.scan, args=(conn, tmp_path))
+        t.start()
+        time.sleep(0.3)
+        assert read == [] and t.is_alive()
+    finally:
+        scan.RESUMED.set()
+    t.join(5)
+    assert read == ["a.txt"]

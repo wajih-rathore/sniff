@@ -38,6 +38,8 @@ def iter_files(folder: Path):
 LOCK = threading.Lock()  # one scan at a time, whether it comes from /index or the watcher; the second one waits
 RETRY_AFTER = 30.0  # seconds before files another program held open are tried again
 _retries: dict[str, threading.Timer] = {}  # folder -> its pending retry, so they do not pile up
+RESUMED = threading.Event()  # cleared while the user has paused reading (POST /index/pause): scans and the facts worker wait
+RESUMED.set()
 
 
 def scan(conn: sqlite3.Connection, folder, ai: bool = True, status: dict | None = None) -> dict:
@@ -77,9 +79,10 @@ def _scan(conn, folder, ai, status) -> dict:
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
     status.update(running=True, done=0, total=len(todo), current=None, errors=0)
-    locked, left, took = [], Counter(slow.values()), {False: deque(maxlen=20), True: deque(maxlen=20)}
+    locked, left = [], Counter(slow.values())
     for p in todo:
-        status.update(current=str(p), seconds_left=_seconds_left(left, took))
+        RESUMED.wait()  # paused: the file in hand is finished, the next one waits
+        status.update(current=str(p), seconds_left=_seconds_left(left, TOOK))
         left[slow[p]] -= 1
         try:
             st, r, h = p.stat(), known.get(str(p)), sha256(p)
@@ -109,7 +112,7 @@ def _scan(conn, folder, ai, status) -> dict:
             try:
                 t = time.monotonic()
                 index_text(conn, p, h, ai)  # searchable now; the facts worker reads its type and facts later
-                took[slow[p]].append(time.monotonic() - t)
+                TOOK[slow[p]].append(time.monotonic() - t)
                 counts["indexed"] += 1
             except Exception as e:  # one bad file must not stop the scan
                 conn.rollback()
@@ -135,12 +138,20 @@ def _scan(conn, folder, ai, status) -> dict:
 
 
 GUESS = {False: 1.0, True: 10.0}  # seconds per file without and with OCR on a 4-core laptop, until one has been timed
+TOOK = {False: deque(maxlen=20), True: deque(maxlen=20)}  # seconds the last files of each kind took, over all scans
 
 
 def _seconds_left(left: Counter, took: dict) -> int:
     """Time until every file of the scan is searchable: the files left of each kind times the mean of its recent ones.
     OCR files are counted apart, as they take ten times longer and come last."""
     return round(sum(n * (sum(took[k]) / len(took[k]) if took[k] else GUESS[k]) for k, n in left.items()))
+
+
+def estimate(folder: Path) -> tuple[int, int]:
+    """Before a folder is added: the files Sniff would read in it, and the seconds until they are searchable. Pictures
+    count as OCR files; a scanned PDF counts as a text one, as telling them apart means opening each."""
+    kinds = Counter(p.suffix.lower() in readers.IMAGES for p in iter_files(folder))
+    return sum(kinds.values()), _seconds_left(kinds, TOOK)
 
 
 def progress(conn: sqlite3.Connection, status: dict) -> dict:
@@ -330,6 +341,9 @@ class FactsWorker:
         conn = db.connect()
         try:
             while not self.stopping.is_set():
+                if not RESUMED.is_set():  # the user paused reading
+                    self.stopping.wait(1)
+                    continue
                 if (quiet := self.idle - (time.monotonic() - self.last_user)) > 0:
                     self.stopping.wait(quiet)
                     continue

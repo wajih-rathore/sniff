@@ -161,6 +161,9 @@ def test_suggested_folders_are_the_usual_places_not_watched_yet(tmp_path, monkey
         (tmp_path / d).mkdir(parents=True)
     monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(api.WATCHER, "folders", lambda: [str(tmp_path / "Downloads")])
+    (tmp_path / "Documents" / "bill.txt").write_text("Electricity bill")
+    (tmp_path / "Documents" / "receipt.jpg").write_bytes(b"")
+    monkeypatch.setattr(scan, "TOOK", {False: [2.0], True: [8.0]})  # as measured on this laptop so far
     got = TestClient(api.app).get("/folders/suggest").json()
-    assert got == [{"name": "Documents", "path": str(tmp_path / "Documents")},
-                   {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop")}]
+    assert got == [{"name": "Documents", "path": str(tmp_path / "Documents"), "files": 2, "seconds": 10},
+                   {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop"), "files": 0, "seconds": 0}]

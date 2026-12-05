@@ -142,18 +142,33 @@ def index(req: IndexReq):
 @app.get("/index/status")
 def index_status(conn=Depends(get_conn)):
     """queued: files whose type and facts are not read yet. files: counts over the whole index for a progress bar
-    (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable."""
-    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS)}
+    (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable.
+    paused: the user paused reading; search still works on what is read."""
+    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS), "paused": not scan.RESUMED.is_set()}
+
+
+@app.post("/index/pause")
+def pause_index(conn=Depends(get_conn)):
+    """Stop reading after the file in hand, until /index/resume or Sniff restarts."""
+    scan.RESUMED.clear()
+    return index_status(conn)
+
+
+@app.post("/index/resume")
+def resume_index(conn=Depends(get_conn)):
+    scan.RESUMED.set()
+    return index_status(conn)
 
 
 @app.get("/folders/suggest")
 def suggest_folders():
-    """The usual places for documents that exist and are not watched yet, so Add folder works without typing a path."""
+    """The usual places for documents that exist and are not watched yet, so Add folder works without typing a path.
+    files and seconds: how many files Sniff would read there and about how long until they are searchable (scan.estimate)."""
     home, watched = Path.home(), {str(Path(f).resolve()) for f in WATCHER.folders()}
     places = [home / n for n in ("Documents", "Downloads", "Desktop", "Pictures")] + \
              [home / "OneDrive" / n for n in ("Documents", "Desktop", "Pictures")]  # Windows often keeps them in OneDrive
-    return [{"name": f"OneDrive {p.name}" if p.parent.name == "OneDrive" else p.name, "path": str(p)}
-            for p in places if p.is_dir() and str(p.resolve()) not in watched]
+    return [{"name": f"OneDrive {p.name}" if p.parent.name == "OneDrive" else p.name, "path": str(p),
+             **dict(zip(("files", "seconds"), scan.estimate(p)))} for p in places if p.is_dir() and str(p.resolve()) not in watched]
 
 
 @app.get("/watch")

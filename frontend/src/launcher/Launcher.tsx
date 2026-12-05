@@ -3,13 +3,13 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Ban, Bell, Bot, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCheck, Copy, Download, ExternalLink, Eye, Files, Folder, FolderOpen, History,
-  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, Pencil, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
+  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import {
   api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type IndexStatus, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
-  type ReminderPreview, type ReviewItem, type Source, type UpcomingItem, type WatchInfo,
+  type ReminderPreview, type ReviewItem, type Source, type SuggestedFolder, type UpcomingItem, type WatchInfo,
 } from '../api'
-import { label, money, plural, show, typeName } from '../ui'
+import { about, label, money, plural, show, typeName } from '../ui'
 import { currency, fmtDay, headline } from './answer'
 import { Act, Foot, I, Keys, St, Tile, Tog, type Toast } from './parts'
 import { inDesktop, native } from './native'
@@ -160,7 +160,7 @@ export default function Launcher() {
   const [hotkeyNote, setHotkeyNote] = useState<string | null>(null)
   const [autostart, setAutostart] = useState(false)
   const [adding, setAdding] = useState(false) // typing a folder path in Settings
-  const [suggest, setSuggest] = useState<{ name: string; path: string }[]>([]) // usual folders, offered while adding
+  const [suggest, setSuggest] = useState<SuggestedFolder[]>([]) // usual folders, offered while adding
   const [google, setGoogle] = useState(false) // Google Calendar connected
   const [confirm, setConfirm] = useState<{ p: ReminderPreview; f: Fact } | null>(null) // what Google would receive, shown before sending
 
@@ -186,6 +186,8 @@ export default function Launcher() {
   const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in ${FILES}`, Check, `show it in ${FILES}`)
   const copy = (text: string, done = `Copied ${text}`) => attempt(navigator.clipboard.writeText(text), done, Check, 'copy')
   const loadRecent = () => api.recent(3).then(setRecent, (e) => { setRecent([]); fail('reach Sniff')(e) })
+  const togglePause = () => attempt((ix?.paused ? api.resumeIndex() : api.pauseIndex()).then(setIx),
+    ix?.paused ? 'Reading again' : 'Reading paused', ix?.paused ? Play : Pause, ix?.paused ? 'resume reading' : 'pause reading')
 
   useEffect(() => {
     loadRecent()
@@ -305,6 +307,8 @@ export default function Launcher() {
   const strong = (hits ?? []).filter((h) => h.match !== 'meaning'), weak = (hits ?? []).filter((h) => h.match === 'meaning')
   const fold = strong.length > 0 && weak.length > 0 && !more
   const commandItems = COMMANDS.map(([n, d, icon, s]): Item => ({ id: `c${s}`, kind: 'cmd', title: n, icon, why: d, run: () => go(s) }))
+  const pauseItem: Item[] = ix && (ix.running || ix.queued) ? [{ id: 'pause', kind: 'cmd', title: ix.paused ? 'Resume reading' : 'Pause reading',
+    icon: ix.paused ? Play : Pause, why: ix.paused ? 'Sniff reads the rest of your files' : 'Sniff stops reading until you resume or it restarts. Search keeps working', run: togglePause }] : []
   let items: Item[] = []
   if (screen === 'search') {
     if (query.startsWith('/'))
@@ -315,9 +319,9 @@ export default function Launcher() {
         : weak.map(fileItem))]
     } else if (recent?.length)
       items = [...recent.map((d): Item => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
-        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...commandItems] // the screens, for people who never type "/"
+        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...pauseItem, ...commandItems] // the screens, for people who never type "/"
     else if (recent)
-      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }]
+      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }, ...pauseItem]
   }
   const at = Math.min(sel, Math.max(items.length - 1, 0))
   const cur = items[at] as Item | undefined
@@ -423,7 +427,7 @@ export default function Launcher() {
   const toggleAutostart = () => { const on = !autostart; attempt(native.setAutostart(on).then(() => setAutostart(on)), on ? 'Sniff starts when you sign in' : 'Sniff no longer starts when you sign in', Check, 'change this') }
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
-    if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">Reading {ix.done ?? 0} of {ix.total ?? 0}</St>
+    if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">{ix.paused ? 'Paused at' : 'Reading'} {ix.done ?? 0} of {ix.total ?? 0}</St>
     return !c ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
@@ -543,7 +547,8 @@ export default function Launcher() {
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
   const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${f}`, Check, 'watch this folder')
-  const suggestRows = (): SRow[] => query ? [] : suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name, m: f.path,
+  const suggestRows = (): SRow[] => query ? [] : suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
+    m: f.files ? `${plural(f.files, 'file', 'files')}, ${about(f.seconds)} to read · ${f.path}` : `Nothing Sniff can read yet · ${f.path}`,
     act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))
   const listRows = screen === 'overview' ? oRows : screen === 'settings' ? (adding ? suggestRows() : sRows) : []
   const filtered = (screen === 'overview' || (screen === 'settings' && level === 'top')) && query && !adding
@@ -744,8 +749,9 @@ export default function Launcher() {
   if (screen === 'search') {
     const empty = !query
     const strongN = strong.length
-    const left = ix?.seconds_left == null ? '' : ix.seconds_left < 60 ? ', under a minute left' : `, about ${plural(Math.round(ix.seconds_left / 60), 'minute', 'minutes')} left`
-    const progress = ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
+    const left = ix?.seconds_left == null ? '' : `, ${about(ix.seconds_left)} left`
+    const progress = ix?.paused && (ix.running || ix.queued) ? `Reading is paused${ix.running && ix.total ? ` at ${ix.done ?? 0} of ${ix.total} files` : ''}. Search works on everything read so far.`
+      : ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
       : ix?.queued ? `Sorting ${plural(ix.queued, 'document', 'documents')}: finding their names, dates and amounts. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
@@ -785,7 +791,7 @@ export default function Launcher() {
     )
     live = query && hits ? (fold ? `${plural(strongN, 'result', 'results')}, ${weak.length} weaker folded` : plural(hits.length, 'result', 'results')) : ''
     foot = errFoot(
-      empty && !query ? (recent && !recent.length ? 'Sniff has not read any files yet. Add a folder to start.' : 'Type to search files and facts. Press Tab to ask a question.') : cur?.why ?? '',
+      empty && !query ? (recent && !recent.length && !ix?.running ? 'Sniff has not read any files yet. Add a folder to start.' : 'Type to search files and facts. Press Tab to ask a question.') : cur?.why ?? '',
       <>
         {canPreview && query && <Act k={['Space']} run={() => setPreview(!preview)} opt>{preview ? 'Close preview' : 'Preview'}</Act>}
         {cur && <Act k={['Enter']} run={() => enterItem(cur)}>{cur.kind === 'fold' ? 'Show them' : cur.kind === 'file' ? 'Open' : 'Go'}</Act>}

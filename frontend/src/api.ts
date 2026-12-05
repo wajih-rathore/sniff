@@ -113,7 +113,9 @@ export type AiSettings = {
 export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
-export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null }
+export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean }
+// a usual folder not watched yet: files Sniff would read there, and about how long until they are searchable
+export type SuggestedFolder = { name: string; path: string; files: number; seconds: number }
 export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; error: string | null }
 // GET /ai/preview: exactly what each model call would send, masked as sent. While AI is off, what a cloud provider would get.
 // note: for a document not sorted into a type yet, what sorting it means for what is sent.
@@ -176,6 +178,8 @@ export const api = {
   pick: (key: string, fact_id: number) => call<Conflict[]>('POST', '/conflicts/pick', { key, fact_id }),
   recent: (n: number) => call<Document[]>('GET', `/documents?recent=${n}`),
   indexStatus: () => call<IndexStatus>('GET', '/index/status'),
+  pauseIndex: () => call<IndexStatus>('POST', '/index/pause'), // until resumed or Sniff restarts; search keeps working
+  resumeIndex: () => call<IndexStatus>('POST', '/index/resume'),
   model: () => call<{ ready: boolean; starting: boolean }>('GET', '/model'), // starting: the chat model is loading (a cold start)
   warm: () => call<{ warming: boolean }>('POST', '/model/warm'), // load this laptop's model now, so the first answer does not wait
   // A PNG strip of the page around a fact (or the query's words); the top of the page without either.
@@ -194,7 +198,7 @@ export const api = {
   icsPath: (file_id: number, field: string) => `/reminders/ics?file_id=${file_id}&field=${enc(field)}`, // relative: the desktop app fetches it
   calendarStatus: () => call<{ connected: boolean }>('GET', '/calendar/status'), // Google Calendar
   watched: () => call<WatchInfo>('GET', '/watch'),
-  suggestFolders: () => call<{ name: string; path: string }[]>('GET', '/folders/suggest'),
+  suggestFolders: () => call<SuggestedFolder[]>('GET', '/folders/suggest'),
   watch: (folder: string) => call<WatchInfo>('POST', '/watch', { folder }),
   unwatch: (folder: string) => call<WatchInfo>('DELETE', '/watch', { folder }),
   mcpSettings: () => call<McpSettings>('GET', '/mcp/settings'),

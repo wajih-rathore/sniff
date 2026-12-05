@@ -1,5 +1,6 @@
 """Two-phase indexing (findable first, facts from a background queue), the streamed answer and the trimmed passages."""
 import json
+from collections import deque
 import time
 
 import httpx
@@ -52,6 +53,7 @@ def test_status_has_file_counts_and_time_left_for_a_progress_bar(conn, tmp_path,
         (tmp_path / name).write_text(BILL + " " + name)
     (tmp_path / "photo.png").write_bytes(b"not an image")  # read with OCR, last, and fails
     monkeypatch.setattr(api, "STATUS", {"running": False, "seconds_left": None})
+    monkeypatch.setattr(scan, "TOOK", {False: deque(maxlen=20), True: deque(maxlen=20)})  # no file timed yet
     client, seen, real = TestClient(api.app), [], readers.read_layout
     monkeypatch.setattr(readers, "read_layout", lambda p: seen.append(client.get("/index/status").json()) or real(p))
     scan.scan(conn, tmp_path, status=api.STATUS)
@@ -244,3 +246,12 @@ def test_stream_holds_back_not_found_and_sends_facts_in_one_piece(conn, tmp_path
     monkeypatch.setattr(ask, "route", lambda q: Route(route="facts", doc_type="utility_bill", field="amount_due", op="list"))
     ev = events(client, "What are my bills?")
     assert [k for k, _ in ev] == ["answer"] and ev[0][1]["route"] == "facts" and ev[0][1]["answer"] == "1,200 (a.txt)."
+
+
+def test_pause_and_resume_through_the_api():
+    client = TestClient(api.app)
+    try:
+        assert client.post("/index/pause").json()["paused"] is True
+        assert not scan.RESUMED.is_set() and client.get("/index/status").json()["paused"] is True
+    finally:
+        assert client.post("/index/resume").json()["paused"] is False
