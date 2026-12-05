@@ -187,17 +187,17 @@ def test_bank_balance_is_the_newest_statement_of_each_account(docs, monkeypatch)
 
 def test_latest_takes_the_newest_document(docs, monkeypatch):
     a = run(docs, monkeypatch, Route(route="facts", doc_type="passport", field="passport_number", op="latest", filters=Filters(holder="Ali")))
-    assert a.answer == "CD7654321 (pass_CD7654321.jpg), from the newest document (2036-02-20)."
+    assert a.answer == "CD7654321 (Ali Raza Khan, passport), from the newest document (2036-02-20)."
     a = run(docs, monkeypatch, Route(route="facts", doc_type="tenancy_agreement", field="monthly_rent", op="latest",
                                      filters=Filters(holder="Nusrat")))  # Nusrat is the landlord
-    assert a.answer.startswith("63,500 (lease.pdf)")
+    assert a.answer.startswith("63,500 (Nusrat Khan, tenancy agreement)")
 
 
 def test_fee_vouchers_by_due_date_and_their_conflict(docs, monkeypatch):
     a = run(docs, monkeypatch, Route(route="facts", doc_type="fee_voucher", field="due_date", op="next_expiring", filters=Filters(holder="Hamza")))
-    assert a.answer == "fee_2027.pdf: due date 2027-01-12, in 51 days."
+    assert a.answer == "Hamza Khan, fee voucher, Spring 2027: due date 2027-01-12, in 51 days."
     a = run(docs, monkeypatch, Route(route="facts", doc_type="fee_voucher", field="amount", op="list", filters=Filters(month="January 2027")))
-    assert a.answer == "73,000 (fee_2027.pdf)."
+    assert a.answer == "73,000 (Hamza Khan, fee voucher, Spring 2027)."
     a = run(docs, monkeypatch, Route(route="facts", doc_type="fee_voucher", field="due_date", op="list", filters=Filters(year=2026)))
     assert "2026-01-24" in a.answer and "2026-02-10" in a.answer and "Conflict: the due date" in a.answer
     assert len(a.conflicts) == 1 and a.conflicts[0].field == "due_date"
@@ -206,7 +206,7 @@ def test_fee_vouchers_by_due_date_and_their_conflict(docs, monkeypatch):
 def test_expiry_across_types_includes_end_dates(docs, monkeypatch):
     a = run(docs, monkeypatch, Route(route="facts", field="end_date", op="list",
                                      filters=Filters(date_from="1 December 2026", date_to="31 January 2027")))
-    assert a.answer == "2026-12-30 (policy.pdf)."
+    assert a.answer == "2026-12-30 (GlobeGuard Travel Insurance, insurance policy)."
 
 
 def test_upcoming_and_reminders_cover_new_dates(docs, monkeypatch):

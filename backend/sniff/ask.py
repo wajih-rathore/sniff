@@ -10,7 +10,6 @@ import re
 import sqlite3
 from datetime import date
 from itertools import dropwhile, islice, takewhile
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
@@ -855,8 +854,8 @@ def _show(row) -> str:
     return _fmt(float(row["value"])) if row["value_type"] == "money" else row["value"]
 
 
-def _name(d: records.Doc) -> str:
-    return Path(d.path).name
+def _name(d: records.Doc) -> str:  # the title search shows ("Metro Gas, utility bill, Jul 2025"), not a file name like 9f5d83e4.pdf
+    return titles.title(d.doc_type, {f: r["value"] for f, r in d.facts.items()}, d.path)
 
 
 # ---------- search route (RAG) ----------
