@@ -789,7 +789,7 @@ export default function Launcher() {
       <>
         {canPreview && query && <Act k={['Space']} run={() => setPreview(!preview)} opt>{preview ? 'Close preview' : 'Preview'}</Act>}
         {cur && <Act k={['Enter']} run={() => enterItem(cur)}>{cur.kind === 'fold' ? 'Show them' : cur.kind === 'file' ? 'Open' : 'Go'}</Act>}
-        {query && !query.startsWith('/') && !cur && <Act k={['Tab']} run={() => ask(query)}>Ask</Act>}
+        {query && !query.startsWith('/') && <Act k={['Tab']} run={() => ask(query)}>Ask</Act>}
         {actK}
       </>)
   }
