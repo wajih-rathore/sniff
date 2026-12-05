@@ -12,6 +12,8 @@ export const native = {
   openFile: (file_id: number, path: string, page: number) => (invoke ? invoke('open_file', { path, page }) : api.open(file_id, page)),
   reveal: (path: string) => (invoke ? invoke('reveal', { path }) : desktopOnly()),
   hide: () => (invoke ? invoke('hide_window') : Promise.resolve()),
+  // the system's folder picker: the chosen folder, or null when the person cancels
+  pickFolder: () => (invoke ? (invoke('pick_folder') as Promise<string | null>) : desktopOnly()),
   // The window follows its content's height; the shell keeps it inside the monitor's work area.
   fitWindow: (height: number) => (invoke ? invoke('fit_window', { height }) : Promise.resolve()),
   // 'solid' when there is no see-through backdrop (Linux, or Windows transparency effects off); 'none' in a browser

@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Ban, Bell, Bot, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCheck, Copy, Download, ExternalLink, Eye, Files, Folder, FolderOpen, History,
-  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
+  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, FolderSearch, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import {
   api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type IndexStatus, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
@@ -547,9 +547,11 @@ export default function Launcher() {
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
   const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${f}`, Check, 'watch this folder')
-  const suggestRows = (): SRow[] => query ? [] : suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
+  const browseRow: SRow[] = inDesktop ? [{ id: 'browse', icon: FolderSearch, t: 'Browse…', m: 'Pick any folder on this computer or a USB drive', act: 'Browse',
+    ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => { native.pickFolder().then((f) => { if (f) addFolder(f) }, fail('open the folder picker')) } }] : []
+  const suggestRows = (): SRow[] => query ? [] : [...browseRow, ...suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
     m: f.files ? `${plural(f.files, 'file', 'files')}, ${about(f.seconds)} to read · ${f.path}` : `Nothing Sniff can read yet · ${f.path}`,
-    act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))
+    act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))]
   const listRows = screen === 'overview' ? oRows : screen === 'settings' ? (adding ? suggestRows() : sRows) : []
   const filtered = (screen === 'overview' || (screen === 'settings' && level === 'top')) && query && !adding
     ? listRows.filter((r) => `${r.t} ${r.m ?? ''}`.toLowerCase().includes(query.toLowerCase())).map((r) => ({ ...r, head: undefined }))
