@@ -19,7 +19,7 @@ export const show = (f: Pick<Fact, 'value' | 'value_type'> & { source_text?: str
 
 // Type names as people say them: "ID card", "utility bills".
 export const typeName = (t: string | null | undefined, n = 1) =>
-  (t === 'id_card' ? 'ID card' : !t || t === 'other' ? 'other file' : t.replace(/_/g, ' ')) + (n === 1 ? '' : 's')
+  ((t === 'id_card' ? 'ID card' : !t || t === 'other' ? 'other file' : t.replace(/_/g, ' ')) + (n === 1 ? '' : 's')).replace(/([^aeiou])ys$/, '$1ies') // policies
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 // a wait in words: "under a minute", "about 12 minutes", "about 3 hours"
 export const about = (s: number) => s < 60 ? 'under a minute' : s < 5400 ? `about ${plural(Math.round(s / 60), 'minute', 'minutes')}` : `about ${plural(Math.round(s / 3600), 'hour', 'hours')}`

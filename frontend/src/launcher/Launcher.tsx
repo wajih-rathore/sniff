@@ -955,7 +955,7 @@ export default function Launcher() {
           <Fragment key={r.id}>
             {r.head && <div className="sh">{r.head}</div>}
             <div className={`${orow ? 'orow' : 'srow'}${r.add ? ' add' : ''}${r.pl ? ' pl' : ''}`} role="option" id={`o-${r.id}`} aria-selected={i === rAt}
-              onMouseMove={() => i !== rAt && setSel(i)} onClick={() => { setSel(i); if (!orow) (r.run ?? r.toggle)?.() }} onDoubleClick={() => orow && r.run?.()}>
+              onMouseMove={() => i !== rAt && setSel(i)} onClick={() => { setSel(i); (r.run ?? r.toggle)?.() }}>
               {r.tile ?? (r.icon && <I i={r.icon} />)}
               {orow ? <><span className="l">{r.t}</span><span className="v">{r.m}</span>{r.right ?? <span />}</>
                 : <><span className="t">{r.t}</span>{r.m && <span className="m">{r.m}</span>}{r.right}
