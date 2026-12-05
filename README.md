@@ -30,32 +30,28 @@ The recordings use made-up documents.
 
 ## Download and install
 
-Get the file for your computer from the [latest release](https://github.com/wajih-rathore/sniff/releases/latest):
+1. **Download.** Open the [latest release](https://github.com/wajih-rathore/sniff/releases/latest) (Releases > Latest) and download the file for your computer:
 
-| Your computer | File |
-|---|---|
-| Windows 10 or 11 (64-bit) | `Sniff_<version>_x64-setup.exe` |
-| Mac with Apple silicon (M1 and later), macOS 15 or later | `Sniff_<version>_aarch64.dmg` |
-| Mac with Intel, macOS 15 or later | `Sniff_<version>_x64.dmg` |
-| Debian or Ubuntu 22.04 and later | `Sniff_<version>_amd64.deb` |
-| Other Linux (64-bit) | `Sniff_<version>_amd64.AppImage` |
+   | Your computer | File | Size |
+   |---|---|---|
+   | Windows 10 or 11 (64-bit) | the file ending in `x64-setup.exe` | about 170 MB |
+   | Mac with Apple silicon (M1 or later), macOS 15 or later | the file ending in `aarch64.dmg` | about 230 MB |
+   | Mac with Intel, macOS 15 or later | the file ending in `x64.dmg` | about 190 MB |
+   | Linux, any distribution (64-bit) | the `.AppImage` file | about 375 MB |
+   | Debian or Ubuntu 22.04 and later | the `.deb` file | about 320 MB |
 
-The installers are not code-signed yet, so your system will warn you the first time:
+2. **Get past the warnings.** The installers are not code-signed yet, so your system warns you the first time.
+   - **Windows:** the browser may first say the file "isn't commonly downloaded". Choose **Keep** (in Edge: the **...** menu > **Keep** > **Show more** > **Keep anyway**). Then SmartScreen says "Windows protected your PC": click **More info**, then **Run anyway**. Sniff installs for your user only and needs no administrator rights.
+   - **macOS:** open the `.dmg` and drag Sniff into Applications. Open Sniff once and close the warning, then go to **System Settings > Privacy & Security** and click **Open Anyway**. If macOS says Sniff is damaged, run `xattr -dr com.apple.quarantine /Applications/Sniff.app`. If you are not comfortable with Terminal, wait for a signed build.
+   - **Linux:** `sudo apt install ./Sniff_<version>_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
+3. **Open Sniff** from the Start menu (Windows) or Applications (Mac). After that, **Alt+Shift+Space** (Option+Shift+Space on a Mac) opens Sniff from anywhere. You can change the shortcut in Settings.
+4. **First start.** Sniff downloads what it needs by itself: its search model (46 MB) and the reader for scans and photos (8 MB), 54 MB in total. It needs the internet once and usually takes a minute or a few. If the connection drops, it continues later where it stopped.
+5. **Add a folder.** Choose one of the suggested folders, or type the folder's full path, such as `C:\Users\Sam\Documents`. Sniff reads it and keeps it up to date as files are added, changed, renamed or deleted.
+6. **Search.** Type to search, or press **Tab** to ask a question instead. **Review** lists the values Sniff is unsure of.
 
-- **Windows:** SmartScreen says it protected your PC. Click **More info**, then **Run anyway**. Sniff installs for your user only and needs no administrator rights.
-- **macOS:** open Sniff once and close the warning, then go to **System Settings > Privacy & Security** and click **Open Anyway**. If macOS says Sniff is damaged, run `xattr -dr com.apple.quarantine /Applications/Sniff.app`.
-- **Linux:** `sudo apt install ./Sniff_<version>_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
+Sniff lives in the tray (Windows: bottom right; Windows 11 hides new icons behind the **^** arrow) or the menu bar (Mac). The tray menu has Open, Settings and Quit. Closing the window only hides it; **Quit** stops Sniff.
 
 The Windows build is the one we use every day. The macOS and Linux builds are new: they are built and started by our CI on every release, but few people have run them yet, so please [tell us](https://github.com/wajih-rathore/sniff/issues) if something breaks. The full guide for each system, including where files go and how to uninstall, is in [docs/INSTALL.md](docs/INSTALL.md).
-
-## Getting started
-
-1. Start Sniff. The first time, it downloads its search and text-reading models (54 MB). Nothing else is needed.
-2. Press **Alt+Shift+Space** (Option+Shift+Space on a Mac) to open Sniff from any app. You can change the shortcut in Settings.
-3. Choose **Add a folder…** and pick a folder with your documents. Sniff reads it and keeps it up to date as files are added, changed, renamed or deleted.
-4. Type to search. Press **Tab** to ask a question instead. **Review** lists the values Sniff is unsure of.
-
-Sniff lives in the tray (the menu bar on a Mac). Closing the window only hides it; **Quit** in the tray menu stops it.
 
 ## AI is optional
 
@@ -81,6 +77,7 @@ Nothing, unless you turn one of these on:
 |---|---|
 | A cloud AI provider (Settings > AI) | The small pieces described above, to the provider you chose |
 | Google Calendar reminders | Only when you click "Add to Google Calendar" on a date: the event title, the date and the file name, to Google. Not the document text. Without Google, Sniff can save a reminder as a calendar file instead |
+| First start | Sniff downloads two model files: the search model from the Ollama registry (registry.ollama.ai) and the reader for scans and photos from ModelScope (www.modelscope.cn), 54 MB in total. No documents are sent |
 | Agent access (MCP) | Only if you add Sniff to an agent such as Claude Code: the snippets and facts it asks for, for the types you allow, to that agent and its model. Every call is logged |
 
 Your index, the extracted details and the models stay in Sniff's own folder on your computer ([where](docs/INSTALL.md)).
@@ -103,6 +100,8 @@ Your index, the extracted details and the models stay in Sniff's own folder on y
 | Stay fresh | Sniff watches your folders and re-reads only what changed. Renamed files keep their details; deleted files are removed |
 
 How well each part works, measured on test documents, is in [docs/EVAL.md](docs/EVAL.md). The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), each AI part's models, results and limits in [docs/AI_CARD.md](docs/AI_CARD.md), and the API in [docs/openapi.json](docs/openapi.json) (or at `/docs` on a running back end).
+
+Everything below is for developers. You do not need it to use Sniff.
 
 ## Run it with Docker
 
@@ -129,7 +128,7 @@ Version 0.1.0. Indexing, search, types and facts with review, answers, reminders
 
 ## Help and feedback
 
-- Something not working? Sniff keeps logs in the `logs` folder of its data folder ([where](docs/INSTALL.md)). Please [open an issue](https://github.com/wajih-rathore/sniff/issues) and attach them.
+- Something not working? Sniff keeps logs in the `logs` folder of its data folder ([where](docs/INSTALL.md)). On Windows, press Win+R, type `%LOCALAPPDATA%\Sniff\logs` and press Enter. The back end writes `backend.log` there, and the shell writes `desktop.log`. Please [open an issue](https://github.com/wajih-rathore/sniff/issues) and attach them.
 - Ideas and questions are welcome as issues too.
 
 ## Contributing
