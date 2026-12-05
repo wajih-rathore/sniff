@@ -321,7 +321,7 @@ export default function Launcher() {
       items = [...recent.map((d): Item => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
         src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...pauseItem, ...commandItems] // the screens, for people who never type "/"
     else if (recent)
-      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }, ...pauseItem]
+      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }, ...pauseItem, ...commandItems]
   }
   const at = Math.min(sel, Math.max(items.length - 1, 0))
   const cur = items[at] as Item | undefined
@@ -761,7 +761,7 @@ export default function Launcher() {
           {items.map((it, i) => (
             <Fragment key={it.id}>
               {more && i === strongN && strongN > 0 && weak.length > 0 && <div className="sh weak" role="presentation">Weaker matches</div>}
-              {empty && it.kind === 'cmd' && items[i - 1]?.kind === 'file' && <div className="sh" role="presentation">Go to</div>}
+              {empty && it.kind === 'cmd' && items[i - 1] && items[i - 1].kind !== 'cmd' && <div className="sh" role="presentation">Go to</div>}
               <div className={`row${it.kind === 'fold' ? ' fold' : ''}`} role="option" id={`o-${it.id}`} aria-selected={i === at}
                 onMouseMove={() => i !== at && setSel(i)} onClick={() => { setSel(i); if (it.kind !== 'file') enterItem(it) }} onDoubleClick={() => enterItem(it)}>
                 {it.icon ? <Tile icon={it.icon} tone="neutral" /> : <Tile type={it.type} />}
