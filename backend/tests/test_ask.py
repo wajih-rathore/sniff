@@ -609,3 +609,14 @@ def test_written_answers_do_not_say_passage(conn, monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda messages, **kw: "The fee is 151,200 (Passage 1). It is stated in Passage [1] and in passage 1.")
     a = ask.answer_from_search(conn, "What does the fee voucher say?")
     assert a.answer == "The fee is 151,200 [1]. It is stated [1] and [1]." and "passage" not in a.answer.lower()
+
+
+def test_month_without_year_falls_back_a_year(docs, add_doc, monkeypatch):
+    # "November" on 22 Nov 2026 means November 2026; with no bill then, last November's bill answers, and says so
+    add_doc("/x/gas_nov.pdf", "utility_bill", {"provider": "Metro Gas", "billing_month": "2025-11", "current_charges": "650.0", "amount_due": "650.0"})
+    r = Route(route="facts", doc_type="utility_bill", field="amount_due", op="list", filters=Filters(provider="gas", month="November 2026"))
+    monkeypatch.setattr(ask, "understand", lambda conn, q, today: (r, "rules"))
+    a = ask.ask(docs, "gas bill in november", today=TODAY)
+    assert a.answer.startswith("Nothing for November 2026. From November 2025: 650") and len(a.sources) == 1
+    assert "2025" in a.reading
+    assert ask.ask(docs, "gas bill in november 2026", today=TODAY).answer == "No matching documents found."  # a year named: no fallback

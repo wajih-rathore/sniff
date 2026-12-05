@@ -503,7 +503,7 @@ def ask(conn: sqlite3.Connection, question: str, today: date | None = None) -> A
     r, how = understand(conn, question, today)
     if valid(r):
         a = answer_from_facts(conn, question, r, today)
-        a.reading = reading(r)
+        a.reading = a.reading or reading(r)
     elif needs_calc(question):
         a = cannot_calculate(conn, question)
     else:
@@ -592,6 +592,23 @@ def keep(d: records.Doc, r: Route, today: date, copies: list[records.Doc] = ()) 
 
 
 def answer_from_facts(conn, question: str, r: Route, today: date) -> Answer:
+    """_facts, and a month named without a year ("gas bill in November") that has nothing this year looks at the same
+    month a year earlier, and says so."""
+    a = _facts(conn, question, r, today)
+    m = r.filters.month
+    if a.sources or not m or re.search(r"\b(?:19|20)\d{2}\b", question):
+        return a
+    name, year = m.rsplit(" ", 1)
+    earlier = r.model_copy(update={"filters": r.filters.model_copy(update={"month": f"{name} {int(year) - 1}"})})
+    b = _facts(conn, question, earlier, today)
+    if not b.sources:
+        return a
+    b.answer = f"Nothing for {m}. From {earlier.filters.month}: {b.answer}"
+    b.reading = reading(earlier)
+    return b
+
+
+def _facts(conn, question: str, r: Route, today: date) -> Answer:
     """Duplicates are folded first, then the filters run. Copies of one record that disagree (a conflict) are never
     both counted and never decided by code: the answer is computed once per copy, and if the results differ the answer
     gives each one, as alternatives, until the user picks the right copy."""
@@ -961,7 +978,8 @@ def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = Non
     today = today or date.today()
     r, how = understand(conn, question, today)
     if valid(r):
-        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how, "reading": reading(r)})
+        a = answer_from_facts(conn, question, r, today)
+        yield "answer", a.model_copy(update={"parser": how, "reading": a.reading or reading(r)})
         return
     s = ai_settings.current()
     hits, messages = _search_prompt(conn, question, TOP, s)

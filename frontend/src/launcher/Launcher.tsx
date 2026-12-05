@@ -377,6 +377,7 @@ export default function Launcher() {
   const answerPrimary = () => {
     if (!ans) return
     if (choices.length && alts.length) return showDetails(true)
+    if (ans.route === 'none') return ans.sources[0] && open(ans.sources[0]) // nothing was answered: there is nothing to copy
     copy(h?.value ?? ans.answer, `Copied ${h?.value ?? 'the answer'}`)
   }
 
@@ -899,10 +900,11 @@ export default function Launcher() {
       : details ? 'Esc returns to the answer'
       : !ans ? ''
       : alts.length ? 'The total is not final. Sniff does not choose between the two files.'
+      : ans.route === 'none' ? (n ? 'Sniff could not write an answer. The documents above look related' : 'Nothing in your documents answers this')
       : n ? `Answered from ${plural(n, 'document', 'documents')} on this laptop${ans.unreviewed.length ? `. ${plural(ans.unreviewed.length, 'value is', 'values are')} not reviewed yet` : ''}`
       : 'Nothing in your documents answers this',
       <>
-        {ans && !details && <Act k={['Enter']} run={answerPrimary}>{alts.length ? 'Pick the right value' : 'Copy'}</Act>}
+        {ans && !details && (ans.route !== 'none' || n > 0) && <Act k={['Enter']} run={answerPrimary}>{alts.length ? 'Pick the right value' : ans.route === 'none' ? 'Open the first' : 'Copy'}</Act>}
         {details && choices.length > 0 && <Act k={choices.slice(0, 2).map((_, i) => String(i + 1))} run={() => setXOpen((o) => ({ ...o, conflict: true }))}>Pick a value</Act>}
         {details && !choices.length && dRows[sel]?.kind === 'fact' && <Act k={['Enter']} run={() => dRows[sel].run()}>Open source</Act>}
         {hasDetails && <Act k={['Tab']} run={() => showDetails(!details)} opt>{details ? 'Answer' : 'Details'}</Act>}
