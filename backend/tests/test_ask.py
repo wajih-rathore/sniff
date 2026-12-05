@@ -573,3 +573,39 @@ def test_a_month_next_to_bill_names_the_bill_not_its_due_date(conn, add_doc, mon
                                                         "due_date": due, "current_charges": "100.0", "amount_due": "100.0"})
     assert ask.ask(conn, "When is the October 2026 gas bill due?", today=TODAY).answer == "2026-11-15 (gas_2026-10.pdf)."
     assert ask.ask(conn, "Which bills are due in November 2026?", today=TODAY).answer == "2026-11-15 (gas_2026-10.pdf)."
+
+
+@pytest.fixture
+def fees(conn, add_doc):
+    v = {"student_name": "Sara Ali", "registration_number": "22K-4512", "institution": "Northern University"}
+    add_doc("/x/fee_spring.pdf", "fee_voucher", {**v, "semester": "Spring 2026", "amount": "140000.0", "due_date": "2026-06-10"})
+    add_doc("/x/fee_fall.pdf", "fee_voucher", {**v, "semester": "Fall 2026", "amount": "151200.0", "due_date": "2026-12-10"})
+    return conn
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("How much is my university fee?", "151,200 (fee_fall.pdf), from the newest document (2026-12-10)."),
+    ("How much is my fee?", "151,200 (fee_fall.pdf), from the newest document (2026-12-10)."),
+    ("What is the tuition?", "151,200 (fee_fall.pdf), from the newest document (2026-12-10)."),
+    ("What is the fee voucher amount?", "151,200 (fee_fall.pdf), from the newest document (2026-12-10)."),
+    ("When is my fee due?", "2026-12-10 (fee_fall.pdf), from the newest document (2026-12-10)."),
+])
+def test_fee_questions_are_answered_from_the_voucher_facts(fees, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)  # AI off or on, the rules answer
+    monkeypatch.setattr(llm, "chat", no_model)
+    a = ask.ask(fees, question, today=TODAY)
+    assert a.route == "facts" and a.parser == "rules" and a.answer == answer
+
+
+def test_a_late_fee_question_is_left_to_the_page(fees):
+    r, _ = ask.understand(fees, "How much is my fee if I pay after the due date?", TODAY)
+    assert r.route == "search"  # no field holds the amount after the due date
+
+
+def test_written_answers_do_not_say_passage(conn, monkeypatch):
+    from sniff.ai import llm
+    text_doc(conn, "C:/d/fee.txt", "Fee voucher. Payable after due date 152,700. Payable within due date 151,200.")
+    monkeypatch.setattr(llm, "chat", lambda messages, **kw: "The fee is 151,200 (Passage 1). It is stated in Passage [1] and in passage 1.")
+    a = ask.answer_from_search(conn, "What does the fee voucher say?")
+    assert a.answer == "The fee is 151,200 [1]. It is stated [1] and [1]." and "passage" not in a.answer.lower()
