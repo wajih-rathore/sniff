@@ -82,7 +82,8 @@ fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
         Ok(mut child) => {
             let adopted = platform::adopt(&child);
             log(&format!("started {name} (pid {}, ends with Sniff: {adopted})", child.id()));
-            let mut kids = app.state::<Children>().0.lock().unwrap();
+            let state = app.state::<Children>();
+            let mut kids = state.0.lock().unwrap();
             if QUITTING.load(Ordering::Relaxed) {
                 platform::stop(&mut child); // Quit already took its list, so nobody else would stop this one
             } else {
@@ -109,7 +110,8 @@ fn keep_running(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
                 return;
             }
             let exited = {
-                let mut kids = app.state::<Children>().0.lock().unwrap();
+                let state = app.state::<Children>();
+                let mut kids = state.0.lock().unwrap();
                 match kids.iter_mut().position(|(n, _)| *n == name) {
                     Some(i) => match kids[i].1.try_wait() {
                         Ok(Some(status)) => {
