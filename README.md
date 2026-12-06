@@ -26,7 +26,7 @@ Sniff reads the documents already on your computer (bills, receipts, ID cards, c
 
 ![Reviewing values: correcting an amount on a bill, then accepting a receipt's total](docs/media/review.gif)
 
-**Get reminded** a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.
+**Get reminded** before a passport, ID card, warranty or insurance policy expires, or before a bill is due. Press Ctrl+K on the date and choose **Add to Google Calendar**: Google Calendar opens in your browser with the event filled in, and you click Save. No account to connect, no key. Or choose **Add to calendar (.ics)** for Outlook or Apple Calendar, with alerts a week and a day before.
 
 **Let your AI assistant use it (optional).** Tools such as Claude Code can search your documents through MCP, limited to the document types you allow. Settings > Agent access copies the setup for Claude Code, Claude Desktop or Cursor ([how](docs/INSTALL.md#ai-assistants-claude-code-claude-desktop-cursor-optional)).
 
@@ -131,7 +131,11 @@ The tests use fake models, so no model server is needed. GitHub Actions runs bot
 
 ## Status
 
-Version 0.3.1. Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
+Version 0.3.1 ([release notes](https://github.com/wajih-rathore/sniff/releases/latest)). Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
+
+- Website: https://wajih-rathore.github.io/sniff/
+- Live demo (made-up documents, read-only): https://permits-modular-chancellor-charity.trycloudflare.com
+- Evaluation: [course/EVALUATION_REPORT.md](course/EVALUATION_REPORT.md) and [docs/EVAL.md](docs/EVAL.md)
 
 ## Help and feedback
 
