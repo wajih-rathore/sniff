@@ -1,0 +1,38 @@
+# Builds site/ (Vite, React, Tailwind, shadcn/ui) and publishes it to GitHub Pages: https://wajih-rathore.github.io/sniff/
+# Steps from docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+name: Pages
+
+on:
+  push:
+    branches: [main, course/a4]  # course/a4 until it is merged; the github-pages environment allows both
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:  # one deployment at a time; a newer push wins
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        working-directory: site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

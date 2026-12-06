@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Sniff's own colours (frontend/src/launcher/launcher.css): indigo accent, #1a1a1a text, white panels on #f3f3f3 */
+    color-scheme: light;
+    --background: #f3f3f3;
+    --foreground: #1a1a1a;
+    --card: #ffffff;
+    --card-foreground: #1a1a1a;
+    --popover: #ffffff;
+    --popover-foreground: #1a1a1a;
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --secondary: #e8e8ec;
+    --secondary-foreground: #1a1a1a;
+    --muted: #ebebee;
+    --muted-foreground: #55555b;
+    --accent: #eef0ff;
+    --accent-foreground: #3730a3;
+    --destructive: #c0262d;
+    --border: #dfdfe3;
+    --input: #d6d6dc;
+    --ring: #4f46e5;
+    --chart-1: #4f46e5;
+    --chart-2: #0d9488;
+    --chart-3: #d97706;
+    --chart-4: #e11d48;
+    --chart-5: #0284c7;
+    --radius: 0.625rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #1a1a1a;
+    --sidebar-primary: #4f46e5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #eef0ff;
+    --sidebar-accent-foreground: #3730a3;
+    --sidebar-border: #dfdfe3;
+    --sidebar-ring: #4f46e5;
+    /* the desktop Sniff floats over, and the shadow of its window */
+    --desk: radial-gradient(70% 60% at 50% 105%, #b8c6ff 0%, transparent 70%), linear-gradient(175deg, #dde5fb 0%, #cdd9f8 50%, #bccdf5 100%);
+}
+
+@theme {
+    --shadow-window: 0 48px 96px -24px rgb(20 30 80 / .34), 0 16px 40px -12px rgb(20 30 80 / .22), 0 0 0 1px rgb(20 30 80 / .08);
+    --shadow-float: 0 28px 56px -16px rgb(20 30 80 / .36), 0 10px 24px -10px rgb(20 30 80 / .24), 0 0 0 1px rgb(20 30 80 / .08);
+    --shadow-soft: 0 1px 2px rgb(20 30 80 / .06), 0 8px 24px -12px rgb(20 30 80 / .14);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans scroll-pt-24 antialiased;
+    }
+  h1, h2, h3 {
+    text-wrap: balance;
+    }
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+    }
+}
+
+@utility bg-desk {
+    background: var(--desk);
+}
+/* links and code inside page text; buttons (data-slot) keep their own look */
+@layer components {
+  .content a:not([data-slot]):not(.plain) {
+    @apply font-medium text-primary underline decoration-primary/35 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-primary;
+  }
+  .content code {
+    @apply rounded-md bg-black/[.055] px-1.5 py-0.5 font-mono text-[0.88em] [overflow-wrap:anywhere];
+  }
+  .content pre code {
+    @apply bg-transparent p-0 [overflow-wrap:normal];
+  }
+}
+
+/* numbered steps (components/bits.tsx) */
+.steps { counter-reset: step; }
+.steps > li { counter-increment: step; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: -0.2rem;
+  display: flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 9999px;
+  background: var(--color-indigo-100); color: var(--color-indigo-700);
+  font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
