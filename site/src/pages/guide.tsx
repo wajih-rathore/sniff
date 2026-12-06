@@ -25,20 +25,25 @@ const steps: TourStep[] = [
     title: 'Add a folder',
     visual: { shot: 'addFolder', alt: 'Add folder in Sniff: Suggested folders lists Documents, 120 files, about 5 minutes to read, and Downloads, 45 files, about 2 minutes to read.' },
     body: <>
-      <p>The first time, Sniff has no files to search. Choose <Ui>Add a folder</Ui> (or Settings &gt; Add folder). Pick one of the <Ui>Suggested folders</Ui>, or choose <Ui>Browse...</Ui> to pick any folder on the computer or a USB drive. In the Windows desktop app you can also type the full path, such as <code>C:\Users\Sam\Documents</code>.</p>
+      <p>The first time, Sniff has no files to search. Choose <Ui>Add a folder</Ui> (or Settings &gt; Add folder). Pick one of the <Ui>Suggested folders</Ui>, or choose <Ui>Browse...</Ui> to pick any folder on the computer or a USB drive. In the Windows desktop app you can also type the full path, such as <code>C:\Users\Alex\Documents</code>.</p>
       <p>Sniff reads the folder and keeps it up to date as files are added, changed, renamed or deleted. Files can be searched by name at once; the text inside follows as Sniff reads them.</p>
     </>,
   },
   {
     id: 'search',
     title: 'Search',
-    visual: { shot: 'search', alt: 'Typing gas bill in Sniff and seeing a list of matching bills.' },
-    body: <p>Type a word and results appear as you type. Search finds exact words and also meaning, and it finds the word you probably meant. It works on scans and photos too.</p>,
+    visual: { clip: 'search', alt: 'Typing laptop in Sniff: the Northwind Electronics receipt, the Northwind warranty card and the Harbor Insurance policy come up, and Space shows where each one mentions the laptop.' },
+    body: <>
+      <p>Type a word and results appear as you type. Search finds exact words and also meaning, and it finds the word you probably meant. It works on scans and photos too.</p>
+      <p>It looks inside the files, not only at their names: “laptop” finds the receipt, the warranty card and the insurance policy.</p>
+    </>,
   },
   {
     id: 'preview',
     title: 'Preview and open',
+    visual: { clip: 'open', alt: 'Typing passport in Sniff: Alex Morgan, passport comes first; Space shows its page, a phone photo named IMG_2231.jpg, and Enter opens it.' },
     body: <>
+      <p>You never have to look through folders. Type “passport” and your passport comes up, even when the file is a photo called IMG_2231.jpg; press <Keys k={['Enter']} /> and it opens. Work files too: “find the Q2 report from last year” brings up the 2025 report, because “last year” and “this year” are read as the year.</p>
       <p>Press <Keys k={['Space']} /> on a result to see the page next to the list. Press <Keys k={['Enter']} /> to open the file, or <Keys k={['Ctrl', 'Enter']} /> to show it in its folder (Explorer, Finder or the file manager).</p>
       <p>On Windows, a PDF result on page 2 or later opens in Microsoft Edge at that page. On Mac and Linux, files open on page 1.</p>
     </>,
@@ -46,22 +51,22 @@ const steps: TourStep[] = [
   {
     id: 'ask',
     title: 'Ask a question',
-    visual: { shot: 'answer', alt: 'An answer in Sniff: asked when does my ID card expire, it shows 12 Feb 2027, the expiry date in 68 days, and the ID card it came from, page 1.' },
+    visual: { clip: 'ask', alt: "Asking when does my passport expire in Sniff: the answer is 15 Mar 2029, in 830 days, from Alex Morgan's passport, page 1." },
     body: <>
-      <p>Type your question and press <Keys k={['Tab']} />, for example “how much was my gas bill”. Totals, dates, counts and expiries are <Mark>worked out by code</Mark>. The answer lists the source files and pages.</p>
-      <p>If two files give different values, Sniff shows both and you pick the right one. Press <Keys k={['Tab']} /> again for the details, and <Keys k={['Esc']} /> to go back.</p>
+      <p>Type your question and press <Keys k={['Tab']} />, for example “when does my passport expire?” or “how much did I spend on electricity this year?”. Totals, dates, counts and expiries are <Mark>worked out by code</Mark>. The answer lists the source files and pages.</p>
+      <p>If two files give different values, such as two copies of one month's electricity bill, Sniff shows both and you pick the right one. Press <Keys k={['Tab']} /> again for the details, and <Keys k={['Esc']} /> to go back.</p>
     </>,
   },
   {
     id: 'overview',
     title: 'Overview',
-    visual: { shot: 'overview', alt: 'The Overview screen in Sniff: files read, documents by type, upcoming expiries, details not found, copies that disagree and details to check.' },
+    visual: { shot: 'overview', alt: 'The Overview screen in Sniff: 28 files in 3 folders, documents by type, upcoming expiries, a detail not found, copies that disagree and 3 details to check.' },
     body: <p>Type <code>/overview</code> and press <Keys k={['Enter']} />. Overview is a summary: files read, documents by type, upcoming expiries, details not found, copies that disagree, and details to check. Choose a row for more.</p>,
   },
   {
     id: 'review',
     title: 'Review',
-    visual: { shot: 'review', alt: 'The Review screen with Accept, Correct and Skip buttons next to a highlighted amount on a bill.' },
+    visual: { clip: 'review', alt: "The Review screen in Sniff: the amount due on a Brightline Energy bill is corrected from $123.64 to $112.40, the $1,249 receipt total is accepted, and an ID card's expiry date comes up next." },
     body: <>
       <p>Type <code>/review</code> and press <Keys k={['Enter']} />. Review lists the values Sniff is unsure of, each next to the part of the page it was read from. Choose:</p>
       <ul className="divide-y divide-border border-y border-border">

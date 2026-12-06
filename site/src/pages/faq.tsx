@@ -8,6 +8,16 @@ type QA = [string, ReactNode]
 
 const groups: { id: string; title: string; items: QA[] }[] = [
   {
+    id: 'different',
+    title: 'Sniff and other search',
+    items: [
+      ['How is this different from Windows search?', <>
+        <p>Windows search finds files by their name and, for some file types, by the words inside.</p>
+        <p>Sniff reads every page, scans and photos included. It knows what each personal document is (a passport, a bill, a receipt), finds details such as expiry dates and amounts, and answers questions with the page the answer came from. Unless you turn something on, everything stays on your computer.</p>
+      </>],
+    ],
+  },
+  {
     id: 'changes',
     title: 'New and changed files',
     items: [

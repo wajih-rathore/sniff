@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // the one main action per view: off-white on the dark page
-        default: "bg-primary text-primary-foreground shadow-[inset_0_-1px_0_rgb(0_0_0/.12)] hover:bg-white",
-        // the second action: dark pill with a hairline
-        secondary: "bg-secondary text-secondary-foreground shadow-raised hover:bg-[#242428] aria-expanded:bg-[#242428]",
+        // the one main action per view: near-black on the light page
+        default: "bg-primary text-primary-foreground hover:bg-primary/85",
+        // the second action: white pill with a hairline
+        secondary: "bg-secondary text-secondary-foreground shadow-raised hover:bg-muted aria-expanded:bg-muted",
         outline: "bg-transparent text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] hover:bg-muted aria-expanded:bg-muted",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20",
-        link: "rounded-sm px-0 text-foreground underline decoration-white/30 underline-offset-4 hover:decoration-foreground",
+        link: "rounded-sm px-0 text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground",
       },
       size: {
         default: "h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",

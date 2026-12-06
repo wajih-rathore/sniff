@@ -42,7 +42,7 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           // a hairline row: question in 17px medium, chevron turns on open; no height animation, the answer fades in
-          "group/accordion-trigger relative flex flex-1 items-start justify-between gap-6 rounded-sm py-5 text-left text-[17px] leading-snug font-medium text-foreground transition-colors duration-(--dur-fast) hover:text-white focus-visible:outline-offset-4 disabled:pointer-events-none disabled:text-faint **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:mt-0.5 **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-faint",
+          "group/accordion-trigger relative flex flex-1 items-start justify-between gap-6 rounded-sm py-5 text-left text-[17px] leading-snug font-medium text-foreground transition-colors duration-(--dur-fast) hover:**:data-[slot=accordion-trigger-icon]:text-foreground focus-visible:outline-offset-4 disabled:pointer-events-none disabled:text-faint **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:mt-0.5 **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-faint",
           className
         )}
         {...props}

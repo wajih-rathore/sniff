@@ -24,7 +24,7 @@ export function DownloadButton({ className }: { className?: string }) {
         </a>
       </Button>
       {os === 'mac' && (
-        <a href={files.macIntel.url} className="type-small text-muted-foreground underline decoration-white/25 underline-offset-4 hover:text-foreground">
+        <a href={files.macIntel.url} className="type-small text-muted-foreground underline decoration-foreground/25 underline-offset-4 hover:text-foreground">
           Intel Mac? Get this file instead ({files.macIntel.size}).
         </a>
       )}

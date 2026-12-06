@@ -1,8 +1,9 @@
 import { cn } from 'cn'
 
 /**
- * Sniff's mark: a hound's head in profile, nose raised as it sniffs. Off-white head, indigo ear and nose,
- * the eye cut in the page colour. Drawn on a 32 grid so it holds at 16 px. public/favicon.svg is the same drawing on a tile.
+ * Sniff's mark: a hound's head in profile, nose raised as it sniffs. The head in the text colour (near-black on the
+ * light page), indigo ear and nose, the eye cut in the page colour. Drawn on a 32 grid so it holds at 16 px.
+ * public/favicon.svg is the same drawing, off-white on a dark tile.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (

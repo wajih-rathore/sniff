@@ -1,11 +1,10 @@
 import { useRef, type ReactNode } from 'react'
-import { ArrowRight, Check, Cpu, HardDrive, Monitor, RefreshCw, Sigma, ClipboardCheck, Wifi, Settings, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, Cpu, HardDrive, Monitor, RefreshCw, ClipboardCheck, Wifi, Settings, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Keys } from '@/components/bits'
 import { mount } from '@/components/layout'
 import { DownloadButton, knownOS } from '@/components/download'
-import { Frame, shots } from '@/components/shot'
-import { SearchWindow } from '@/components/home/search-window'
+import { Clip, Frame, clips, shots } from '@/components/shot'
 import { page } from '@/links'
 import { files, version } from '@/release'
 import { Mark, ScrollTrigger, gsap, useMotion, useReveal, useTextReveal } from '@/motion'
@@ -18,10 +17,10 @@ function Hero() {
   return (
     <section aria-labelledby="hero-title" className="wrap pt-20 pb-20 sm:pt-28 sm:pb-28">
       <div ref={rest} className="mx-auto max-w-frame">
-        <h1 id="hero-title" ref={title} className="max-w-3xl type-display">Find any document by what is in it</h1>
+        <h1 id="hero-title" ref={title} className="max-w-3xl type-display">Find any document by what is in it, not its name</h1>
         <p data-reveal className="mt-6 max-w-column type-lead text-muted-foreground">
-          Including scans and photos. Ask “how much was my gas bill in March?” and get the number, with{' '}
-          <Mark>the page it came from</Mark>.
+          Type “passport” and your passport comes up, even when it is a phone photo called IMG_2231.jpg in a backup folder.
+          No digging through folders. Ask a question and get the answer with <Mark>the page it came from</Mark>.
         </p>
         <div data-reveal className="mt-10 flex flex-wrap items-start gap-3">
           <DownloadButton />
@@ -33,7 +32,7 @@ function Hero() {
         </div>
         <p data-reveal className="mt-5 type-small text-faint">Version {version}. Free. Works on Windows, Mac and Linux.</p>
         <div data-reveal className="mt-14 sm:mt-16">
-          <SearchWindow />
+          <Clip clip={clips.open} alt="Typing passport in Sniff: Alex Morgan, passport comes first; Space shows its page, a phone photo named IMG_2231.jpg, and Enter opens it." />
         </div>
       </div>
     </section>
@@ -61,38 +60,47 @@ function Block({ id, title, lead, children, className }: { id: string; title: st
 
 const features: { title: string; text: ReactNode; frame?: ReactNode }[] = [
   {
-    title: 'Search inside scans and photos',
+    title: 'Work files too, however deep the folder',
     text: (
       <>
-        <p>Type a word and Sniff shows the files that contain it, including scanned pages and phone photos.</p>
-        <p>Press <Keys k={['Space']} /> to see the page before you open the file.</p>
+        <p>Sniff reads any PDF, Word, PowerPoint or text file, so reports, contracts and slides are found the same way. Type “find the Q2 report from last year” and the 2025 report comes first, above this year's. “The signed Acme NDA” works too.</p>
+        <p>Work files are found by their name and the words inside them. Sorting, details and Review are only for personal papers, such as bills, IDs and receipts.</p>
       </>
     ),
+    frame: <Clip clip={clips.find} alt="Typing find the Q2 report from last year in Sniff: Q2 2025 sales report.pdf comes first, above the 2026 report; Space shows its first page and Enter opens it." />,
+  },
+  {
+    title: 'Search by what is inside',
+    text: (
+      <>
+        <p>Type a word and Sniff shows every file that contains it, scanned pages and phone photos included. Type “laptop” and you get the receipt, the warranty card and the insurance policy.</p>
+        <p>Press <Keys k={['Space']} /> to see the page, and <Keys k={['Enter']} /> to open the file.</p>
+        <p><a href={`${page.faq}#different`}>How is this different from Windows search?</a></p>
+      </>
+    ),
+    frame: <Clip clip={clips.search} alt="Typing laptop in Sniff: the Northwind Electronics receipt, the Northwind warranty card and the Harbor Insurance policy come up, and Space shows where each one mentions the laptop." />,
   },
   {
     title: 'Answers worked out by code, with the page',
     text: (
       <>
-        <p>Press <Keys k={['Tab']} /> and ask a question like “how much was my gas bill?” Totals, dates and counts are calculated by code from your documents, not guessed.</p>
-        <p>Each answer shows the file and page it came from. If two copies disagree, Sniff shows both and does not choose for you.</p>
+        <p>Press <Keys k={['Tab']} /> and ask a question like “how much did I spend on electricity this year?” Totals, dates and counts are calculated by code from your documents, not guessed.</p>
+        <p>Each answer shows the files and pages it came from. If two copies of a bill disagree, Sniff shows both and you choose.</p>
       </>
     ),
-    frame: (
-      <Frame shot={shots.answer} tone="indigo" label={<><Sigma aria-hidden="true" />Answer</>}
-        alt="An answer in Sniff: asked when does my ID card expire, it shows 12 Feb 2027 and the ID card it came from, page 1." />
-    ),
+    frame: <Clip clip={clips.total} alt="Asking how much did I spend on electricity this year in Sniff: two copies of the November bill disagree, so it shows $1,297.30 or $1,306.30; after picking the right value, the total is $1,297.30 from 12 documents." />,
   },
   {
     title: 'Details to check, and expiry reminders',
     text: (
       <>
-        <p>Sniff pulls out dates, amounts and ID numbers. Review shows each one next to the part of the page it was read from, and you choose Accept, Correct or Skip.</p>
+        <p>From bills, receipts, IDs and other personal papers, Sniff pulls out dates, amounts and ID numbers. Review shows each one next to the part of the page it was read from, and you choose Accept, Correct or Skip.</p>
         <p>Sniff also reminds you a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.</p>
       </>
     ),
     frame: (
       <Frame shot={shots.review} tone="sand" label={<><ClipboardCheck aria-hidden="true" />Review</>}
-        alt="The Review screen: a bill page on the left with the amount highlighted, and on the right the amount with the buttons Accept, Correct and Skip." />
+        alt="The Review screen: a Brightline Energy bill for Nov 2026 on the left with $123.64 highlighted, and on the right the amount due with the buttons Accept, Correct and Skip." />
     ),
   },
 ]
@@ -119,7 +127,7 @@ function Features() {
   })
   return (
     <Block id="what" title="What it does"
-      lead="Sniff reads the documents already on your computer: bills, receipts, ID cards, certificates, letters, scans and phone photos.">
+      lead="Sniff reads the documents already on your computer: bills, receipts, passports, ID cards, certificates, scans and phone photos, and work files like reports, contracts and slides.">
       <ol ref={list} className="relative mt-16">
         <span aria-hidden="true" className="absolute top-0 bottom-0 left-3.5 hidden w-px bg-border sm:block" />
         <span aria-hidden="true" data-fill className="absolute top-0 bottom-0 left-3.5 hidden w-px origin-top scale-y-0 bg-brand sm:block" />
@@ -143,7 +151,7 @@ function Features() {
 
 const steps = [
   { title: 'Read', text: 'Sniff reads PDFs, Word and PowerPoint files and text files page by page. Scans and photos are read with text recognition.' },
-  { title: 'Sort', text: 'It works out what each document is, such as a bill, a receipt or an ID card.' },
+  { title: 'Sort', text: 'It works out what each personal document is, such as a bill, a receipt or an ID card. Other files are found by their name and text.' },
   { title: 'Find the details', text: 'It reads dates, amounts and expiry dates next to their printed labels, and checks each value against the page.' },
   { title: 'Answer', text: 'Totals, dates and counts are worked out by code. Other questions get the best matching passages.' },
 ]

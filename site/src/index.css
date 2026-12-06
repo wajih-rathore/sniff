@@ -6,40 +6,40 @@
 
 /*
   Sniff site tokens. The rules for using them are in site/DESIGN.md.
-  Dark page, one neutral ramp, light screenshots as the only bright thing.
+  Off-white page, near-black text, one neutral ramp; the coloured screenshot backdrops are the only colour.
 */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* neutral ramp, a touch cool */
-  --background: #0b0b0c;          /* page */
-  --card: #131315;                /* raised surface: panels, tables, code */
-  --popover: #161618;             /* sheet, menus */
-  --muted: #1c1c1f;               /* subtle fill: kbd, hover, inline code */
-  --secondary: #1c1c1f;           /* dark button */
-  --accent: #202024;              /* hover fill in menus (shadcn meaning, not the brand) */
+  /* neutral ramp, a touch warm, like paper */
+  --background: #f7f7f5;          /* page */
+  --card: #ffffff;                /* raised surface: panels, tables, code */
+  --popover: #ffffff;             /* sheet, menus */
+  --muted: #ededea;               /* subtle fill: kbd, hover, inline code */
+  --secondary: #ffffff;           /* the second button: white pill with a hairline */
+  --accent: #ededea;              /* hover fill in menus (shadcn meaning, not the brand) */
 
-  --foreground: #f2f2f3;          /* text, primary */
-  --muted-foreground: #a6a6ad;    /* text, secondary: leads, body on dark */
-  --faint: #84848c;               /* text, muted: meta, captions (5:1 on page) */
+  --foreground: #111113;          /* text, primary (17:1 on page) */
+  --muted-foreground: #52525a;    /* text, secondary: leads, body (7.4:1) */
+  --faint: #686870;               /* text, muted: meta, captions (5.1:1 on page, 4.7:1 on muted) */
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --secondary-foreground: var(--foreground);
   --accent-foreground: var(--foreground);
 
-  --primary: #f2f2f3;             /* the off-white main button */
-  --primary-foreground: #0b0b0c;
+  --primary: #111113;             /* the near-black main button */
+  --primary-foreground: #f7f7f5;
 
-  --border: rgb(255 255 255 / .09);
-  --border-strong: rgb(255 255 255 / .16);
-  --input: rgb(255 255 255 / .16);
-  --ring: #a5b4fc;
+  --border: rgb(17 17 19 / .1);
+  --border-strong: rgb(17 17 19 / .18);
+  --input: rgb(17 17 19 / .18);
+  --ring: #4f46e5;
 
-  --brand: #a5b4fc;               /* Sniff indigo, light enough for text and focus on dark */
-  --brand-strong: #4f46e5;        /* Sniff indigo as a fill, white text on it */
-  --mark: #f5c84c;                /* the highlighter: the signature, once per page */
-  --destructive: #f87171;
+  --brand: #4338ca;               /* Sniff indigo as text, icon and line on the light page (7:1) */
+  --brand-strong: #4f46e5;        /* Sniff indigo as a fill (white text on it) and in the logo */
+  --mark: #f8c630;                /* the highlighter: the signature, once per page */
+  --destructive: #dc2626;
 
   /* backdrops behind screenshots (components/shot.tsx Frame). One hue each, light to deep. */
   --tone-blue: linear-gradient(160deg, #dfe7fc 0%, #b8c8f2 100%);
@@ -100,9 +100,9 @@
   --container-frame: 60rem;   /* 960: screenshot frames */
   --container-page: 72rem;    /* 1152: header, footer, wide grids */
 
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(255 255 255 / .08);
-  --shadow-window: 0 0 0 1px rgb(0 0 0 / .12), 0 8px 16px -8px rgb(0 0 0 / .25), 0 32px 64px -24px rgb(0 0 0 / .45);
-  --shadow-pop: 0 0 0 1px rgb(255 255 255 / .08), 0 24px 48px -16px rgb(0 0 0 / .7);
+  --shadow-raised: 0 0 0 1px rgb(17 17 19 / .08), 0 1px 2px rgb(17 17 19 / .04);
+  --shadow-window: 0 0 0 1px rgb(17 17 19 / .1), 0 8px 16px -8px rgb(17 17 19 / .18), 0 32px 64px -24px rgb(17 17 19 / .3);
+  --shadow-pop: 0 0 0 1px rgb(17 17 19 / .08), 0 24px 48px -16px rgb(17 17 19 / .2);
 }
 
 /* Type scale. Use these, never text-[..px]. Colour is separate (text-foreground / -muted-foreground / -faint). */
@@ -171,7 +171,7 @@
     @apply bg-background text-foreground;
   }
   ::selection {
-    background: rgb(165 180 252 / .32);
+    background: rgb(79 70 229 / .16);
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -193,7 +193,7 @@
   .content a:not([data-slot]):not(.plain) {
     color: var(--foreground);
     text-decoration-line: underline;
-    text-decoration-color: rgb(255 255 255 / .3);
+    text-decoration-color: rgb(17 17 19 / .3);
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
     transition: text-decoration-color var(--dur-fast) var(--ease-out);

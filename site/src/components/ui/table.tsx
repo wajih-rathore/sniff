@@ -55,7 +55,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       className={cn(
         // hairline rows, no stripes; a faint hover so the eye can follow a row
-        "border-b border-border transition-colors duration-(--dur-fast) hover:bg-white/[.025] data-[state=selected]:bg-muted",
+        "border-b border-border transition-colors duration-(--dur-fast) hover:bg-foreground/[.025] data-[state=selected]:bg-muted",
         className
       )}
       {...props}
