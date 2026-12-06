@@ -202,7 +202,7 @@ function aiPreview(o: { file_id: string | null; question: string | null }): AiPr
 }
 
 let watched = ['D:\\Documents\\Bills', 'D:\\Scans']
-const counts: WatchInfo['counts'] = { 'D:\\Documents\\Bills': { files: 11, errors: 0, waiting: 0 }, 'D:\\Scans': { files: 4, errors: 0, waiting: 0 } }
+const counts: WatchInfo['counts'] = { 'D:\\Documents\\Bills': { files: 11, errors: 0, waiting: 0, looked: true }, 'D:\\Scans': { files: 4, errors: 0, waiting: 0, looked: true } }
 
 export async function mock(method: string, path: string, body?: unknown): Promise<unknown> {
   const url = new URL(path, 'http://x')
@@ -232,10 +232,11 @@ export async function mock(method: string, path: string, body?: unknown): Promis
   if (p === '/index/status') return delay({ queued: 0, running: false }, 50)
   if (p === '/model') return delay({ ready: !loading, starting: loading }, 50)
   if (p === '/model/warm') return delay({ warming: false }, 20)
-  if (p === '/folders/suggest') return delay([{ name: 'Documents', path: 'C:\\Users\\Ali Khan\\Documents' }, { name: 'Downloads', path: 'C:\\Users\\Ali Khan\\Downloads' }], 50)
+  if (p === '/folders/suggest') return delay([{ name: 'Documents', path: 'C:\\Users\\Ali Khan\\Documents', files: 120, seconds: 300 }, { name: 'Downloads', path: 'C:\\Users\\Ali Khan\\Downloads', files: 45, seconds: 90 }]
+    .filter((f) => !watched.includes(f.path)), 50) // as the back end: folders already added are not suggested
   if (p === '/watch') {
     const folder = (body as { folder?: string } | undefined)?.folder ?? ''
-    if (method === 'POST' && !watched.includes(folder)) { watched = [...watched, folder]; counts![folder] = { files: 0, errors: 0, waiting: 0 } }
+    if (method === 'POST' && !watched.includes(folder)) { watched = [...watched, folder]; counts![folder] = { files: 0, errors: 0, waiting: 0, looked: false } }
     if (method === 'DELETE') watched = watched.filter((f) => f !== folder)
     return delay({ folders: watched, last: null, error: null, counts, removed: method === 'DELETE' ? counts![folder]?.files ?? 0 : 0 } satisfies WatchInfo & { removed: number }, 80)
   }

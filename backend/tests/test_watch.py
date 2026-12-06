@@ -237,3 +237,11 @@ def test_a_change_no_event_reported_is_found_by_the_periodic_check(conn, tmp_pat
         assert wait_for(lambda: any(p.endswith("note.txt") for p in rows(conn)))
     finally:
         w.stop()
+
+
+def test_a_folder_is_marked_looked_at_once_scanned(conn, tmp_path, watcher):
+    # "0 files" means waiting before the first scan and an empty folder after it: the folder list says which
+    (tmp_path / "empty").mkdir()
+    assert str((tmp_path / "empty").resolve()) not in watcher.looked
+    watcher.add(tmp_path / "empty")
+    assert wait_for(lambda: str((tmp_path / "empty").resolve()) in watcher.looked)

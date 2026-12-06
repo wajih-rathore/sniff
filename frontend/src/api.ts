@@ -88,7 +88,7 @@ export type WatchInfo = {
   folders: string[]
   last: { folder: string; at: string; indexed: number; unchanged: number; renamed: number; removed: number; errors: number } | null
   error: string | null
-  counts?: Record<string, { files: number; errors: number; waiting: number }> // per folder; waiting: facts not read yet
+  counts?: Record<string, { files: number; errors: number; waiting: number; looked: boolean }> // per folder; waiting: facts not read yet; looked: scanned since start
 }
 export type McpSettings = {
   enabled: boolean

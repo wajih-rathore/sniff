@@ -58,6 +58,7 @@ class Watcher:
         self.observer = None
         self.stopping = threading.Event()
         self.thread = None
+        self.looked: set[str] = set()  # folders scanned since start: before that, "0 files" means waiting, not empty
 
     def start(self) -> None:
         if self.observer:
@@ -181,6 +182,7 @@ class Watcher:
         try:
             self.status["watch_last"] = {"folder": folder, "at": datetime.now().isoformat(timespec="seconds"),
                                          **scan.scan(conn, folder, ai=self.ai, status=self.status)}
+            self.looked.add(folder)
         except Exception as e:
             self.status.update(running=False, watch_error=f"{type(e).__name__}: {e}"[:300])
         finally:

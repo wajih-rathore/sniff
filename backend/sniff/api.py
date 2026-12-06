@@ -177,7 +177,8 @@ def suggest_folders():
 
 @app.get("/watch")
 def watch_list():
-    """counts: per folder, its documents, those still waiting for their facts, and those that could not be read."""
+    """counts: per folder, its documents, those still waiting for their facts, those that could not be read, and
+    looked: whether it was scanned since Sniff started (a folder waiting behind another one also has 0 files)."""
     conn = db.connect()
     try:
         counts = {}
@@ -186,7 +187,7 @@ def watch_list():
             r = conn.execute("SELECT count(*) AS files, coalesce(sum(status='error'), 0) AS errors, "
                              "coalesce(sum(id IN (SELECT file_id FROM queue)), 0) AS waiting "
                              "FROM files WHERE copy_of IS NULL AND substr(path, 1, ?)=?", (len(prefix), prefix)).fetchone()
-            counts[f] = dict(r)
+            counts[f] = dict(r) | {"looked": f in WATCHER.looked}
     finally:
         conn.close()
     return {"folders": WATCHER.folders(), "last": STATUS.get("watch_last"), "error": STATUS.get("watch_error"), "counts": counts}

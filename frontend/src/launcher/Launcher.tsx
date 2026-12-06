@@ -459,7 +459,8 @@ export default function Launcher() {
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
     if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">{ix.paused ? 'Paused at' : 'Reading'} {ix.done ?? 0} of {ix.total ?? 0}</St>
-    return !c || misses || err ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
+    return !c || misses || err ? null : !c.files ? <St kind="dim">{c.looked ? 'No files Sniff can read' : 'Waiting its turn'}</St>
+      : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
@@ -597,7 +598,17 @@ export default function Launcher() {
     { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
   ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'localsetup' ? localSetupRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
-  const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Added ${f}`, Check, 'add this folder')
+  // The add screen stays open while suggestions remain, so several folders take one step each; then the new folder is selected
+  const addFolder = (f: string) => api.watch(f).then((w) => {
+    const added = w.folders.find((x) => !watch?.folders.includes(x))
+    setWatch(w); setQ('')
+    say(added ? `Added ${added.split(/[\\/]/).filter(Boolean).pop()}. Sniff reads it now` : 'That folder is already in Sniff', Check)
+    api.suggestFolders().then((s) => {
+      setSuggest(s)
+      if (!s.length || !added) { setAdding(false); setSel(1 + w.folders.indexOf(added ?? w.folders.find((x) => x.toLowerCase().startsWith(f.toLowerCase().replace(/[\\/]+$/, ''))) ?? '')) }
+      else setSel(0)
+    }, () => setAdding(false))
+  }, fail('add this folder'))
   const browseRow: SRow[] = inDesktop ? [{ id: 'browse', icon: FolderSearch, t: 'Browse…', m: 'Pick any folder on this computer or a USB drive', act: 'Browse',
     ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => { native.pickFolder().then((f) => { if (f) addFolder(f) }, fail('open the folder picker')) } }] : []
   const suggestRows = (): SRow[] => query ? [] : [...browseRow, ...suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
