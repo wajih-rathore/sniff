@@ -18,7 +18,7 @@ from .. import config, db
 from ..ai import classify, embed, extract, typer
 from ..schemas import FACT_MODELS
 from ..titles import type_name
-from . import readers
+from . import ocr, readers
 
 
 def sha256(path: Path) -> str:
@@ -89,8 +89,11 @@ def _scan(conn, folder, ai, status) -> dict:
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
     status.update(running=True, done=0, total=len(todo), current=None, errors=0)
     locked, left = [], Counter(slow.values())
+    pictures = iter([p for p in todo if p.suffix.lower() in readers.IMAGES] if ocr.cloud_on() else [])
     for p in todo:
         RESUMED.wait()  # paused: the file in hand is finished, the next one waits
+        while readers.ahead() < readers.AHEAD and (q := next(pictures, None)):  # a few at a time: none while paused
+            readers.read_ahead(q)
         status.update(current=str(p), seconds_left=_seconds_left(left, TOOK))
         left[slow[p]] -= 1
         try:
@@ -102,6 +105,7 @@ def _scan(conn, folder, ai, status) -> dict:
             counts["errors"] += 1
             status["errors"] += 1
             status["done"] += 1
+            readers.drop(p)
             continue
         if r and r["status"] == "indexed" and r["sha256"] == h:  # touched, content unchanged
             conn.execute("UPDATE files SET size=?, mtime=? WHERE id=?", (st.st_size, st.st_mtime, r["id"]))
@@ -133,6 +137,7 @@ def _scan(conn, folder, ai, status) -> dict:
         conn.commit()
         QUEUED.set()  # after the commit, so the worker's own connection sees the new queue row
         status["done"] += 1
+        readers.drop(p)
 
     for r in gone.values():
         db.release(conn, r["id"])  # a copy elsewhere keeps the document alive

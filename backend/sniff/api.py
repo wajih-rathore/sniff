@@ -99,6 +99,7 @@ class AiSettingsReq(BaseModel):
     model: str = ""
     allow: list[str] = []
     key: str | None = None  # write-only: None keeps the saved key, "" removes it; never returned
+    read_images: bool = False  # scans and photos are read by the provider (ai.vision), not this laptop
 
 
 class AskReq(BaseModel):
@@ -694,7 +695,7 @@ def ai_get(conn=Depends(get_conn)):
 @app.put("/ai/settings")
 def ai_put(req: AiSettingsReq, conn=Depends(get_conn)):
     try:
-        return ai_settings.payload(ai_settings.save(conn, req.provider, req.base_url, req.model, req.allow, req.key))
+        return ai_settings.payload(ai_settings.save(conn, req.provider, req.base_url, req.model, req.allow, req.key, req.read_images))
     except ValueError as e:
         raise HTTPException(422, str(e))
 

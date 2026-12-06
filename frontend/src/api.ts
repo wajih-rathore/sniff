@@ -110,8 +110,9 @@ export type AiSettings = {
   local_available: boolean // this laptop's model file is downloaded and its llama-server program is there
   local_problem: string | null // which of the two is missing, in words; null when This laptop can run
   default_model: string
+  read_images: boolean // scans and photos are read by the provider, not this laptop; asked again for another provider
 }
-export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow'> & { key?: string } // key: "" removes it
+export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow' | 'read_images'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
 export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean }

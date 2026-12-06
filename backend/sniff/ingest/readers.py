@@ -1,11 +1,44 @@
 """Turn a file into (page number, text) pairs. Pages with no text layer go through OCR.
 The readers are imported when a file of their kind is read, not at start: an idle back end does not hold them."""
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from . import ocr
 
 MIN_TEXT = 20  # fewer characters than this on a PDF page means it is a scan
 IMAGES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
+AHEAD = 4  # pictures the AI provider reads at once (Settings > AI > Read scans and photos)
+_ahead: dict[str, Future] = {}
+_pool: ThreadPoolExecutor | None = None
+
+
+def read_ahead(path: Path) -> None:
+    """Start reading a picture with the AI provider now, on its own thread: the provider reads several at once, so the
+    scan finds it done when it gets there. Only the scan's thread calls this, ahead() and drop()."""
+    global _pool
+    _pool = _pool or ThreadPoolExecutor(AHEAD, thread_name_prefix="cloud-read")
+    _ahead[str(path)] = _pool.submit(_by_cloud, path)
+
+
+def ahead() -> int:
+    return len(_ahead)
+
+
+def drop(path: Path) -> None:
+    """Forget a read started for a file the scan did not read after all (unchanged, renamed or gone)."""
+    if f := _ahead.pop(str(path), None):
+        f.cancel()
+
+
+def _by_cloud(path: Path):
+    """read_layout of a picture by the provider; None when it cannot read it now, and the scan reads it here as usual.
+    A picture without text is never sent. shortcut: a file changed between this read and the scan's keeps this text
+    until its next change; rare, as the scan is at most AHEAD files behind."""
+    data = path.read_bytes()
+    if not ocr.has_text(data):
+        return [(1, "")], {1: []}
+    text = ocr.cloud(data)
+    return None if text is None else ([(1, text)], {1: []})
 
 
 def read(path: Path) -> list[tuple[int, str]]:
@@ -18,6 +51,12 @@ def read_layout(path: Path) -> tuple[list[tuple[int, str]], dict[int, list[tuple
     if ext == ".pdf":
         return _pdf(path)
     if ext in IMAGES:
+        if f := _ahead.pop(str(path), None):
+            try:
+                if (done := f.result()) is not None:
+                    return done
+            except OSError:
+                pass  # read below, where a locked or missing file is reported as usual
         data = path.read_bytes()
         if not ocr.has_text(data):  # a photo without text, the same rows as a full read that finds none
             return [(1, "")], {1: []}

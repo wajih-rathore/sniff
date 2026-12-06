@@ -76,6 +76,7 @@ Nothing, unless you turn one of these on:
 | Feature | What is sent, and to whom |
 |---|---|
 | A cloud AI provider (Settings > AI) | The small pieces described above, to the provider you chose |
+| Read scans and photos (Settings > AI, off unless you turn it on and confirm) | Every scan and photo that has text, ID cards included (Sniff cannot tell what a picture shows before it is read), to the provider you chose, which reads several at once. Pictures without text stay on your computer. If the provider cannot be reached, your computer reads them |
 | Google Calendar reminders | Only when you click "Add to Google Calendar" on a date: the event title, the date and the file name, to Google. Not the document text. Without Google, Sniff can save a reminder as a calendar file instead |
 | First start | Sniff downloads two model files: the search model from the Ollama registry (registry.ollama.ai) and the reader for scans and photos from ModelScope (www.modelscope.cn), 54 MB in total. No documents are sent |
 | Agent access (MCP) | Only if you add Sniff to an agent such as Claude Code: the snippets and facts it asks for, for the types you allow, to that agent and its model. Every call is logged |

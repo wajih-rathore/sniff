@@ -157,7 +157,7 @@ const mcpLog: McpLogEntry[] = [
 ]
 
 // AI settings, as GET/PUT /ai/settings keeps them: off until a provider is picked. Only whether a key is saved is kept.
-let ai: AiSettings = { provider: 'off', base_url: '', model: '', allow: [], key_saved: false, local_available: false, local_problem: "This laptop's model is not downloaded.", default_model: '',
+let ai: AiSettings = { provider: 'off', base_url: '', model: '', allow: [], read_images: false, key_saved: false, local_available: false, local_problem: "This laptop's model is not downloaded.", default_model: '',
   hidden: ['id_card', 'passport', 'transcript', 'bank_statement', 'offer_letter', 'other'] }
 const keys: Record<string, boolean> = {}
 // This laptop's model (GET /ai/local): not downloaded at first; after POST /ai/local/download the mock fetches it in 4 s,
@@ -255,7 +255,8 @@ export async function mock(method: string, path: string, body?: unknown): Promis
       if (rest.provider === 'local' && !localModel().ready) throw new Error("This laptop's model is not downloaded.")
       if (key !== undefined) keys[rest.provider] = !!key.trim()
       if (ai.base_url && origin(ai.base_url) !== origin(rest.base_url) && !(key !== undefined && rest.provider === 'openai')) keys.openai = false // the key was for the old server
-      ai = { ...ai, ...rest }
+      const same = rest.provider === ai.provider && origin(rest.base_url) === origin(ai.base_url) // as ai_settings.save: asked again for another provider
+      ai = { ...ai, ...rest, read_images: !!rest.read_images && same && ['anthropic', 'openai'].includes(rest.provider) }
     }
     return delay({ ...ai, key_saved: !!keys[ai.provider], default_model: ai.provider === 'anthropic' ? 'claude-haiku-5-5' : ai.provider === 'local' ? 'qwen3-1.7b' : '' }, 80)
   }

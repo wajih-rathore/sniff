@@ -29,7 +29,7 @@ THIS_LAPTOP = ("localhost", "127.0.0.1", "::1")  # plain http:// is allowed only
 
 def load(conn: sqlite3.Connection) -> dict:
     row = conn.execute("SELECT value FROM settings WHERE key='ai'").fetchone()
-    s = {"provider": "off", "base_url": "", "model": "", "allow": []} | (json.loads(row["value"]) if row else {})
+    s = {"provider": "off", "base_url": "", "model": "", "allow": [], "read_images": False} | (json.loads(row["value"]) if row else {})
     if env := os.environ.get("SNIFF_AI"):
         s["provider"] = env
     return s
@@ -66,7 +66,7 @@ def key(provider: str) -> str | None:
 
 
 def save(conn: sqlite3.Connection, provider: str, base_url: str = "", model: str = "", allow: list[str] | None = None,
-         new_key: str | None = None) -> dict:
+         new_key: str | None = None, read_images: bool = False) -> dict:
     """Validate and store. new_key: None keeps the saved key, "" removes it. The OpenAI-compatible key is removed when
     the base URL moves to another server (scheme, host or port), unless a new key comes with it. Raises ValueError with
     a plain reason."""
@@ -84,7 +84,10 @@ def save(conn: sqlite3.Connection, provider: str, base_url: str = "", model: str
     if provider == "local" and (why := server.missing()):
         raise ValueError(why)
     keys = {provider: new_key.strip()} if new_key is not None and provider in ("anthropic", "openai") else {}
-    old = urlsplit(load(conn)["base_url"])
+    before = load(conn)
+    old = urlsplit(before["base_url"])
+    # sending every scan and photo was agreed for one provider; another one is asked again
+    read_images = read_images and provider in ("anthropic", "openai") and provider == before["provider"] and (url.scheme, url.netloc) == (old.scheme, old.netloc)
     if old.netloc and (old.scheme, old.netloc) != (url.scheme, url.netloc) and "openai" not in keys:
         keys["openai"] = ""  # the saved key was for the old server: never send it to another one
     for p, k in keys.items():
@@ -100,7 +103,7 @@ def save(conn: sqlite3.Connection, provider: str, base_url: str = "", model: str
             pass
         raise ValueError("The system's password store is not available, so the key was not saved.")  # outside the except: nothing chained
     conn.execute("INSERT INTO settings(key, value) VALUES ('ai', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                 (json.dumps({"provider": provider, "base_url": base_url, "model": model, "allow": allow}),))
+                 (json.dumps({"provider": provider, "base_url": base_url, "model": model, "allow": allow, "read_images": read_images}),))
     conn.commit()
     return load(conn)
 

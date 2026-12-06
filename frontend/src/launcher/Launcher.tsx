@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Ban, Bell, Bot, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCheck, Copy, Download, ExternalLink, Eye, Files, Folder, FolderOpen, History,
-  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, FolderSearch, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
+  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, FolderSearch, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, ScanText, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import {
   api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type IndexStatus, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
@@ -172,6 +172,7 @@ export default function Launcher() {
   const [google, setGoogle] = useState(false) // Google Calendar connected
   const [confirm, setConfirm] = useState<{ p: ReminderPreview; f: Fact } | null>(null) // what Google would receive, shown before sending
   const [rm, setRm] = useState<{ folder: string; files: number } | null>(null) // a folder to remove, shown before removing
+  const [cloudAsk, setCloudAsk] = useState(false) // turning on Read scans and photos: what it sends, shown before it does
 
   const input = useRef<HTMLInputElement>(null)
   const pInput = useRef<HTMLInputElement>(null)
@@ -464,7 +465,7 @@ export default function Launcher() {
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
   const remote = ai?.provider === 'anthropic' || ai?.provider === 'openai'
   const saveAi = (patch: Partial<AiSave>, done?: string) => !ai ? Promise.resolve(false)
-    : api.saveAi({ provider: ai.provider, base_url: ai.base_url, model: ai.model, allow: ai.allow, ...patch })
+    : api.saveAi({ provider: ai.provider, base_url: ai.base_url, model: ai.model, allow: ai.allow, read_images: ai.read_images, ...patch })
       .then((s) => {
         setAi(s); testSeq.current++; setAiTest(null)
         if (done) say(ai.key_saved && !s.key_saved && !('key' in patch) ? `${done}. The key was for the old server, so it was removed` : done)
@@ -527,13 +528,16 @@ export default function Launcher() {
       m: aiTest === 'busy' ? 'Testing…' : aiTest ? aiTest.error : 'Not tested yet',
       right: aiTest && aiTest !== 'busy' ? (aiTest.ok ? <St kind="ok">Works</St> : <St kind="warn">Failed</St>) : undefined,
       act: 'Test', run: runTest, ctx: 'Asks for one token. Nothing from your files is sent' }] : []),
+    ...(remote ? [{ id: 'readimages', icon: ScanText, t: 'Read scans and photos', m: ai.read_images ? `By ${aiName(ai)}: faster, and every picture with text is sent` : 'On this laptop',
+      on: ai.read_images, toggle: () => (ai.read_images ? saveAi({ read_images: false }, 'Scans and photos are read on this laptop again') : (setCloudAsk(true), setPanel(true), setPSel(0))),
+      ctx: 'The provider reads several at once: much faster on a slow laptop. Pictures without text are never sent' }] : []),
     { id: 'aipreview', icon: Eye, t: 'Preview what is sent', m: ai.provider === 'local' ? 'Nothing leaves this laptop' : 'For a question or a document',
       chev: true, act: 'Open', run: openAiPreview, ctx: 'Shows exactly what would be sent, before anything is' },
     ...(lm && !lm.ready ? [localRow(lm), ...(lm.error ? [{ id: 'localerr', icon: TriangleAlert, t: lm.error, pl: true }] : [])] : []), // the error in full
     ...(remote ? ai.hidden.map((t, i): SRow => {
       const on = ai.allow.includes(t)
       return { id: `h${t}`, head: i ? undefined : 'Sent only if you allow it', tile: <Tile type={t} size="xs" />, t: t === 'other' ? 'Unsorted files' : label(typeName(t, 2)),
-        m: on ? 'Sent, ID numbers masked' : 'Never sent', on, toggle: () => saveAi({ allow: on ? ai.allow.filter((x) => x !== t) : [...ai.allow, t] }),
+        m: on ? 'Sent, ID numbers masked' : ai.read_images ? 'Scans and photos are sent to be read' : 'Never sent', on, toggle: () => saveAi({ allow: on ? ai.allow.filter((x) => x !== t) : [...ai.allow, t] }),
         ctx: 'Other types send only the lines near a missing field, with ID numbers masked' }
     }) : []),
   ]
@@ -648,9 +652,13 @@ export default function Launcher() {
     { icon: ListX, name: 'Remove from Sniff', keys: ['Enter'], run: () => api.unwatch(rm.folder).then((w) => { setWatch(w); say(`Removed ${plural(w.removed, 'document', 'documents')} from Sniff`) }, fail('remove the folder')) },
     { icon: X, name: 'Cancel', keys: ['Esc'], run: () => {} },
   ] : []
-  const pActs = confirm ? sendActs : rm ? rmActs : acts
-  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null); setRm(null) }
-  const closePanel = () => { setPanel(false); setConfirm(null); setRm(null); input.current?.focus() }
+  const cloudActs: PAct[] = cloudAsk && ai ? [
+    { icon: ScanText, name: `Read them with ${aiName(ai)}`, keys: ['Enter'], run: () => saveAi({ read_images: true }, `${aiName(ai)} now reads scans and photos`) },
+    { icon: X, name: 'Keep reading on this laptop', keys: ['Esc'], run: () => {} },
+  ] : []
+  const pActs = confirm ? sendActs : rm ? rmActs : cloudAsk ? cloudActs : acts
+  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null); setRm(null); setCloudAsk(false) }
+  const closePanel = () => { setPanel(false); setConfirm(null); setRm(null); setCloudAsk(false); input.current?.focus() }
   const runAct = (a?: PAct) => { if (!a) return; closePanel(); a.run() }
 
   /* ---------- layout after every render: fit the window, keep the selection in view, place the panel ---------- */
@@ -1063,7 +1071,8 @@ export default function Launcher() {
                 </div>
               ))}
               {!pActs.length && <div className="p-none">No actions match</div>}
-              {!confirm && !rm && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
+              {cloudAsk && ai && <p className="p-info">Every scan and photo with text goes to <b>{aiName(ai)}</b> to be read, <b>ID cards, passports and bank statements included</b>: Sniff cannot tell what a picture is before it is read. Pictures without text stay here. If {aiName(ai)} cannot be reached, this laptop reads them.</p>}
+              {!confirm && !rm && !cloudAsk && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
             </div>
           )}
           <div className="sr" aria-live="polite">{live}</div>

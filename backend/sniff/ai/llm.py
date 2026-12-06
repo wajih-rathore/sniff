@@ -6,6 +6,7 @@ chat_stream and chat_json and never see which provider answers. The saved settin
 - openai: any OpenAI-compatible endpoint; anthropic: Claude through the official SDK
 For the last two, ID numbers are masked in everything sent (outgoing), requests time out after TIMEOUT seconds,
 and any failure becomes Unavailable with a plain reason, never the SDK's text: an error can quote part of the key."""
+import base64
 import hashlib
 import json
 import re
@@ -28,6 +29,9 @@ TIMEOUT = 30.0
 LOCAL_TIMEOUT = 60.0  # this laptop's model answers slowly, but a minute of silence means it is stuck: no retries, say so
 WHOLE_REPLY = 180.0  # this laptop, a call that is not streamed (reading facts, the question router)
 GROQ_LIMIT = "Groq's free limit is used up for now. Try again in a minute."
+# Groq's model that reads pictures (console.groq.com/docs/vision, 6 Dec 2026: each picture counts as 2,048 tokens);
+# the text model Sniff's Groq preset uses cannot. Other OpenAI-compatible servers read with the model set in Settings
+GROQ_VISION = "qwen/qwen3.8-27b"
 
 
 class Unavailable(Exception):
@@ -75,6 +79,12 @@ class OpenAICompatible:
         r = self.client.chat.completions.create(model=self.model, messages=messages, **fmt)
         return r.choices[0].message.content or "", _tokens(r.usage, "prompt_tokens", "completion_tokens")
 
+    def read_image(self, jpeg: bytes) -> tuple[str, tuple | None]:
+        url = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()
+        r = self.client.chat.completions.create(model=GROQ_VISION if self.groq else self.model, messages=[{"role": "user", "content": [
+            {"type": "text", "text": READ_IMAGE}, {"type": "image_url", "image_url": {"url": url}}]}])
+        return r.choices[0].message.content or "", _tokens(r.usage, "prompt_tokens", "completion_tokens")
+
     def stream(self, messages: list[dict], **_):
         for chunk in self.client.chat.completions.create(model=self.model, messages=messages, stream=True):
             if chunk.choices and chunk.choices[0].delta.content:
@@ -101,6 +111,12 @@ class Claude:
 
     def chat(self, messages: list[dict], **kw) -> tuple[str, tuple | None]:
         r = self.client.messages.create(**self._args(messages, **kw))
+        return "".join(b.text for b in r.content if b.type == "text"), _tokens(r.usage, "input_tokens", "output_tokens")
+
+    def read_image(self, jpeg: bytes) -> tuple[str, tuple | None]:
+        image = {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(jpeg).decode()}
+        r = self.client.messages.create(model=self.model, max_tokens=8000, output_config={"effort": "low"},  # copying needs no deep thought
+                                        messages=[{"role": "user", "content": [{"type": "image", "source": image}, {"type": "text", "text": READ_IMAGE}]}])
         return "".join(b.text for b in r.content if b.type == "text"), _tokens(r.usage, "input_tokens", "output_tokens")
 
     def stream(self, messages: list[dict], **kw):
@@ -175,6 +191,10 @@ def plain(e: Exception, p=None) -> str:
 
 
 PROMPTS: dict[str, str] = {}  # name: template. Each prompt's module adds its own, so the log names prompt and version.
+READ_IMAGE = PROMPTS["read_image"] = (
+    "Copy all the text in this picture exactly as written, one line of the picture per line, top to bottom, each "
+    "line's words left to right. Keep numbers, dates, names and spelling exactly as they are. Write only the text: no "
+    "comments, headings or markdown. If there is no text, write nothing.")
 LOG = "model_calls.log"
 _log_lock = threading.Lock()
 
@@ -216,6 +236,23 @@ def chat(messages: list[dict], p=None, **kw) -> str:
         record(p, messages, t0, tokens)
         return clean(text)
     raise Unavailable(why)  # raised outside the except: the provider's error, which can quote the key, is not chained to it
+
+
+def read_image(jpeg: bytes, p) -> str:
+    """The text of a picture, read by the cloud provider p (Settings > AI > Read scans and photos). Logged like chat();
+    raises Unavailable with a plain reason."""
+    if isinstance(p, Unusable):
+        p.chat()  # raises Unavailable: nothing is sent
+    t0, logged = time.perf_counter(), [{"role": "user", "content": READ_IMAGE}]  # the log never holds the picture
+    try:
+        text, tokens = p.read_image(jpeg)
+    except Exception as e:
+        why = plain(e, p)
+        record(p, logged, t0, error=why)
+    else:
+        record(p, logged, t0, tokens)
+        return clean(text)
+    raise Unavailable(why)
 
 
 def chat_stream(messages: list[dict], p=None, **kw):

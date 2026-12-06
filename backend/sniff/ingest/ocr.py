@@ -3,6 +3,7 @@ import math
 import os
 import sys
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -42,6 +43,52 @@ def _in_use():
     return _engine()
 
 
+PAUSE = 60.0  # after the cloud fails (no connection, a used-up free limit), this laptop reads for this long
+_cloud_off_until = 0.0
+_said: set[str] = set()
+
+
+def cloud_on() -> bool:
+    """Settings > AI > Read scans and photos is on, with a cloud provider."""
+    from .. import ai_settings
+
+    s = ai_settings.current()
+    return bool(s.get("read_images")) and ai_settings.remote(s)
+
+
+def cloud(data) -> str | None:
+    """The picture's text read by the AI provider, when the user turned that on; None when it is off or failed, and
+    this laptop reads it instead, so nothing is lost. data: image bytes or a Pillow image (a rendered PDF page)."""
+    global _cloud_off_until
+    if time.monotonic() < _cloud_off_until or not cloud_on():
+        return None
+    from .. import ai_settings
+    from ..ai import llm
+
+    try:
+        return llm.read_image(_jpeg(data), llm.provider(ai_settings.current()))
+    except llm.Unavailable as e:
+        _cloud_off_until = time.monotonic() + PAUSE
+        if str(e) not in _said:  # once per reason, into logs/backend.log
+            _said.add(str(e))
+            print(f"Reading with the AI provider failed ({e}); this laptop reads for the next {PAUSE:.0f} s", file=sys.stderr)
+        return None
+
+
+def _jpeg(data, side: int = 1600) -> bytes:
+    """A JPEG at most `side` px long: a few hundred KB to upload instead of several MB. The providers scale larger
+    pictures down to about this size anyway."""
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(data)) if isinstance(data, (bytes, bytearray)) else data
+    img.draft("RGB", (side, side))  # a JPEG is decoded at a fraction of its size
+    img = img.convert("RGB")
+    img.thumbnail((side, side))
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
 def has_text(data: bytes, side: int = 1000) -> bool:
     """Text detection alone, on a copy at most `side` px long: about a fifth of a full read. Photo folders hold
     thousands of pictures without text, which then need no full-size pass. Smaller would not be faster, only
@@ -61,6 +108,8 @@ def has_text(data: bytes, side: int = 1000) -> bool:
 def read(data) -> tuple[str, list[tuple[float, float, float, float, str]]]:
     """Text in reading order, plus each OCR box as (x0, y0, x1, y1, text) for the layout checks in verify.py.
     data: the bytes of an image file, or a Pillow image (a rendered PDF page)."""
+    if (text := cloud(data)) is not None:
+        return text, []  # no boxes: the checks in verify.py use line order, as for Word files
     result = _system(data) if SYSTEM else None
     if result is None:
         result = _in_use()(data)[0] or []
