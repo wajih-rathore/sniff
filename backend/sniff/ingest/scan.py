@@ -36,6 +36,10 @@ def iter_files(folder: Path):
 
 
 LOCK = threading.Lock()  # one scan at a time, whether it comes from /index or the watcher; the second one waits
+# FILE_ATTRIBUTE_OFFLINE, _RECALL_ON_OPEN, _RECALL_ON_DATA_ACCESS: a OneDrive file kept only online. Opening it, even to
+# check a PDF for text, makes Windows download it, so it is found by name and left unread until it is on this PC
+ONLINE_ONLY = 0x1000 | 0x40000 | 0x400000
+ONLINE_ONLY_ERROR = "Only in OneDrive, not on this PC. Right-click it and choose 'Always keep on this device' for Sniff to read it."
 RETRY_AFTER = 30.0  # seconds before files another program held open are tried again
 _retries: dict[str, threading.Timer] = {}  # folder -> its pending retry, so they do not pile up
 RESUMED = threading.Event()  # cleared while the user has paused reading (POST /index/pause): scans and the facts worker wait
@@ -57,10 +61,13 @@ def _scan(conn, folder, ai, status) -> dict:
     gone_by_hash = {r["sha256"]: r for r in gone.values() if r["sha256"]}
 
     # cheap check first: size and modification time
-    todo, mtime = [], {}
+    todo, mtime, online = [], {}, []
     for p_str, p in on_disk.items():
         st, r = p.stat(), known.get(p_str)
         if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
+            continue
+        if getattr(st, "st_file_attributes", 0) & ONLINE_ONLY:  # Windows only; an indexed copy keeps its text
+            online += [] if r and r["status"] == "indexed" else [p]
             continue
         todo.append(p)
         mtime[p] = st.st_mtime
@@ -69,9 +76,11 @@ def _scan(conn, folder, ai, status) -> dict:
     # which are often photos with no document in them. Newest first within each: recent files are looked for soonest
     todo.sort(key=lambda p: (slow[p] + (slow[p] and p.suffix.lower() in readers.IMAGES), -mtime[p]))
 
-    for p in todo:  # found, not read yet: a row now (status 'new'), so search finds it by its name while it waits
+    for p in todo + online:  # found, not read yet: a row now (status 'new'), so search finds it by its name while it waits
         if str(p) not in known:
             add_name(conn, conn.execute("INSERT INTO files(path) VALUES (?)", (str(p),)).lastrowid, p)
+    for p in online:  # an error row is checked again on every scan, so it is read once it is kept on this PC
+        conn.execute("UPDATE files SET status='error', error=? WHERE path=?", (ONLINE_ONLY_ERROR, str(p)))
     for r in conn.execute("SELECT id, path FROM files f WHERE status='indexed' AND copy_of IS NULL AND NOT EXISTS "
                           "(SELECT 1 FROM chunks WHERE file_id=f.id AND page=0)").fetchall():  # read before names were kept
         add_name(conn, r["id"], Path(r["path"]))

@@ -222,3 +222,26 @@ def test_a_file_name_typed_as_a_search_finds_that_file_first(conn, tmp_path):
     assert search(conn, "CamScanner 01-01-2019", mode="bm25")[0].name == "CamScanner 01-01-2019.txt"
     assert search(conn, "IMG-20260427-WA0220", mode="bm25")[0].name == "IMG-20260427-WA0220.txt"
     assert search(conn, "whatsapp", mode="bm25")[0].name == "IMG-20260427-WA0220.txt"  # by its folder
+
+
+def test_a_onedrive_online_only_file_is_found_by_name_and_never_opened(conn, tmp_path, monkeypatch):
+    # opening a file OneDrive keeps only online makes Windows download it: Sniff keeps its name and leaves it unread
+    from pathlib import Path
+    (tmp_path / "cloud bill.pdf").write_bytes(b"%PDF-1.4 not here")
+    (tmp_path / "note.txt").write_text("Gas bill paid on 3 March")
+    real = Path.stat
+
+    class OnlineOnly:  # Windows' stat of such a file: everything as usual, plus its attributes
+        def __init__(self, st):
+            self.st, self.st_file_attributes = st, scan.ONLINE_ONLY
+        def __getattr__(self, k):
+            return getattr(self.st, k)
+    monkeypatch.setattr(Path, "stat", lambda self, **kw: OnlineOnly(real(self, **kw)) if self.name.startswith("cloud") else real(self, **kw))
+    opened = []
+    for mod, fn in ((scan, "sha256"), (readers, "needs_ocr")):
+        monkeypatch.setattr(mod, fn, lambda p, f=getattr(mod, fn): opened.append(p.name) or f(p))
+    scan.scan(conn, tmp_path, ai=False)
+    row = conn.execute("SELECT status, error FROM files WHERE path LIKE '%cloud bill.pdf'").fetchone()
+    assert row["status"] == "error" and row["error"] == scan.ONLINE_ONLY_ERROR and "cloud bill.pdf" not in opened
+    assert "note.txt" in opened  # the file on this PC is read as usual
+    assert [h.name for h in search(conn, "cloud bill", mode="bm25")][0] == "cloud bill.pdf"
