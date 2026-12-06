@@ -146,6 +146,7 @@ def _scan(conn, folder, ai, status) -> dict:
         counts["removed"] += 1
     conn.commit()
     status.update(running=False, current=None, seconds_left=None)
+    ocr.give_back()  # page images and PDF renders of this scan are freed by now
     if locked:
         _retry_later(folder, ai)
     return counts

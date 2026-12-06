@@ -152,6 +152,27 @@ def _system(data) -> list | None:
 def release() -> None:
     """Drop the OCR models. The next image loads them again."""
     _engine.cache_clear()
+    give_back()
+
+
+def give_back() -> None:
+    """Hand memory Sniff freed back to the system, so an idle Sniff is small in Task Manager: Python and the C library
+    keep freed memory for reuse otherwise (VM: 226 MB after 10 photos, 164 MB after releasing the models, 136 MB after
+    this). Never fails: on a system without the call, memory stays as it was."""
+    import ctypes
+    import gc
+
+    gc.collect()
+    try:
+        if sys.platform == "win32":  # pages nobody touched lately leave the working set; they come back on use
+            k = ctypes.windll.kernel32
+            k.SetProcessWorkingSetSize(k.GetCurrentProcess(), ctypes.c_size_t(-1), ctypes.c_size_t(-1))
+        elif sys.platform == "darwin":
+            ctypes.CDLL("libSystem.dylib").malloc_zone_pressure_relief(None, 0)
+        else:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def image_bytes(data: bytes) -> str:
