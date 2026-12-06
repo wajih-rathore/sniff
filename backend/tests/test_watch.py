@@ -245,3 +245,8 @@ def test_a_folder_is_marked_looked_at_once_scanned(conn, tmp_path, watcher):
     assert str((tmp_path / "empty").resolve()) not in watcher.looked
     watcher.add(tmp_path / "empty")
     assert wait_for(lambda: str((tmp_path / "empty").resolve()) in watcher.looked)
+
+
+def test_status_says_how_many_folders_wait_behind_the_one_being_read(conn, monkeypatch):
+    monkeypatch.setattr(api.WATCHER, "pending", {"/a": {}, "/b": {}})
+    assert TestClient(api.app).get("/index/status").json()["folders_waiting"] == 2

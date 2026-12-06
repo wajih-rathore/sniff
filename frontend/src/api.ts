@@ -115,7 +115,7 @@ export type AiSettings = {
 export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow' | 'read_images'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
-export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean }
+export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean; folders_waiting?: number }
 // a usual folder not watched yet: files Sniff would read there, and about how long until they are searchable
 export type SuggestedFolder = { name: string; path: string; files: number; seconds: number }
 // checking: every byte is here and the file's checksum is being checked

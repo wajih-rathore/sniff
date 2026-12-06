@@ -147,8 +147,10 @@ def index(req: IndexReq):
 def index_status(conn=Depends(get_conn)):
     """queued: files whose type and facts are not read yet. files: counts over the whole index for a progress bar
     (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable.
-    paused: the user paused reading; search still works on what is read."""
-    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS), "paused": not scan.RESUMED.is_set()}
+    paused: the user paused reading; search still works on what is read. folders_waiting: watched folders whose
+    scan waits behind the one running (done and total count only that one)."""
+    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS), "paused": not scan.RESUMED.is_set(),
+            "folders_waiting": len(WATCHER.pending)}
 
 
 @app.post("/index/pause")

@@ -573,8 +573,8 @@ export default function Launcher() {
   const sRows: SRow[] = level === 'top' ? [
     { id: 'hotkey', icon: Keyboard, t: 'Hotkey', m: capturing ? 'Press the new shortcut, or Esc to keep this one' : hotkeyNote ?? 'Opens Sniff from any app',
       right: <span className="keys"><Keys k={hotkey.split('+')} /></span>, act: 'Change', run: () => setCapturing(true) },
-    ...(watch?.folders ?? []).map((f, i): SRow => ({ id: `w${f}`, head: i ? undefined : 'Folders', icon: Folder, t: f,
-      m: watch?.counts?.[f] ? plural(watch.counts[f].files, 'file', 'files') : undefined, right: folderStatus(f), act: `Show in ${FILES}`, run: () => reveal(f) })),
+    ...(watch?.folders ?? []).map((f, i): SRow => ({ id: `w${f}`, head: i ? undefined : 'Folders', icon: Folder, t: f.split(/[\\/]/).filter(Boolean).pop() ?? f,
+      m: `${watch?.counts?.[f] ? `${plural(watch.counts[f].files, 'file', 'files')} · ` : ''}${f}`, right: folderStatus(f), act: `Show in ${FILES}`, run: () => reveal(f) })), // the name, then where it is
     { id: 'add', head: watch?.folders.length ? undefined : 'Folders', icon: Plus, t: 'Add folder…', add: true, act: 'Add', run: () => { setAdding(true); setQ('') } },
     { id: 'agent', head: 'More', icon: Bot, t: 'Agent access', m: mcp ? (mcp.enabled ? `On for ${plural(types.filter(allowed).length, 'document type', 'document types')}` : 'Off') : '', chev: true, act: 'Open', run: () => sub('agent') },
     { id: 'ai', icon: Sparkles, t: 'AI', m: ai ? (ai.provider === 'off' ? 'Off' : aiName(ai)) : '', chev: true, act: 'Open', run: () => sub('ai') },
@@ -650,8 +650,8 @@ export default function Launcher() {
       { icon: X, name: 'Remove the key', run: () => { saveAi({ key: '' }, 'Removed the key') } },
     ] : []),
     ...(screen === 'settings' && level === 'top' && rCur?.id.startsWith('w') ? [
-      { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.t) },
-      { icon: ListX, name: 'Remove from Sniff…', run: () => { setRm({ folder: rCur.t, files: watch?.counts?.[rCur.t]?.files ?? 0 }); setPanel(true); setPSel(0) } },
+      { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.id.slice(1)) }, // id: w + the full path; t is its name only
+      { icon: ListX, name: 'Remove from Sniff…', run: () => { setRm({ folder: rCur.id.slice(1), files: watch?.counts?.[rCur.id.slice(1)]?.files ?? 0 }); setPanel(true); setPSel(0) } },
     ] : []),
   ]
   // Screens (Overview, Review, Settings) are listed when nothing is selected, and found by typing their name.
@@ -826,7 +826,7 @@ export default function Launcher() {
     const strongN = strong.length
     const left = ix?.seconds_left == null ? '' : `, ${about(ix.seconds_left)} left`
     const progress = ix?.paused && (ix.running || ix.queued) ? `Reading is paused${ix.running && ix.total ? ` at ${ix.done ?? 0} of ${ix.total} files` : ''}. Search works on everything read so far.`
-      : ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
+      : ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}${ix.folders_waiting ? `, then ${plural(ix.folders_waiting, 'more folder', 'more folders')}` : ''}. Files already read can be searched.`
       : ix?.queued ? `Finding names, dates and amounts in ${plural(ix.queued, 'document', 'documents')}. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
