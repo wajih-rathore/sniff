@@ -993,7 +993,7 @@ export default function Launcher() {
           <div className="rv-src"><Tile type={item.doc_type} size="xs" />{item.title || item.document}<span>{item.document}, page {f.page}</span></div>
           <div className="l">{label(f.field)}</div>
           {edit === null ? (
-            <div className="valrow"><div className="fig">{show(f)}</div><St kind="warn">Needs review</St></div>
+            <div className="valrow"><div className="fig">{/^\d{4}-\d{2}-\d{2}$/.test(f.value) ? fmtDay(f.value) : show(f)}</div><St kind="warn">Needs review</St></div>
           ) : (
             <input className="edit" autoFocus value={edit} aria-label={`Correct ${label(f.field)}`} onChange={(e) => setEdit(e.target.value)}
               onKeyDown={(e) => {
@@ -1021,7 +1021,7 @@ export default function Launcher() {
       </div>
     )
     foot = errFoot(edit !== null ? 'Type the right value, then press Enter' : 'Nothing is saved until you choose',
-      <>{reviewSrc && <Act k={['Enter']} run={() => open(reviewSrc)}>Open page {reviewSrc.page}</Act>}{actK}</>)
+      <>{edit !== null ? <Act k={['Enter']} run={() => correct(edit.trim())}>Save</Act> : reviewSrc && <Act k={['Enter']} run={() => open(reviewSrc)}>Open page {reviewSrc.page}</Act>}{actK}</>) // Enter saves while typing
   }
 
   if (screen === 'overview' || screen === 'settings') {
