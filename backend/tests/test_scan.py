@@ -2,6 +2,7 @@
 import os
 import threading
 import time
+from datetime import date
 
 import pymupdf
 from PIL import Image, ImageDraw, ImageFont
@@ -254,3 +255,24 @@ def test_a_typo_still_finds_the_word_it_meant(conn, tmp_path):
     assert [h.name for h in search(conn, "electrcity bil", mode="bm25")][:1] == ["bill.txt"]
     from sniff.search import fts_query
     assert fts_query("electricity bill", conn) == '"electricity" OR "bill"'  # words the index has: unchanged
+
+
+def test_open_my_passport_searches_for_the_passport(conn, tmp_path):
+    docs = tmp_path / "docs"  # tmp_path's own name holds this test's words, and folder names are searched too
+    docs.mkdir()
+    (docs / "passport.txt").write_text("Passport. Surname Morgan. Given names Alex")
+    (docs / "bank.txt").write_text("To open an account, open the bank app")
+    scan.scan(conn, docs, ai=False)
+    assert [h.name for h in search(conn, "Open my passport", mode="bm25")] == ["passport.txt"]
+    assert [h.name for h in search(conn, "open", mode="bm25")] == ["bank.txt"]  # the word alone is still searched
+
+
+def test_last_year_means_the_year_before_this_one(conn, tmp_path):
+    year = date.today().year
+    docs = tmp_path / "reports"
+    docs.mkdir()
+    (docs / "a.txt").write_text(f"Q2 {year} sales report for the board")
+    (docs / "b.txt").write_text(f"Q2 {year - 1} sales report for the board")
+    scan.scan(conn, docs, ai=False)
+    assert search(conn, "find the Q2 report from last year", mode="bm25")[0].name == "b.txt"
+    assert search(conn, "Q2 report this year", mode="bm25")[0].name == "a.txt"

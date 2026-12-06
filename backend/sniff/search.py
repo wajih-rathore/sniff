@@ -2,6 +2,7 @@
 import difflib
 import re
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 from .ai import embed
@@ -38,6 +39,9 @@ def close_words(conn: sqlite3.Connection, w: str) -> list[str]:
 def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid", names: bool = True) -> list[Hit]:
     """mode: hybrid | bm25 | vector (the last two exist so the evaluation can compare them). names: a file may match
     by its name (scan.add_name); False for passages an answer is written from."""
+    q = re.sub(r"^\s*(open|show|find)\s+", "", q, flags=re.I) or q  # "open my passport" looks for the passport
+    year = date.today().year  # "the Q2 report from last year" looks for 2025's
+    q = re.sub(r"\blast year\b", str(year - 1), re.sub(r"\bthis year\b", str(year), q, flags=re.I), flags=re.I)
     scores: dict[int, float] = {}
     if mode in ("hybrid", "bm25") and (match := fts_query(q, conn)):
         words = set(re.findall(r"\w+", q.lower())) - STOP
