@@ -4,7 +4,7 @@ Sniff reads the documents already on your computer (bills, receipts, ID cards, c
 
 It runs on your computer. It works with AI switched off, and that is how it starts.
 
-![The launcher: search results on the left, the matching bill's page on the right](docs/media/hero.png)
+![The launcher: typing "passport" finds a phone photo of the passport, with its page on the right](docs/media/hero.png)
 
 **[Download Sniff](https://github.com/wajih-rathore/sniff/releases/latest)** for Windows, macOS or Linux. Free and open source (MIT).
 
@@ -12,15 +12,15 @@ It runs on your computer. It works with AI switched off, and that is how it star
 
 **Find a file by what is in it**, even a scan or a photo, and see its page before you open it:
 
-![Typing "metro gas", previewing the bill's page, opening it](docs/media/search-open.gif)
+![Typing "passport", previewing the passport's page, opening it](docs/media/search-open.gif)
 
 **Ask a question across your documents.** "How much did I pay for electricity this year?" is added up by code from the bills it found, never guessed by a model. When two copies disagree, Sniff shows both and lets you pick:
 
-![Asking for a total, seeing two possible totals, picking the right copy](docs/media/ask-conflict.gif)
+![Asking how much electricity cost this year, seeing two possible totals, picking the right copy](docs/media/ask-conflict.gif)
 
 **Check what it read.** Each extracted value sits next to the part of the page it came from, so you can accept or correct it:
 
-![Reviewing a fact: accept it, or skip it for later](docs/media/review.gif)
+![Reviewing facts: correcting an amount on a bill, then accepting a receipt's total](docs/media/review.gif)
 
 **Get reminded** a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.
 
