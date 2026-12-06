@@ -223,3 +223,17 @@ def test_files_under_a_folder_that_is_still_watched_stay(conn, tmp_path, watcher
     client = watched_client(conn, watcher, monkeypatch, tmp_path, {"docs": {"a.txt": "Electricity bill outer"}, "docs/inner": {"b.txt": "Electricity bill inner"}})
     assert remove(client, tmp_path / "docs")["removed"] == 1  # a.txt goes, b.txt is in the inner folder, still watched
     assert list(rows(conn)) == [str((tmp_path / "docs" / "inner" / "b.txt").resolve())]
+
+
+def test_a_change_no_event_reported_is_found_by_the_periodic_check(conn, tmp_path, monkeypatch):
+    # a network drive changed by another computer sends no event: the regular full check still finds the file
+    (tmp_path / "docs").mkdir()
+    w = watch.Watcher({}, debounce=0.1, poll=0.05, recheck=0.5)
+    try:
+        w.add(tmp_path / "docs")
+        assert wait_for(lambda: "watch_last" in w.status)
+        monkeypatch.setattr(watch._Handler, "on_any_event", lambda self, event: None)  # events stop arriving
+        (tmp_path / "docs" / "note.txt").write_text("Gas bill paid on 3 March")
+        assert wait_for(lambda: any(p.endswith("note.txt") for p in rows(conn)))
+    finally:
+        w.stop()

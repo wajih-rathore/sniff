@@ -18,6 +18,9 @@ from . import config, db
 from .ingest import scan
 
 PARTIAL = {".crdownload", ".part", ".tmp"}  # a download or save that is not finished
+# A full check of every watched folder this often, for changes no event reported: a network drive changed by another
+# computer, or events the system dropped when thousands of files changed at once. 20,000 files take about 0.5 s.
+RECHECK = 1800.0
 
 
 def relevant(path: str, is_dir: bool = False) -> bool:
@@ -47,8 +50,8 @@ class _Handler(FileSystemEventHandler):
 
 
 class Watcher:
-    def __init__(self, status: dict, debounce: float = 2.0, poll: float = 0.25, ai: bool = True):
-        self.status, self.debounce, self.poll, self.ai = status, debounce, poll, ai
+    def __init__(self, status: dict, debounce: float = 2.0, poll: float = 0.25, ai: bool = True, recheck: float = RECHECK):
+        self.status, self.debounce, self.poll, self.ai, self.recheck = status, debounce, poll, ai, recheck
         self.lock = threading.Lock()
         self.pending: dict[str, dict] = {}  # folder -> {"last": time of the last event, "sizes": {path: size at that time}}
         self.watches: dict = {}
@@ -149,7 +152,12 @@ class Watcher:
             p["sizes"].update({x: _size(x) for x in paths})
 
     def _run(self) -> None:
+        due = time.monotonic() + self.recheck
         while not self.stopping.wait(self.poll):
+            if time.monotonic() >= due:
+                due = time.monotonic() + self.recheck
+                for folder in self.folders():
+                    self.touch(folder, [])
             self._tick(time.monotonic())
 
     def _tick(self, now: float) -> None:
