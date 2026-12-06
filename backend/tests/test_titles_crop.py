@@ -69,7 +69,7 @@ def test_watch_counts_per_folder(client, conn, add_doc, tmp_path, monkeypatch):
     conn.execute("INSERT INTO queue(file_id, pages, boxes) VALUES (?, '[]', '[]')", (waiting,))
     conn.commit()
     monkeypatch.setattr(api.WATCHER, "folders", lambda: [str(folder)])
-    assert client.get("/watch").json()["counts"] == {str(folder): {"files": 2, "errors": 0, "waiting": 1}}
+    assert client.get("/watch").json()["counts"] == {str(folder): {"files": 2, "errors": 0, "waiting": 1, "looked": False}}  # not scanned in this test
 
 
 @pytest.fixture
