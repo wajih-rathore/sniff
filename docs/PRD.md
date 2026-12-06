@@ -74,6 +74,7 @@ Each feature has a user story, what it does today, the acceptance criterion, and
 *As a user, I add a passport's expiry date to my calendar a week ahead, with one click.*
 
 - **Today:** `GET /upcoming` lists expiry and due dates. `POST /reminders/preview` shows the event. `POST /reminders` creates a Google Calendar event, and only when the user clicks "Add to Google Calendar". `GET /reminders/ics` returns a calendar file with alerts 7 days and 1 day before, with no Google account. The desktop app also shows a notification for dates in the next 7 days.
+- **For everyone, no setup:** without a Google client file, "Add to Google Calendar" opens Google's own new-event page in the browser, filled in with the title, the day (all day) and the source file and page; the person clicks Save there. No key and no sign-in inside Sniff. An .ics file works with any calendar app.
 - **Acceptance:** no calendar event without approval; dates correct in all test cases.
 - **Tests:** `test_ask.py::test_reminder_only_after_approval`, `test_ics.py` (the `.ics` file, errors, the preview matches what is sent, a date nobody has reviewed is flagged). Acceptance step `reminders` (`upcoming_pass`, `ics_pass`).
 

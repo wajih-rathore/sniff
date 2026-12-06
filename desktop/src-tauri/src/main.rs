@@ -344,6 +344,16 @@ fn open_ics(url: String) -> Result<(), String> {
     platform::open(&file, None)
 }
 
+/// Open Google Calendar's own new-event page, filled in, in the default browser; the person checks it and clicks Save
+/// there. No Google sign-in inside Sniff and no API key. Only Google Calendar event links are opened.
+#[tauri::command]
+fn open_google_calendar(url: String) -> Result<(), String> {
+    if !url.starts_with("https://calendar.google.com/calendar/render?") {
+        return Err("Only Google Calendar event links can be opened".into());
+    }
+    platform::open(Path::new(&url), None)
+}
+
 /// The shortcut in use, so the settings show the saved one after a restart.
 #[tauri::command]
 fn get_hotkey(app: AppHandle) -> String {
@@ -388,7 +398,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Children::default())
         .manage(Hotkey(Mutex::new(SHORTCUT.to_string())))
-        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, hotkey_note, fit_window, backdrop, pick_folder])
+        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, open_google_calendar, hotkey_note, fit_window, backdrop, pick_folder])
         .setup(|app| {
             let _ = fs::create_dir_all(home().join("logs"));
             let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;

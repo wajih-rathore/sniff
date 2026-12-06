@@ -46,7 +46,7 @@ end's libraries (OpenCV, PyMuPDF and ONNX Runtime for reading and OCR).
 | `models\` | The embedding model, downloaded on first run, and the chat model if you download it for Settings > AI > This laptop |
 | `data\` | `sniff.db` (the index, facts and reminders), the MCP access log. The Google sign-in token is in Windows Credential Manager (`Sniff`); it falls back to a file here only when that fails |
 | `logs\` | One log per process: `desktop.log`, `backend.log`, `chat-server.log`, `embed-server.log` |
-| `secrets\` | Put `google_client.json` here to turn on Google Calendar reminders |
+| `secrets\` | Only for developers: a `google_client.json` here lets Sniff add events through the Google Calendar API. Without it, "Add to Google Calendar" opens Google Calendar in the browser with the event filled in, and you click Save |
 
 The browser engine keeps its cache in `%LOCALAPPDATA%\pk.edu.nu.sniff`.
 
