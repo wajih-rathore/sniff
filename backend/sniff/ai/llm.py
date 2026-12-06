@@ -142,9 +142,11 @@ def _build(provider: str, base_url: str, model: str, key: str | None):
     if provider == "openai":
         if not (base_url and model):  # the app saves each field as it is typed, so one can still be missing
             return Unusable("Set the base URL and the model first.", remote=True)
+        if not key and urlsplit(base_url).hostname == "api.groq.com":  # Groq answers 401, which reads as a refused key
+            return Unusable("No Groq key is saved yet. Add one in Settings > AI.", remote=True)
         return OpenAICompatible(base_url, model, key)
     if not key:
-        return Unusable("No API key is saved.", remote=True)
+        return Unusable("No API key is saved yet. Add one in Settings > AI.", remote=True)
     return Claude(model, key)
 
 

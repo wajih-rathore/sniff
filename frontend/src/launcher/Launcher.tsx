@@ -27,7 +27,7 @@ const PROVIDERS: Record<AiProvider, [name: string, note: string]> = {
 const GROQ = { base_url: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b', keys: 'https://console.groq.com/keys' }
 const isGroq = (s: AiSettings | null) => s?.provider === 'openai' && /^https?:\/\/api\.groq\.com([:/]|$)/i.test(s.base_url)
 const aiName = (s: AiSettings) => (isGroq(s) ? 'Groq' : PROVIDERS[s.provider][0])
-type Src = { file_id: number; path: string; name: string; page: number }
+type Src = { file_id: number; path: string; name: string; page: number; title?: string | null } // title: as search shows it, when known
 type Item = { id: string; kind: 'file' | 'fold' | 'cmd' | 'add'; title: ReactNode; type?: string | null; icon?: LucideIcon; acc?: string; why: string; src?: Src; hit?: Hit; run?: () => void }
 type PAct = { icon: LucideIcon; name: string; keys?: string[]; run: () => void }
 type SRow = { id: string; head?: string; icon?: LucideIcon; tile?: ReactNode; t: string; m?: string; right?: ReactNode; chev?: boolean; add?: boolean; pl?: boolean // pl: a line of sent text
@@ -37,6 +37,7 @@ const EXPIRY = ['expiry_date', 'warranty_until', 'end_date']
 const ACTION_DATES = [...EXPIRY, 'due_date'] // ACTION_DATE_FIELDS in schemas.py: dates a reminder can be made for
 const PLATFORM = navigator.userAgent // names the system's own words: File Explorer, Finder; Windows, macOS
 const FILES = /Mac/.test(PLATFORM) ? 'Finder' : /Windows/.test(PLATFORM) ? 'File Explorer' : 'the file manager'
+const TERMINAL = /Mac/.test(PLATFORM) ? 'Terminal' : /Windows/.test(PLATFORM) ? 'PowerShell' : 'a terminal'
 const SIGN_IN = /Mac/.test(PLATFORM) ? 'Start with macOS' : /Windows/.test(PLATFORM) ? 'Start with Windows' : 'Start when you sign in'
 const down = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
 const RECONNECT = "Reconnecting to Sniff's background service…" // the desktop app starts it again, up to 3 times
@@ -196,7 +197,7 @@ export default function Launcher() {
     setErr(down(e) ? msg(e) : `Could not ${what}: ${msg(e)}`)
   }
   const attempt = (p: Promise<unknown>, done: string, icon: LucideIcon, what: string) => p.then(() => say(done, icon), fail(what))
-  const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.name} at page ${s.page}`, ExternalLink, 'open the file')
+  const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.title || s.name} at page ${s.page}`, ExternalLink, 'open the file')
   const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in ${FILES}`, Check, `show it in ${FILES}`)
   const copy = (text: string, done = `Copied ${text}`) => attempt(navigator.clipboard.writeText(text), done, Check, 'copy')
   const loadRecent = () => api.recent(3).then(setRecent, (e) => { setRecent([]); fail('reach Sniff')(e) })
@@ -422,7 +423,7 @@ export default function Launcher() {
   const reviewDocs = new Set((queue ?? []).map((r) => r.fact.file_id)).size
   const expiring = up.filter((u) => EXPIRY.includes(u.fact.field) && u.days_left >= 0)
   const oRows: SRow[] = ov ? [
-    { id: 'files', tile: <Tile icon={Files} tone="neutral" />, t: 'Files indexed',
+    { id: 'files', tile: <Tile icon={Files} tone="neutral" />, t: 'Files read',
       m: `${plural(ov.total_files, 'file', 'files')}${watch?.folders.length ? ` in ${plural(watch.folders.length, 'folder', 'folders')}` : ''}, ${plural(ov.documents, 'document', 'documents')}`,
       right: ov.errors ? <St kind="warn">{ov.errors} not read</St> : queued ? <St kind="dim">Reading {queued}</St> : <St kind="ok">Up to date</St>,
       ctx: 'Folders and their status are in Settings', act: 'Open Settings', run: () => go('settings') },
@@ -434,16 +435,16 @@ export default function Launcher() {
       right: expiring[0] && <span className="acc">{expiring[0].days_left === 0 ? 'today' : `next in ${plural(expiring[0].days_left, 'day', 'days')}`}</span>,
       ctx: expiring[0] ? `Opens ${expiring[0].document} at page ${expiring[0].fact.page}` : 'Warranties, ID cards, passports, policies and tenancies',
       act: expiring[0] && 'Open', run: expiring[0] && (() => open({ file_id: expiring[0].fact.file_id, path: expiring[0].path, name: expiring[0].document, page: expiring[0].fact.page })) },
-    { id: 'missing', tile: <Tile icon={ListX} tone="neutral" />, t: 'Missing fields',
+    { id: 'missing', tile: <Tile icon={ListX} tone="neutral" />, t: 'Details not found',
       m: ov.missing_required.length
         ? `${ov.missing_required[0].title || ov.missing_required[0].name} has no ${ov.missing_required[0].fields.map((f) => label(f).toLowerCase()).join(', ')}${ov.missing_required.length > 1 ? ` · ${ov.missing_required.length - 1} more` : ''}`
-        : 'Every document has the fields its type needs', ctx: 'Fields a document of its type should have',
+        : 'Every document has the details its type needs', ctx: 'Details a document of its type usually has, such as the amount on a bill',
       act: ov.missing_required[0] && 'Open', run: ov.missing_required[0] && (() => api.document(ov.missing_required[0].file_id).then((d) => open({ file_id: d.id, path: d.path, name: d.name, page: 1 }), fail('open it'))) },
-    ...(ov.conflicts ? [{ id: 'conflicts', tile: <Tile icon={Scale} tone="warn" />, t: 'Conflicts', m: `${plural(ov.conflicts, 'record has', 'records have')} copies that disagree`,
+    ...(ov.conflicts ? [{ id: 'conflicts', tile: <Tile icon={Scale} tone="warn" />, t: 'Copies that disagree', m: `${plural(ov.conflicts, 'document has copies', 'documents have copies')} with different values`,
       ctx: 'Ask about the record to pick the right value' }] : []),
-    { id: 'review', tile: <Tile icon={ClipboardCheck} tone={ov.needs_review ? 'warn' : 'neutral'} />, t: 'Facts to review',
-      m: ov.needs_review ? `${plural(ov.needs_review, 'fact', 'facts')} in ${plural(reviewDocs || 1, 'document', 'documents')}` : 'Nothing to review',
-      ctx: 'Shows one fact at a time, with its page', act: 'Start review', run: () => go('review') },
+    { id: 'review', tile: <Tile icon={ClipboardCheck} tone={ov.needs_review ? 'warn' : 'neutral'} />, t: 'Details to check',
+      m: ov.needs_review ? `${plural(ov.needs_review, 'detail', 'details')} in ${plural(reviewDocs || 1, 'document', 'documents')}` : 'Nothing to review',
+      ctx: 'Shows one detail at a time, with its page', act: 'Start review', run: () => go('review') },
   ] : []
 
   /* ---------- settings ---------- */
@@ -460,7 +461,7 @@ export default function Launcher() {
     const c = watch?.counts?.[f]
     if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">{ix.paused ? 'Paused at' : 'Reading'} {ix.done ?? 0} of {ix.total ?? 0}</St>
     return !c || misses || err ? null : !c.files ? <St kind="dim">{c.looked ? 'No files Sniff can read' : 'Waiting its turn'}</St>
-      : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
+      : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Finding details in {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
@@ -584,7 +585,7 @@ export default function Launcher() {
       m: mcp?.env_override ? 'Set by SNIFF_MCP_ALLOW, so this switch does nothing' : mcp?.enabled ? 'Each request is logged' : 'Every request is refused and logged',
       on: !!mcp?.enabled, toggle: () => mcp && saveMcp(!mcp.enabled, mcp.allow) },
     ...(mcp ? [
-      { id: 'cc', head: 'Connect an assistant', icon: Copy, t: 'Copy setup for Claude Code', m: 'Paste it into a terminal, such as PowerShell, and press Enter', act: 'Copy',
+      { id: 'cc', head: 'Connect an assistant', icon: Copy, t: 'Copy setup for Claude Code', m: `Paste it into ${TERMINAL} and press Enter`, act: 'Copy',
         run: () => copy(mcp.connect.claude_code, 'Copied. Paste it into a terminal and press Enter'),
         ctx: mcp.enabled ? 'Then start Claude Code and ask it about your documents' : 'Also turn on Let AI agents read Sniff, or every request is refused' },
       { id: 'cdesk', icon: Copy, t: 'Copy setup for Claude Desktop or Cursor', m: "Paste it into the app's MCP config file, then restart the app", act: 'Copy',
@@ -826,7 +827,7 @@ export default function Launcher() {
     const left = ix?.seconds_left == null ? '' : `, ${about(ix.seconds_left)} left`
     const progress = ix?.paused && (ix.running || ix.queued) ? `Reading is paused${ix.running && ix.total ? ` at ${ix.done ?? 0} of ${ix.total} files` : ''}. Search works on everything read so far.`
       : ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
-      : ix?.queued ? `Sorting ${plural(ix.queued, 'document', 'documents')}: finding their names, dates and amounts. Search works meanwhile.` : ''
+      : ix?.queued ? `Finding names, dates and amounts in ${plural(ix.queued, 'document', 'documents')}. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
         <div className="list" data-scroll role="listbox" id={listId} aria-label={empty ? 'Recent files' : 'Results'}>

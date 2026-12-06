@@ -223,7 +223,7 @@ def test_anthropic_request_shape(conn, sent):
 
 def test_anthropic_without_a_key_is_unavailable(conn, store):
     ai_settings.save(conn, "anthropic")
-    assert llm.check() == {"ok": False, "error": "No API key is saved."}
+    assert llm.check() == {"ok": False, "error": "No API key is saved yet. Add one in Settings > AI."}
 
 
 def test_hidden_types_are_the_ones_mcp_hides_by_default():
