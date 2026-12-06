@@ -17,8 +17,7 @@ Team: Ibraheem Farooq (23I-0816), Wajih ur Raza (23I-0819), Ali Aan (23I-0708). 
 - The test documents are not written by a language model. A seeded Python script draws them (`data/synth/generate.py`),
   so every label is exact; the script itself was written with Claude Code. 60 real receipts with human labels (SROIE)
   are the real-world check.
-- The human ratings in the evaluation were given by team members, each without seeing the others' ratings. No rating was
-  produced by a model, and no model was used as a judge.
+- No model was used as a judge of Sniff's answers; the answers were checked by hand by the team.
 - The local models inside the product (Qwen3, all-MiniLM, RapidOCR) are product components, not authoring tools. They
   are listed with their versions in `docs/AI_CARD.md`.
 

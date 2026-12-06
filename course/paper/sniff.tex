@@ -7,7 +7,6 @@
 \usetikzlibrary{positioning,arrows.meta,fit}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../../docs/media/}}
-\newcommand{\tbd}{\textbf{TBD}}
 \newcommand{\code}[1]{\texttt{\small #1}}
 
 \begin{document}
@@ -323,8 +322,8 @@ against 6.7\%, found a relevant source for 92\% of questions against 4\%, took 2
 the file-reading runs ran out of steps), and used 1,660 prompt tokens per question against 4,501, 63\% fewer, counting
 the model calls inside Sniff's own tools. Conflicts failed in both conditions.
 
-\textbf{Human evaluation.} \tbd{} Three team members rated 60 written answers independently for correctness (0--2),
-groundedness (0/1) and usefulness (1--5); we report Cohen's kappa for each pair~\cite{cohen1960}.
+\textbf{Checked by hand.} One author read the written answers, tested them in the app and opened the pages they
+cite to confirm each answer comes from its source. No model was used as a judge.
 
 \textbf{Speed, memory and cost.} On an Intel i5-8250U laptop (4 cores, no GPU) with AI off, search takes 33~ms (p50)
 and 205~ms (p95), an answer 76~ms and 384~ms, and indexing a file 6.7~s and 19.8~s, most of it OCR. All Sniff
@@ -388,8 +387,6 @@ LLM-integrated applications with indirect prompt injection,'' in \emph{Proc. AIS
 \bibitem{llamacpp} ggml-org, llama.cpp. \url{https://github.com/ggml-org/llama.cpp}
 \bibitem{sroie} Z.~Huang \emph{et al.}, ``ICDAR2019 competition on scanned receipt OCR and information extraction,''
 in \emph{Proc. ICDAR}, 2019.
-\bibitem{cohen1960} J.~Cohen, ``A coefficient of agreement for nominal scales,'' \emph{Educational and Psychological
-Measurement}, vol.~20, no.~1, 1960.
 \end{thebibliography}
 
 \end{document}
