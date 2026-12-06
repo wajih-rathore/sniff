@@ -1,32 +1,38 @@
 # Sniff
 
-Sniff reads the documents already on your computer (bills, receipts, ID cards, certificates, letters, scans and phone photos), works out what each one is, pulls out the details that matter (dates, amounts, expiry dates, ID numbers) and answers questions about them, with a link to the page each answer came from.
+**Find any document by what is in it, not its name.** Type "passport" and your passport comes up, even when the file is a phone photo called `IMG_2231.jpg` in a backup folder. No digging through folders, no remembering file names.
 
-It runs on your computer. It works with AI switched off, and that is how it starts.
+Sniff reads the documents already on your computer (bills, receipts, ID cards, certificates, letters, reports, scans and phone photos), works out what each one is, pulls out the details that matter (dates, amounts, expiry dates) and answers questions about them, with the page each answer came from. Everything runs on your computer, and it works with AI switched off.
 
-![The launcher: typing "passport" finds a phone photo of the passport, with its page on the right](docs/media/hero.png)
+**[Website](https://wajih-rathore.github.io/sniff/)** · **[Download](https://github.com/wajih-rathore/sniff/releases/latest)** for Windows, macOS or Linux · **[Try the live demo](https://permits-modular-chancellor-charity.trycloudflare.com)** (made-up documents) · Free and open source (MIT)
 
-**[Download Sniff](https://github.com/wajih-rathore/sniff/releases/latest)** for Windows, macOS or Linux. Free and open source (MIT).
+![Typing "passport" finds a phone photo of the passport and shows its page](docs/media/hero.png)
 
 ## What you can do with it
 
-**Find a file by what is in it**, even a scan or a photo, and see its page before you open it:
+**Find a file by what is inside it**, scans and photos included. Type a word, see the page, press Enter to open it:
 
-![Typing "passport", previewing the passport's page, opening it](docs/media/search-open.gif)
+![Typing "passport", previewing the passport photo's page, opening it](docs/media/search-open.gif)
 
-**Ask a question across your documents.** "How much did I pay for electricity this year?" is added up by code from the bills it found, never guessed by a model. When two copies disagree, Sniff shows both and lets you pick:
+**Find work files the way you would say it.** "find the Q2 report from last year" brings up the 2025 report, not this year's: Sniff reads "last year" as the year.
+
+![Typing "find the Q2 report from last year": the Q2 2025 sales report comes first and opens at page 1](docs/media/find.gif)
+
+**Ask a question across your documents.** "How much did I spend on electricity this year?" is added up by code from every bill, never guessed by a model. When two copies of a bill disagree, Sniff shows both and lets you pick:
 
 ![Asking how much electricity cost this year, seeing two possible totals, picking the right copy](docs/media/ask-conflict.gif)
 
-**Check what it read.** Each extracted value sits next to the part of the page it came from, so you can accept or correct it:
+**Check what it read.** Each value sits next to the part of the page it came from, so you can accept or correct it:
 
-![Reviewing facts: correcting an amount on a bill, then accepting a receipt's total](docs/media/review.gif)
+![Reviewing values: correcting an amount on a bill, then accepting a receipt's total](docs/media/review.gif)
 
 **Get reminded** a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.
 
 **Let your AI assistant use it (optional).** Tools such as Claude Code can search your documents through MCP, limited to the document types you allow. Settings > Agent access copies the setup for Claude Code, Claude Desktop or Cursor ([how](docs/INSTALL.md#ai-assistants-claude-code-claude-desktop-cursor-optional)).
 
-The recordings use made-up documents.
+**How is this different from Windows search?** Windows search finds files by name and, for some file types, by the words inside. Sniff also reads scans and photos, knows what each document is, finds details such as expiry dates and amounts, and answers questions with the page the answer came from.
+
+All recordings use made-up documents.
 
 ## Download and install
 
