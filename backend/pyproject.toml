@@ -13,6 +13,7 @@ dependencies = [
     "rapidocr-onnxruntime",
     "sqlite-vec",
     "openai",
+    "httpx",  # sniff/ai/server.py and embed.py call it directly; openai and anthropic now use httpx2
     "mcp",
     "google-api-python-client",
     "google-auth-oauthlib",
@@ -24,7 +25,6 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest",
-    "httpx",
     "reportlab",
     "faker",
     "pillow",
