@@ -128,7 +128,6 @@ running from source needs it too.
    account), so macOS blocks the first start:
    - macOS 15 Sequoia and later: open Sniff, click Done on the warning, then go to System Settings > Privacy &
      Security, scroll to the bottom and click "Open Anyway". Confirm with your password.
-   - macOS 14 and earlier: Control-click Sniff in Applications, choose Open, then Open again.
    - If macOS says Sniff "is damaged", remove the download flag and try again:
      `xattr -dr com.apple.quarantine /Applications/Sniff.app`
    - If you are not comfortable with Terminal, wait for a signed build.
