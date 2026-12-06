@@ -15,16 +15,18 @@ export function DownloadButton({ className }: { className?: string }) {
     : [page.install, 'Download Sniff', '']
   const Icon = size ? Download : ArrowRight
   return (
-    <div className={cn('flex flex-col items-start gap-2.5', className)}>
-      <Button asChild className="h-12 gap-2.5 rounded-xl px-5 text-base shadow-[0_1px_2px_rgb(30_27_75/.2),0_8px_20px_-8px_rgb(79_70_229/.6)] hover:bg-[#4338ca]">
+    <div className={cn('flex flex-col items-start gap-3', className)}>
+      <Button asChild size="lg">
         <a href={href}>
-          <Icon className="size-[18px]" aria-hidden="true" />
+          <Icon aria-hidden="true" />
           {label}
-          {size && <span className="font-normal text-white/80">{' '}{size}</span>}
+          {size && <span className="font-normal text-primary-foreground/55 tabular-nums">{size}</span>}
         </a>
       </Button>
       {os === 'mac' && (
-        <a href={files.macIntel.url} className="text-sm">Intel Mac? Get this file instead ({files.macIntel.size}).</a>
+        <a href={files.macIntel.url} className="type-small text-muted-foreground underline decoration-white/25 underline-offset-4 hover:text-foreground">
+          Intel Mac? Get this file instead ({files.macIntel.size}).
+        </a>
       )}
     </div>
   )

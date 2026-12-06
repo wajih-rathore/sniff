@@ -1,131 +1,208 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-}
+/*
+  Sniff site tokens. The rules for using them are in site/DESIGN.md.
+  Dark page, one neutral ramp, light screenshots as the only bright thing.
+*/
 
 :root {
-    /* Sniff's own colours (frontend/src/launcher/launcher.css): indigo accent, #1a1a1a text, white panels on #f3f3f3 */
-    color-scheme: light;
-    --background: #f3f3f3;
-    --foreground: #1a1a1a;
-    --card: #ffffff;
-    --card-foreground: #1a1a1a;
-    --popover: #ffffff;
-    --popover-foreground: #1a1a1a;
-    --primary: #4f46e5;
-    --primary-foreground: #ffffff;
-    --secondary: #e8e8ec;
-    --secondary-foreground: #1a1a1a;
-    --muted: #ebebee;
-    --muted-foreground: #55555b;
-    --accent: #eef0ff;
-    --accent-foreground: #3730a3;
-    --destructive: #c0262d;
-    --border: #dfdfe3;
-    --input: #d6d6dc;
-    --ring: #4f46e5;
-    --chart-1: #4f46e5;
-    --chart-2: #0d9488;
-    --chart-3: #d97706;
-    --chart-4: #e11d48;
-    --chart-5: #0284c7;
-    --radius: 0.625rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #1a1a1a;
-    --sidebar-primary: #4f46e5;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eef0ff;
-    --sidebar-accent-foreground: #3730a3;
-    --sidebar-border: #dfdfe3;
-    --sidebar-ring: #4f46e5;
-    /* the desktop Sniff floats over, and the shadow of its window */
-    --desk: radial-gradient(70% 60% at 50% 105%, #b8c6ff 0%, transparent 70%), linear-gradient(175deg, #dde5fb 0%, #cdd9f8 50%, #bccdf5 100%);
+  color-scheme: dark;
+
+  /* neutral ramp, a touch cool */
+  --background: #0b0b0c;          /* page */
+  --card: #131315;                /* raised surface: panels, tables, code */
+  --popover: #161618;             /* sheet, menus */
+  --muted: #1c1c1f;               /* subtle fill: kbd, hover, inline code */
+  --secondary: #1c1c1f;           /* dark button */
+  --accent: #202024;              /* hover fill in menus (shadcn meaning, not the brand) */
+
+  --foreground: #f2f2f3;          /* text, primary */
+  --muted-foreground: #a6a6ad;    /* text, secondary: leads, body on dark */
+  --faint: #84848c;               /* text, muted: meta, captions (5:1 on page) */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+
+  --primary: #f2f2f3;             /* the off-white main button */
+  --primary-foreground: #0b0b0c;
+
+  --border: rgb(255 255 255 / .09);
+  --border-strong: rgb(255 255 255 / .16);
+  --input: rgb(255 255 255 / .16);
+  --ring: #a5b4fc;
+
+  --brand: #a5b4fc;               /* Sniff indigo, light enough for text and focus on dark */
+  --brand-strong: #4f46e5;        /* Sniff indigo as a fill, white text on it */
+  --mark: #f5c84c;                /* the highlighter: the signature, once per page */
+  --destructive: #f87171;
+
+  /* backdrops behind screenshots (components/shot.tsx Frame). One hue each, light to deep. */
+  --tone-blue: linear-gradient(160deg, #dfe7fc 0%, #b8c8f2 100%);
+  --tone-indigo: linear-gradient(160deg, #7b76ee 0%, #3f38bd 100%);
+  --tone-sand: linear-gradient(160deg, #f3e3c3 0%, #dcbc85 100%);
+  --tone-sage: linear-gradient(160deg, #d3e9e2 0%, #93c6b8 100%);
+
+  /* motion: three durations; the curve is --ease-out in @theme (GSAP: power4.out, the same curve) */
+  --dur-fast: 160ms;   /* hover, press, colour */
+  --dur-base: 240ms;   /* menus, sheet, accordion */
+  --dur-slow: 800ms;   /* scroll reveals */
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-mark: var(--mark);
 }
 
 @theme {
-    --shadow-window: 0 48px 96px -24px rgb(20 30 80 / .34), 0 16px 40px -12px rgb(20 30 80 / .22), 0 0 0 1px rgb(20 30 80 / .08);
-    --shadow-float: 0 28px 56px -16px rgb(20 30 80 / .36), 0 10px 24px -10px rgb(20 30 80 / .24), 0 0 0 1px rgb(20 30 80 / .08);
-    --shadow-soft: 0 1px 2px rgb(20 30 80 / .06), 0 8px 24px -12px rgb(20 30 80 / .14);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);  /* the one curve; utility: ease-out */
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;    /* kbd, inline code, chips */
+  --radius-md: 8px;
+  --radius-lg: 10px;   /* alerts, inputs, small panels */
+  --radius-xl: 12px;
+  --radius-2xl: 16px;  /* screenshot frames, big panels */
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  --container-column: 40rem;  /* 640: headings and reading text */
+  --container-frame: 60rem;   /* 960: screenshot frames */
+  --container-page: 72rem;    /* 1152: header, footer, wide grids */
+
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(255 255 255 / .08);
+  --shadow-window: 0 0 0 1px rgb(0 0 0 / .12), 0 8px 16px -8px rgb(0 0 0 / .25), 0 32px 64px -24px rgb(0 0 0 / .45);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / .08), 0 24px 48px -16px rgb(0 0 0 / .7);
+}
+
+/* Type scale. Use these, never text-[..px]. Colour is separate (text-foreground / -muted-foreground / -faint). */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.6rem + 4.2vw, 4.5rem);   /* 44 → 72 */
+  font-weight: 360;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 1.9vw, 2.75rem);     /* 32 → 44 */
+  font-weight: 380;
+  line-height: 1.1;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+@utility type-heading {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;                                    /* 20 */
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+@utility type-lead {
+  font-size: clamp(1.125rem, 1rem + .4vw, 1.25rem);      /* 18 → 20 */
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+@utility type-body {
+  font-size: 1rem;                                       /* 16 */
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: .875rem;                                    /* 14 */
+  line-height: 1.5;
+}
+@utility type-micro {
+  font-size: .75rem;                                     /* 12, sentence case, never uppercase */
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Horizontal page container: 1152 wide, 20px gutters on phones, 32px from sm. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  padding-inline: 20px;
+  @media (width >= 40rem) { padding-inline: 32px; }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-    }
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply scroll-pt-24 bg-background font-sans antialiased;
+    font-weight: 380;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
-    }
+  }
+  ::selection {
+    background: rgb(165 180 252 / .32);
+  }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
-    }
-  html {
-    @apply font-sans scroll-pt-24 antialiased;
-    }
+  }
   h1, h2, h3 {
     text-wrap: balance;
-    }
-  a:focus-visible {
+  }
+  :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
+  }
+  a:focus-visible {
     border-radius: 4px;
-    }
+  }
 }
 
-@utility bg-desk {
-    background: var(--desk);
-}
-/* links and code inside page text; buttons (data-slot) keep their own look */
+/* Links and code inside page text. Buttons (data-slot) and .plain links keep their own look. */
 @layer components {
   .content a:not([data-slot]):not(.plain) {
-    @apply font-medium text-primary underline decoration-primary/35 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-primary;
+    color: var(--foreground);
+    text-decoration-line: underline;
+    text-decoration-color: rgb(255 255 255 / .3);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+  .content a:not([data-slot]):not(.plain):hover {
+    text-decoration-color: var(--foreground);
   }
   .content code {
-    @apply rounded-md bg-black/[.055] px-1.5 py-0.5 font-mono text-[0.88em] [overflow-wrap:anywhere];
+    @apply rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.88em] text-foreground [overflow-wrap:anywhere];
   }
   .content pre code {
     @apply bg-transparent p-0 [overflow-wrap:normal];
@@ -137,13 +214,14 @@
 .steps > li { counter-increment: step; }
 .steps > li::before {
   content: counter(step);
-  position: absolute; left: 0; top: -0.2rem;
+  position: absolute; left: 0; top: 0;
   display: flex; align-items: center; justify-content: center;
-  width: 2rem; height: 2rem; border-radius: 9999px;
-  background: var(--color-indigo-100); color: var(--color-indigo-700);
-  font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--foreground);
+  font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

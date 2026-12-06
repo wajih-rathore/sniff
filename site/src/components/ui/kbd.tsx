@@ -5,7 +5,8 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+        // a keycap: raised by a hairline and a 1px bottom edge
+        "pointer-events-none inline-flex h-6 w-fit min-w-6 items-center justify-center gap-1 rounded-sm bg-muted px-1.5 align-middle font-sans text-xs font-medium text-foreground tabular-nums shadow-[inset_0_0_0_1px_var(--border-strong),inset_0_-2px_0_rgb(0_0_0/.35)] select-none [&_svg:not([class*='size-'])]:size-3",
         className
       )}
       {...props}
