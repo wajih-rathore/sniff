@@ -84,7 +84,8 @@ body { min-height: 100vh; font: 400 14px/20px var(--fb); color: var(--text); bac
 ::selection { background: rgb(var(--hl) / .3); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: default; }
+/* in the base layer, so Tailwind's classes on the first-run screen's button win over it (unlayered CSS beats any layer) */
+@layer base { button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: default; } }
 [hidden] { display: none !important; }
 .ic { width: 16px; height: 16px; flex: none; }
 
@@ -135,7 +136,8 @@ html.desktop[data-backdrop="solid"] { --bg: var(--bg-solid); } /* no see-through
 .sh.weak::after { content: ""; flex: 1; height: 1px; margin-bottom: 7px; background: var(--line); } /* the one hairline: strong vs weaker matches */
 .muted { color: var(--text-3); }
 .row, .orow, .srow { position: relative; flex: none; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 12px; border-radius: 12px; }
-.row:hover, .orow:hover, .srow:hover, .xrow:hover, .drow:hover { background: var(--hover); }
+/* list rows select on mouse move, so hover needs no look of its own: two lit rows read as two selections */
+.xrow:hover { background: var(--hover); }
 .row[aria-selected=true], .orow[aria-selected=true], .srow[aria-selected=true], .drow[aria-selected=true], .xrow[aria-selected=true] { background: var(--sel); }
 .row[aria-selected=true]::before, .drow[aria-selected=true]::before, .xrow[aria-selected=true]::before, .orow[aria-selected=true]::before, .srow[aria-selected=true]::before { content: ""; position: absolute; left: 0; top: 14px; width: 3px; height: 16px; border-radius: 2px; background: var(--accent); }
 .row .t, .srow .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -318,3 +320,5 @@ kbd + kbd { margin-left: 3px; }
   .load.on::after { animation: none; left: 0; width: 100%; opacity: .6; }
   .tog::after, .ctx .toast, .ctx .base, .xrow .chev { transition-duration: 0ms; }
 }
+.esc { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
+.crop.stale { opacity: .3; } /* the previous page, while the next one loads: never read as the new caption's page */

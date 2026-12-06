@@ -5,20 +5,20 @@ terminal or a manual model download.
 
 | System | File | Status |
 |---|---|---|
-| Windows 10/11, x64 | `Sniff_0.2.0_x64-setup.exe` | Built by CI; v0.1.0 tested on our laptop |
-| macOS, Apple Silicon | `Sniff_0.2.0_aarch64.dmg` | Built by CI, not run yet |
+| Windows 10/11, x64 | `Sniff_0.2.0_x64-setup.exe` | Tested on our laptop (v0.1.0) and on a GitHub Windows machine: install, first run, search ([results](PLATFORM_TESTS.md)) |
+| macOS, Apple Silicon | `Sniff_0.2.0_aarch64.dmg` | Tested on a GitHub Mac (M1): install, first run, search ([results](PLATFORM_TESTS.md)) |
 | macOS, Intel | `Sniff_0.2.0_x64.dmg` | Built by CI, not run yet |
 | Linux x64, any distribution | `Sniff_0.2.0_amd64.AppImage` | Built by CI, not run yet |
 | Debian, Ubuntu 22.04 or newer | `Sniff_0.2.0_amd64.deb` | Built by CI, not run yet |
 
 The macOS and Linux files come from `.github/workflows/release.yml`, which builds every installer on GitHub's
 machines and starts each one's back end once as a smoke test (the file names above are the ones it produced).
-Nobody has installed the macOS or Linux ones yet; until then, Linux and macOS teammates can run Sniff from source
-(below).
+The Apple Silicon installer has been installed and used on a GitHub-hosted Mac (6 Dec 2026, [results](PLATFORM_TESTS.md)).
+The Intel Mac and Linux installers are built and their back end is started by CI, but nobody has installed them yet.
 
 ## Windows
 
-The installer is 166 MB. It installs for the current user only, so it needs no administrator rights.
+The installer is about 170 MB (v0.2.0). It installs for the current user only, so it needs no administrator rights.
 
 ### What the installer does
 
@@ -27,7 +27,11 @@ The installer is 166 MB. It installs for the current user only, so it needs no a
 - Installs nothing system-wide and writes nothing under `Program Files`. WebView2 is part of Windows 11; on an
   older Windows the installer downloads Microsoft's WebView2 bootstrapper if it is missing.
 
-The installer is not signed yet, so Windows SmartScreen may warn the first time. Click "More info", then "Run anyway".
+The installer is not signed yet, so Windows warns you the first time:
+
+1. The browser may first say the file "isn't commonly downloaded". Choose Keep (in Edge: the ... menu > Keep > Show
+   more > Keep anyway).
+2. SmartScreen then says "Windows protected your PC". Click "More info", then "Run anyway".
 
 ### Where the files go
 
@@ -48,9 +52,13 @@ The browser engine keeps its cache in `%LOCALAPPDATA%\pk.edu.nu.sniff`.
 
 ### First run
 
-When the embedding model is missing, Sniff shows a download screen. It fetches the one model that search,
-sorting and facts need from the Ollama registry, the same file and checksum as `eval/fetch_models.py`. The OCR models
-come with the back end.
+On the first start Sniff downloads what it needs by itself, 54 MB in total. It needs the internet once and usually
+takes a minute or a few. No documents are sent anywhere. Two files come from two sites:
+
+- The search model (embeddings) comes from the Ollama registry (`registry.ollama.ai`).
+- The reader for scans and photos (OCR) comes from ModelScope (`www.modelscope.cn`).
+
+Both are checked against a fixed checksum before use, the same files and checksums as `eval/fetch_models.py`.
 
 | Model | File | Size |
 |---|---|---|
@@ -81,7 +89,7 @@ from source has neither route, so the row shows only in the desktop app.
   when you click elsewhere, and on Esc.
 - The tray icon has Open, Settings and Quit. Closing the window only hides it; Quit stops Sniff. Opening Sniff
   again from the Start menu shows the running window instead of starting a second copy.
-- Settings > Start with Windows adds a `Sniff` value to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- Settings > Advanced > Start with Windows adds a `Sniff` value to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
   Sniff then starts in the tray, without the window. The uninstaller removes the value.
 - Once an hour Sniff checks the expiry and due dates it found. For a date in the next 7 days it shows a Windows
   notification, at most once a day per document.
@@ -109,8 +117,8 @@ them too (`data`, `models`, `logs`, `secrets` and the WebView2 cache). From a te
 
 ## macOS
 
-Not run on a Mac yet: everything in this section is what the build is set up to do. CI builds both installers and
-starts their back end once. It needs macOS 15 or later: the OpenCV wheel the text reader uses is built for 15, and
+The Apple Silicon build was installed, started and searched on a GitHub-hosted Mac (M1, macOS 15) on 6 Dec 2026;
+that test removed the download flag, so the warning steps below were not seen there. It needs macOS 15 or later: the OpenCV wheel the text reader uses is built for 15, and
 running from source needs it too.
 
 1. Download the `.dmg` for your Mac: `aarch64` for Apple Silicon (M1 and later), `x64` for Intel. Apple menu >
@@ -120,9 +128,9 @@ running from source needs it too.
    account), so macOS blocks the first start:
    - macOS 15 Sequoia and later: open Sniff, click Done on the warning, then go to System Settings > Privacy &
      Security, scroll to the bottom and click "Open Anyway". Confirm with your password.
-   - macOS 14 and earlier: Control-click Sniff in Applications, choose Open, then Open again.
    - If macOS says Sniff "is damaged", remove the download flag and try again:
      `xattr -dr com.apple.quarantine /Applications/Sniff.app`
+   - If you are not comfortable with Terminal, wait for a signed build.
 4. The first run downloads the models, as on Windows.
 
 Where things go: the app is `/Applications/Sniff.app`, with the back end and `llama-server` inside
@@ -235,8 +243,8 @@ From source, the copy buttons give the uv command for your checkout instead (doc
 
 ## Known limitations
 
-- Only the Windows build has been run. CI builds the macOS and Linux installers and smoke-tests their back end,
-  but nobody has installed them yet.
+- Installed and used: Windows (our laptop and a GitHub machine) and Apple Silicon (a GitHub Mac). The Intel Mac and
+  Linux installers are built and their back end smoke-tested by CI, but nobody has installed them yet.
 - macOS: not notarised, so the first start needs the steps above.
 - Linux on Wayland: no global shortcut; use `sniff --toggle`.
 - Opening a PDF at the matching page works on Windows only (through Edge). Elsewhere the file opens on page 1.
@@ -246,6 +254,8 @@ From source, the copy buttons give the uv command for your checkout instead (doc
 - No ARM builds for Linux or Windows. GitHub keeps Intel Mac machines only until August 2027.
 - AI assistants with the AppImage: its back end lives in a folder that changes on every start, so the copied setup
   works only until Sniff restarts. Use the .deb, or run from source.
+
+Everything below is for developers. You do not need it to use Sniff.
 
 ## Run from source (Linux and macOS)
 
@@ -306,7 +316,7 @@ For each item write pass or fail, and what you saw. A screenshot helps for anyth
 1. **System:** OS and version, the chip (Apple Silicon or Intel / x86-64), RAM, and on Linux X11 or Wayland
    (`echo $XDG_SESSION_TYPE`).
 2. **Install:** which file, any warning and what you clicked, time to install.
-3. **First run:** the download screen appears. Note how long 54 MB takes. Close Sniff halfway and start it again:
+3. **First run:** the download screen appears and the download starts by itself. Note how long 54 MB takes. Close Sniff halfway and start it again:
    it should resume. Afterwards `models/` in the data folder holds `all-minilm-l6-v2.gguf` and no `.part` file.
 4. **Index a folder:** Settings > add a folder with about 10 documents (PDFs, a Word file, a photo of a receipt).
    Note the time until they show as indexed.
@@ -389,7 +399,7 @@ Not done yet. Things the sandbox run does not cover. On a fresh Windows 11 VM wi
 
 1. Copy the installer to the VM. Run it as a normal user. Note any SmartScreen or UAC prompt (there should be no UAC prompt).
 2. Check that `%LOCALAPPDATA%\Sniff` has `sniff.exe`, `backend\` and `llama\`, and nothing was written to `Program Files`.
-3. Start Sniff. The download screen should appear. Note the time to download 54 MB.
+3. Start Sniff. The download screen should appear with the download already running. Note the time to download 54 MB.
 4. Stop the network in the middle of the download, start it again, and check that it resumes rather than restarts.
 5. Close and reopen Sniff in the middle of the download. Press Resume and check that it continues.
 6. After the download, check `models\` holds `all-minilm-l6-v2.gguf` and no `.part` file is left.

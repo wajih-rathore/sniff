@@ -88,7 +88,7 @@ export type WatchInfo = {
   folders: string[]
   last: { folder: string; at: string; indexed: number; unchanged: number; renamed: number; removed: number; errors: number } | null
   error: string | null
-  counts?: Record<string, { files: number; errors: number; waiting: number }> // per folder; waiting: facts not read yet
+  counts?: Record<string, { files: number; errors: number; waiting: number; looked: boolean }> // per folder; waiting: facts not read yet; looked: scanned since start
 }
 export type McpSettings = {
   enabled: boolean
@@ -107,14 +107,19 @@ export type AiSettings = {
   allow: string[] // hidden types the user lets go to a provider off this laptop
   key_saved: boolean // a key for this provider is in the system's password store
   hidden: string[] // types never sent unless allowed: the ones agent access hides by default
-  local_available: boolean // this laptop's model file is downloaded
+  local_available: boolean // this laptop's model file is downloaded and its llama-server program is there
+  local_problem: string | null // which of the two is missing, in words; null when This laptop can run
   default_model: string
+  read_images: boolean // scans and photos are read by the provider, not this laptop; asked again for another provider
 }
-export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow'> & { key?: string } // key: "" removes it
+export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow' | 'read_images'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
-export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null }
-export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; error: string | null }
+export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean; folders_waiting?: number }
+// a usual folder not watched yet: files Sniff would read there, and about how long until they are searchable
+export type SuggestedFolder = { name: string; path: string; files: number; seconds: number }
+// checking: every byte is here and the file's checksum is being checked
+export type LocalModel = { name: string; size: number; have: number; ready: boolean; running: boolean; checking: boolean; error: string | null }
 // GET /ai/preview: exactly what each model call would send, masked as sent. While AI is off, what a cloud provider would get.
 // note: for a document not sorted into a type yet, what sorting it means for what is sent.
 export type AiPreview = { provider: AiProvider; leaves_laptop: boolean; note: string | null; calls: { purpose: string; messages: { role: string; content: string }[] }[] }
@@ -123,7 +128,7 @@ export type McpLogEntry = { time: string; tool: string; args: Record<string, unk
 export type ReminderPreview = { fact_id: number; title: string; date: string; description: string; status: FactStatus; reviewed: boolean }
 
 async function call<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
-  if (MOCK) return (await import('./mock')).mock(method, path, body) as Promise<T>
+  if (MOCK) return (mockMod ??= await import('./mock')).mock(method, path, body) as Promise<T>
   const r = await fetch(BASE + path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -138,15 +143,13 @@ async function call<T>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path
   return r.json()
 }
 
-// Mock mode has no pages: a plain strip of printed lines, the value outlined when there is one.
-const mockPage = (mark: boolean, ar = .5) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="${1190 * ar}" viewBox="0 0 1190 ${1190 * ar}">
-<rect width="1190" height="${1190 * ar}" fill="#fdfcf9"/><rect width="1190" height="14" fill="#b5461a"/>
-${Array.from({ length: Math.floor((1190 * ar - 78) / 60) }, (_, i) => 90 + i * 60).map((y, i) => `<rect x="60" y="${y}" width="${[420, 300, 360, 520, 280, 340, 400, 260][i % 8]}" height="18" rx="4" fill="#d9d6ce"/><rect x="${i % 2 ? 900 : 960}" y="${y}" width="${i % 2 ? 230 : 170}" height="18" rx="4" fill="#d9d6ce"/>`).join('')}
-${mark ? '<rect x="940" y="380" width="210" height="38" rx="4" fill="rgb(79 70 229 / .16)" stroke="rgb(79 70 229)" stroke-width="3"/>' : ''}</svg>`)
+// Mock mode draws its pages in src/mock.ts (page); the first call loads it, before any page is shown.
+let mockMod: typeof import('./mock') | undefined
 
-// POST /ask/stream: server-sent events. "token" pieces arrive while a search answer is written, then one "answer".
-async function askStream(question: string, onToken: (text: string) => void): Promise<Answer> {
-  if (MOCK) return (await import('./mock')).mockStream(question, onToken)
+// POST /ask/stream: server-sent events. "reading" says how many documents go to the model, "token" pieces arrive while a
+// search answer is written, then one "answer". An "error" event carries the back end's plain reason.
+async function askStream(question: string, onToken: (text: string) => void, onReading: (documents: number) => void = () => {}): Promise<Answer> {
+  if (MOCK) return (await import('./mock')).mockStream(question, onToken, onReading)
   const r = await fetch(BASE + '/ask/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) })
   if (!r.ok || !r.body) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`)
   const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -161,7 +164,8 @@ async function askStream(question: string, onToken: (text: string) => void): Pro
       buf = buf.slice(end + 2)
       const kind = /^event: (.*)$/m.exec(ev)?.[1]
       const data = JSON.parse(/^data: (.*)$/m.exec(ev)?.[1] ?? 'null')
-      if (kind === 'token') onToken(data)
+      if (kind === 'reading') onReading(data)
+      else if (kind === 'token') onToken(data)
       else if (kind === 'answer') return data as Answer
       else if (kind === 'error') throw new Error(data)
     }
@@ -176,11 +180,13 @@ export const api = {
   pick: (key: string, fact_id: number) => call<Conflict[]>('POST', '/conflicts/pick', { key, fact_id }),
   recent: (n: number) => call<Document[]>('GET', `/documents?recent=${n}`),
   indexStatus: () => call<IndexStatus>('GET', '/index/status'),
+  pauseIndex: () => call<IndexStatus>('POST', '/index/pause'), // until resumed or Sniff restarts; search keeps working
+  resumeIndex: () => call<IndexStatus>('POST', '/index/resume'),
   model: () => call<{ ready: boolean; starting: boolean }>('GET', '/model'), // starting: the chat model is loading (a cold start)
   warm: () => call<{ warming: boolean }>('POST', '/model/warm'), // load this laptop's model now, so the first answer does not wait
   // A PNG strip of the page around a fact (or the query's words); the top of the page without either.
   cropUrl: (file_id: number, o: { fact_id?: number; page?: number; q?: string; ar?: number }) => // ar: height / width of the strip
-    MOCK ? mockPage(o.fact_id != null, o.ar)
+    MOCK ? mockMod?.page(file_id, o) ?? ''
     : `${BASE}/documents/${file_id}/crop?${new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)]))}`,
   open: (file_id: number, page: number) => call<unknown>('POST', '/open', { file_id, page }),
   document: (id: number) => call<Document>('GET', `/documents/${id}`),
@@ -194,9 +200,9 @@ export const api = {
   icsPath: (file_id: number, field: string) => `/reminders/ics?file_id=${file_id}&field=${enc(field)}`, // relative: the desktop app fetches it
   calendarStatus: () => call<{ connected: boolean }>('GET', '/calendar/status'), // Google Calendar
   watched: () => call<WatchInfo>('GET', '/watch'),
-  suggestFolders: () => call<{ name: string; path: string }[]>('GET', '/folders/suggest'),
+  suggestFolders: () => call<SuggestedFolder[]>('GET', '/folders/suggest'),
   watch: (folder: string) => call<WatchInfo>('POST', '/watch', { folder }),
-  unwatch: (folder: string) => call<WatchInfo>('DELETE', '/watch', { folder }),
+  unwatch: (folder: string) => call<WatchInfo & { removed: number }>('DELETE', '/watch', { folder }), // removed: documents taken out of the index
   mcpSettings: () => call<McpSettings>('GET', '/mcp/settings'),
   saveMcp: (enabled: boolean, allow: McpSettings['allow']) => call<McpSettings>('PUT', '/mcp/settings', { enabled, allow }),
   mcpLog: () => call<McpLogEntry[]>('GET', '/mcp/log?limit=50'),
@@ -205,5 +211,6 @@ export const api = {
   aiTest: () => call<{ ok: boolean; error?: string }>('POST', '/ai/test'), // one token, nothing from your files
   localModel: () => call<LocalModel>('GET', '/ai/local'),
   downloadLocal: () => call<LocalModel>('POST', '/ai/local/download'), // starts or resumes; a second call while it runs does nothing
+  cancelLocal: () => call<LocalModel>('POST', '/ai/local/cancel'), // stops after the piece it is on; what was downloaded stays, so Download resumes
   aiPreview: (o: { file_id: number } | { question: string }) => call<AiPreview>('GET', `/ai/preview?${new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)]))}`),
 }

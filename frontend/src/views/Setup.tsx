@@ -11,6 +11,11 @@ type Setup = {
 }
 
 const mb = (n: number) => Math.round(n / 1e6)
+const MAC = /Mac/.test(navigator.userAgent)
+const WIN = /Windows/.test(navigator.userAgent)
+// where the desktop app keeps its logs (config.app_home in the back end, home() in the shell)
+const LOGS = WIN ? '%LOCALAPPDATA%\\Sniff\\logs' : MAC ? '~/Library/Application Support/Sniff/logs' : '~/.local/share/sniff/logs'
+const TRAY = MAC ? 'its icon in the menu bar' : WIN ? 'its icon in the tray (bottom right; Windows 11 may hide it behind the ^ arrow)' : 'its tray icon'
 
 // Desktop app only: on first run, download the search model; on every start, wait until its server answers.
 // The dev back end has no /setup route, so in the browser this shows the app straight away.
@@ -18,6 +23,8 @@ export default function SetupGate({ children }: { children: ReactNode }) {
   const [s, setS] = useState<Setup | null>(null)
   const [done, setDone] = useState(MOCK)
   const [err, setErr] = useState('')
+  const [slow, setSlow] = useState(false) // stuck starting for a minute: say what to do
+  const phase = !s ? 'start' : !s.ready ? 'download' : 'server' // a download may take long; starting should not
 
   useEffect(() => {
     if (done) return
@@ -35,9 +42,16 @@ export default function SetupGate({ children }: { children: ReactNode }) {
     return () => { live = false; clearInterval(t) }
   }, [done])
 
+  useEffect(() => {
+    setSlow(false)
+    if (done || phase === 'download') return
+    const t = setTimeout(() => setSlow(true), 60_000)
+    return () => clearTimeout(t)
+  }, [done, phase])
+
   if (done) return children
 
-  const download = () => fetch(`${BASE}/setup/download`, { method: 'POST' }).catch((e) => setErr(e.message))
+  const download = () => fetch(`${BASE}/setup/download`, { method: 'POST' }).catch(() => setErr(`Sniff could not start the download. Quit Sniff from ${TRAY} and open it again.`))
   const total = s ? s.models.reduce((a, m) => a + m.size, 0) : 0
   const have = s ? s.models.reduce((a, m) => a + m.have, 0) : 0
   const error = err || s?.error
@@ -49,8 +63,8 @@ export default function SetupGate({ children }: { children: ReactNode }) {
       {s && !s.ready && (
         <>
           <p className="text-[13px] text-muted">
-            The first time, Sniff downloads its search and text-reading models ({mb(total)} MB). It runs on this laptop, and your documents never leave
-            it. The model is saved in <span className="break-all">{s.folder}</span>.
+            Sniff is getting ready. It downloads its search model and its reader for scans and photos, {mb(total)} MB, once. This needs the
+            internet and usually takes a minute or a few. After that Sniff works without the internet, and your documents never leave this computer.
           </p>
           {s.running || have > 0 ? (
             <div className="mt-5">
@@ -68,6 +82,12 @@ export default function SetupGate({ children }: { children: ReactNode }) {
         </>
       )}
       {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
+      {slow && (
+        <p className="mt-3 text-[13px] text-danger" role="alert">
+          Sniff is taking longer than usual to start. Quit Sniff from {TRAY} and open it again. If it still does not start, the details are in{' '}
+          <span className="break-all">{LOGS}</span>.
+        </p>
+      )}
     </div>
   )
 }

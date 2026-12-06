@@ -75,6 +75,7 @@ def sha256(path: Path) -> str:
 def fetch(key: str) -> None:
     name, url, digest, size = MODELS[key]
     dest, part = MODELS_DIR / name, MODELS_DIR / (name + ".part")
+    MODELS_DIR.mkdir(exist_ok=True)  # a fresh clone has no models/: without it every try fails and retries for ever
     if dest.exists():
         print(f"{name}: already there", flush=True)
         return

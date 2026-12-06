@@ -56,7 +56,7 @@ def test_names_from_the_question(docs, monkeypatch):
     assert a.answer.startswith("5,500.50 in total, from 2 documents")
     a = run(docs, monkeypatch, Route(route="facts", doc_type="utility_bill", field="amount_due", op="list",
                                      filters=Filters(holder="gas")))  # bills name no person: holder means the company
-    assert a.answer == "700 (gas.pdf)."
+    assert a.answer == "700 (Metro Gas, utility bill, Jan 2026)."
 
 
 def test_amount_due_of_one_bill_is_not_switched(docs, monkeypatch):
@@ -106,12 +106,12 @@ def test_utility_words_pick_the_provider(docs, monkeypatch):
 
 def test_next_expiring_skips_expired(docs, monkeypatch):
     a = run(docs, monkeypatch, Route(route="facts", doc_type="id_card", field="expiry_date", op="next_expiring"))
-    assert a.answer == "id_sara.jpg: expiry date 2026-12-05, in 13 days."
+    assert a.answer == "Sara Khan, ID card: expiry date 2026-12-05, in 13 days."
 
 
 def test_holder_filter(docs, monkeypatch):
     a = run(docs, monkeypatch, Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(holder="ali")))
-    assert a.answer == "2027-01-10 (id_ali.jpg)."
+    assert a.answer == "2027-01-10 (Ali Khan, ID card)."
 
 
 def test_invalid_template_falls_back_to_search(docs, monkeypatch):
@@ -143,11 +143,11 @@ def test_reminder_only_after_approval(docs, monkeypatch):
 # ---------- "How much is my gas bill?" means the latest bill ----------
 @pytest.mark.parametrize("question, slip, answer", [
     ("How much is my electricity bill?", Route(route="facts", doc_type="utility_bill", field="current_charges", op="sum"),
-     "2,500.50 (bill_2026-02.pdf), from the newest document (2026-02)."),
+     "2,500.50 (Northern Electric, utility bill, Feb 2026), from the newest document (2026-02)."),
     ("What is my electricity bill?", Route(route="facts", doc_type="utility_bill", field="amount_due", op="list", filters=Filters(provider="electric")),
-     "2,500.50 (bill_2026-02.pdf), from the newest document (2026-02)."),
+     "2,500.50 (Northern Electric, utility bill, Feb 2026), from the newest document (2026-02)."),
     ("How much is my gas bill?", Route(route="facts", doc_type="utility_bill", field="amount_due", op="sum", filters=Filters(provider="gas")),
-     "700 (gas.pdf), from the newest document (2026-01)."),
+     "700 (Metro Gas, utility bill, Jan 2026), from the newest document (2026-01)."),
 ])
 def test_a_bill_with_no_period_is_the_latest_bill(docs, monkeypatch, question, slip, answer):
     from sniff.ai import llm
@@ -178,11 +178,11 @@ def no_model(*a, **kw):
     ("How much did we spend on electricity in 2026?", "5,500.50 in total, from 2 documents."),
     ("How much were my electricity bills in 2026?", "5,500.50 in total, from 2 documents."),
     ("How many ID cards do I have?", "3 documents."),
-    ("What is the newest electricity bill amount?", "2,500.50 (bill_2026-02.pdf), from the newest document (2026-02)."),
-    ("When does Sara's ID card expire?", "2026-12-05 (id_sara.jpg)."),
-    ("Which ID card expires next?", "id_sara.jpg: expiry date 2026-12-05, in 13 days."),
-    ("What expires in the next 20 days?", "2026-12-05 (id_sara.jpg)."),
-    ("List my gas bills.", "700 (gas.pdf)."),
+    ("What is the newest electricity bill amount?", "2,500.50 (Northern Electric, utility bill, Feb 2026), from the newest document (2026-02)."),
+    ("When does Sara's ID card expire?", "2026-12-05 (Sara Khan, ID card)."),
+    ("Which ID card expires next?", "Sara Khan, ID card: expiry date 2026-12-05, in 13 days."),
+    ("What expires in the next 20 days?", "2026-12-05 (Sara Khan, ID card)."),
+    ("List my gas bills.", "700 (Metro Gas, utility bill, Jan 2026)."),
     ("When does Zara's ID card expire?", "No matching documents found."),  # a name the index does not have filters to nothing
 ])
 def test_rules_answer_common_questions_without_the_model(docs, monkeypatch, question, answer):
@@ -226,7 +226,7 @@ def test_what_institution_issued_answers_the_institution(docs, add_doc, monkeypa
     add_doc("/x/degree_sara.pdf", "certificate", {"holder_name": "Sara Khan", "title": "BSc Computer Science",
                                                   "institution": "Northfield College", "issue_date": "2024-07-01"})
     a = ask.ask(docs, "What institution issued Sara's degree?", today=TODAY)
-    assert a.answer == "Northfield College (degree_sara.pdf), from the newest document (2024-07-01)."
+    assert a.answer == "Northfield College (Sara Khan, certificate), from the newest document (2024-07-01)."
 
 
 def test_names_are_matched_against_the_indexed_facts(docs, add_doc, monkeypatch):
@@ -234,7 +234,7 @@ def test_names_are_matched_against_the_indexed_facts(docs, add_doc, monkeypatch)
     monkeypatch.setattr(llm, "chat_json", no_model)
     add_doc("/x/id_scan.jpg", "id_card", {"name": "OMARFAROOQ", "id_number": "44444-4444444-4", "expiry_date": "2028-01-06"})  # OCR joined the words
     a = ask.ask(docs, "When does Omar Farooq's card expire?", today=TODAY)
-    assert a.answer == "2028-01-06 (id_scan.jpg)." and a.query["filters"]["holder"] == "omar farooq"
+    assert a.answer == "2028-01-06 (Omarfarooq, ID card)." and a.query["filters"]["holder"] == "omar farooq"
 
 
 def test_when_reads_times_in_code():
@@ -267,7 +267,7 @@ def receipts(docs, add_doc):
     return docs
 
 
-ONE_RECEIPT = "45,000 (technest_2026-01-26.pdf), from the newest document (2026-01-26)."
+ONE_RECEIPT = "45,000 (TechNest Electronics, receipt, Jan 2026), from the newest document (2026-01-26)."
 
 
 @pytest.mark.parametrize("question", [
@@ -354,12 +354,12 @@ def test_a_persons_name_misread_as_a_shop_still_finds_their_card(cards, add_doc,
 
 
 @pytest.mark.parametrize("question, answer", [
-    ("When does Hina Raza's student card expire?", "2027-06-30 (hina_student.pdf)."),
-    ("When does Bilal Ahmed's driving licence expire?", "2026-12-14 (bilal_licence.png)."),
-    ("When does Bilal Ahmed's ID card expire?", "2029-05-06 (bilal_cnic.pdf)."),
+    ("When does Hina Raza's student card expire?", "2027-06-30 (Hina Raza, ID card)."),
+    ("When does Bilal Ahmed's driving licence expire?", "2026-12-14 (Bilal Ahmed, ID card)."),
+    ("When does Bilal Ahmed's ID card expire?", "2029-05-06 (Bilal Ahmed, ID card)."),
     ("How many ID cards does Hina Raza have?", "2 documents."),  # every kind of card, her CNIC counted once
     ("How many driving licences do I have?", "1 documents."),
-    ("When does Omar Farooq's ID card expire?", "2027-08-31 (omar_student.pdf)."),  # his only card, not "no documents"
+    ("When does Omar Farooq's ID card expire?", "2027-08-31 (Omar Farooq, ID card)."),  # his only card, not "no documents"
     ("When does Omar Farooq's CNIC expire?", "No matching documents found."),  # asked for by name: no fallback
 ])
 def test_the_kind_of_card_asked_for_is_the_one_answered(cards, monkeypatch, question, answer):
@@ -430,7 +430,7 @@ def test_model_output_is_checked_against_the_question(docs, monkeypatch):
     slip = Route(route="facts", doc_type="id_card", field="expiry_date", op="list", filters=Filters(year=2023, provider="NADRA"))
     monkeypatch.setattr(llm, "chat_json", lambda messages, model: slip.model_copy(deep=True))
     a = ask.ask(docs, "Ali Khan ID card?", today=TODAY)  # no operation word: the rules leave it to the model
-    assert a.parser == "model" and a.answer == "2027-01-10 (id_ali.jpg)."
+    assert a.parser == "model" and a.answer == "2027-01-10 (Ali Khan, ID card)."
     f = a.query["filters"]
     assert f["year"] is None and f["provider"] is None and f["holder"] == "ali khan"  # invented year and name dropped, the dropped name put back
 
@@ -560,9 +560,9 @@ def test_who_questions_read_the_person_field(docs, monkeypatch):
     from sniff.ai import llm
     monkeypatch.setattr(llm, "chat_json", no_model)
     a = ask.ask(docs, "Whose ID card expires on 5 December 2026?", today=TODAY)  # an expiry: lists the dates, with the files
-    assert "id_sara.jpg" in a.answer and a.parser == "rules"
+    assert "Sara Khan, ID card" in a.answer and a.parser == "rules"
     a = ask.ask(docs, "Who is on my newest ID card?", today=TODAY)
-    assert a.answer == "Ali Khan (id_ali.jpg), from the newest document (2027-01-10)." and a.parser == "rules"
+    assert a.answer == "Ali Khan (Ali Khan, ID card), from the newest document (2027-01-10)." and a.parser == "rules"
 
 
 def test_a_month_next_to_bill_names_the_bill_not_its_due_date(conn, add_doc, monkeypatch):
@@ -571,5 +571,52 @@ def test_a_month_next_to_bill_names_the_bill_not_its_due_date(conn, add_doc, mon
     for month, due in (("2026-10", "2026-11-15"), ("2026-11", "2026-12-15")):
         add_doc(f"/x/gas_{month}.pdf", "utility_bill", {"provider": "Metro Gas", "account_number": "MG-1", "billing_month": month,
                                                         "due_date": due, "current_charges": "100.0", "amount_due": "100.0"})
-    assert ask.ask(conn, "When is the October 2026 gas bill due?", today=TODAY).answer == "2026-11-15 (gas_2026-10.pdf)."
-    assert ask.ask(conn, "Which bills are due in November 2026?", today=TODAY).answer == "2026-11-15 (gas_2026-10.pdf)."
+    assert ask.ask(conn, "When is the October 2026 gas bill due?", today=TODAY).answer == "2026-11-15 (Metro Gas, utility bill, Oct 2026)."
+    assert ask.ask(conn, "Which bills are due in November 2026?", today=TODAY).answer == "2026-11-15 (Metro Gas, utility bill, Oct 2026)."
+
+
+@pytest.fixture
+def fees(conn, add_doc):
+    v = {"student_name": "Sara Ali", "registration_number": "22K-4512", "institution": "Northern University"}
+    add_doc("/x/fee_spring.pdf", "fee_voucher", {**v, "semester": "Spring 2026", "amount": "140000.0", "due_date": "2026-06-10"})
+    add_doc("/x/fee_fall.pdf", "fee_voucher", {**v, "semester": "Fall 2026", "amount": "151200.0", "due_date": "2026-12-10"})
+    return conn
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("How much is my university fee?", "151,200 (Sara Ali, fee voucher, Fall 2026), from the newest document (2026-12-10)."),
+    ("How much is my fee?", "151,200 (Sara Ali, fee voucher, Fall 2026), from the newest document (2026-12-10)."),
+    ("What is the tuition?", "151,200 (Sara Ali, fee voucher, Fall 2026), from the newest document (2026-12-10)."),
+    ("What is the fee voucher amount?", "151,200 (Sara Ali, fee voucher, Fall 2026), from the newest document (2026-12-10)."),
+    ("When is my fee due?", "2026-12-10 (Sara Ali, fee voucher, Fall 2026), from the newest document (2026-12-10)."),
+])
+def test_fee_questions_are_answered_from_the_voucher_facts(fees, monkeypatch, question, answer):
+    from sniff.ai import llm
+    monkeypatch.setattr(llm, "chat_json", no_model)  # AI off or on, the rules answer
+    monkeypatch.setattr(llm, "chat", no_model)
+    a = ask.ask(fees, question, today=TODAY)
+    assert a.route == "facts" and a.parser == "rules" and a.answer == answer
+
+
+def test_a_late_fee_question_is_left_to_the_page(fees):
+    r, _ = ask.understand(fees, "How much is my fee if I pay after the due date?", TODAY)
+    assert r.route == "search"  # no field holds the amount after the due date
+
+
+def test_written_answers_do_not_say_passage(conn, monkeypatch):
+    from sniff.ai import llm
+    text_doc(conn, "C:/d/fee.txt", "Fee voucher. Payable after due date 152,700. Payable within due date 151,200.")
+    monkeypatch.setattr(llm, "chat", lambda messages, **kw: "The fee is 151,200 (Passage 1). It is stated in Passage [1] and in passage 1.")
+    a = ask.answer_from_search(conn, "What does the fee voucher say?")
+    assert a.answer == "The fee is 151,200 [1]. It is stated [1] and [1]." and "passage" not in a.answer.lower()
+
+
+def test_month_without_year_falls_back_a_year(docs, add_doc, monkeypatch):
+    # "November" on 22 Nov 2026 means November 2026; with no bill then, last November's bill answers, and says so
+    add_doc("/x/gas_nov.pdf", "utility_bill", {"provider": "Metro Gas", "billing_month": "2025-11", "current_charges": "650.0", "amount_due": "650.0"})
+    r = Route(route="facts", doc_type="utility_bill", field="amount_due", op="list", filters=Filters(provider="gas", month="November 2026"))
+    monkeypatch.setattr(ask, "understand", lambda conn, q, today: (r, "rules"))
+    a = ask.ask(docs, "gas bill in november", today=TODAY)
+    assert a.answer.startswith("Nothing for November 2026. From November 2025: 650") and len(a.sources) == 1
+    assert "2025" in a.reading
+    assert ask.ask(docs, "gas bill in november 2026", today=TODAY).answer == "No matching documents found."  # a year named: no fallback

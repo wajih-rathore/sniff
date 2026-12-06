@@ -3,20 +3,20 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Ban, Bell, Bot, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronRight, ClipboardCheck, Copy, Download, ExternalLink, Eye, Files, Folder, FolderOpen, History,
-  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, Pencil, PlugZap, Plus, Power, Scale, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
+  Cpu, Info, KeyRound, Keyboard, LayoutGrid, Link, ListX, FolderSearch, Pause, Pencil, Play, PlugZap, Plus, Power, Scale, ScanText, Search, SlidersHorizontal, Sparkles, TriangleAlert, Wrench, X, Zap, type LucideIcon,
 } from 'lucide-react'
 import {
   api, type AiPreview, type AiProvider, type AiSave, type AiSettings, type Answer, type Document, type Fact, type Hit, type IndexStatus, type LocalModel, type McpLogEntry, type McpSettings, type Overview,
-  type ReminderPreview, type ReviewItem, type Source, type UpcomingItem, type WatchInfo,
+  type ReminderPreview, type ReviewItem, type Source, type SuggestedFolder, type UpcomingItem, type WatchInfo,
 } from '../api'
-import { label, money, plural, show, typeName } from '../ui'
+import { about, label, money, plural, show, typeName } from '../ui'
 import { currency, fmtDay, headline } from './answer'
 import { Act, Foot, I, Keys, St, Tile, Tog, type Toast } from './parts'
 import { inDesktop, native } from './native'
 
 type Screen = 'search' | 'answer' | 'review' | 'overview' | 'settings'
-type Level = 'top' | 'agent' | 'advanced' | 'log' | 'ai' | 'provider' | 'aipreview'
-const PARENT: Record<Level, Level> = { top: 'top', agent: 'top', advanced: 'top', log: 'agent', ai: 'top', provider: 'ai', aipreview: 'ai' }
+type Level = 'top' | 'agent' | 'advanced' | 'log' | 'ai' | 'provider' | 'aipreview' | 'localsetup'
+const PARENT: Record<Level, Level> = { top: 'top', agent: 'top', advanced: 'top', log: 'agent', ai: 'top', provider: 'ai', aipreview: 'ai', localsetup: 'provider' }
 type AiField = 'base_url' | 'model' | 'key'
 const PROVIDERS: Record<AiProvider, [name: string, note: string]> = {
   off: ['Off', 'Search, facts and totals still work'], local: ['This laptop', 'Free and private. Nothing leaves this laptop'],
@@ -27,7 +27,7 @@ const PROVIDERS: Record<AiProvider, [name: string, note: string]> = {
 const GROQ = { base_url: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b', keys: 'https://console.groq.com/keys' }
 const isGroq = (s: AiSettings | null) => s?.provider === 'openai' && /^https?:\/\/api\.groq\.com([:/]|$)/i.test(s.base_url)
 const aiName = (s: AiSettings) => (isGroq(s) ? 'Groq' : PROVIDERS[s.provider][0])
-type Src = { file_id: number; path: string; name: string; page: number }
+type Src = { file_id: number; path: string; name: string; page: number; title?: string | null } // title: as search shows it, when known
 type Item = { id: string; kind: 'file' | 'fold' | 'cmd' | 'add'; title: ReactNode; type?: string | null; icon?: LucideIcon; acc?: string; why: string; src?: Src; hit?: Hit; run?: () => void }
 type PAct = { icon: LucideIcon; name: string; keys?: string[]; run: () => void }
 type SRow = { id: string; head?: string; icon?: LucideIcon; tile?: ReactNode; t: string; m?: string; right?: ReactNode; chev?: boolean; add?: boolean; pl?: boolean // pl: a line of sent text
@@ -37,11 +37,16 @@ const EXPIRY = ['expiry_date', 'warranty_until', 'end_date']
 const ACTION_DATES = [...EXPIRY, 'due_date'] // ACTION_DATE_FIELDS in schemas.py: dates a reminder can be made for
 const PLATFORM = navigator.userAgent // names the system's own words: File Explorer, Finder; Windows, macOS
 const FILES = /Mac/.test(PLATFORM) ? 'Finder' : /Windows/.test(PLATFORM) ? 'File Explorer' : 'the file manager'
+const TERMINAL = /Mac/.test(PLATFORM) ? 'Terminal' : /Windows/.test(PLATFORM) ? 'PowerShell' : 'a terminal'
 const SIGN_IN = /Mac/.test(PLATFORM) ? 'Start with macOS' : /Windows/.test(PLATFORM) ? 'Start with Windows' : 'Start when you sign in'
-const msg = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
-  ? "Sniff's background service is not answering. Quit Sniff from the tray and open it again" : (e as Error)?.message ?? String(e)
+const down = (e: unknown) => e instanceof TypeError && /fetch|network|load failed/i.test(e.message) // the back end is not answering
+const RECONNECT = "Reconnecting to Sniff's background service…" // the desktop app starts it again, up to 3 times
+const GIVE_UP = "Sniff's background service is not answering. Quit Sniff from the tray and open it again"
+const GIVE_UP_AFTER = 18 // missed status checks (5 s apart) before the reconnecting message gives way to GIVE_UP
+const msg = (e: unknown) => down(e) ? RECONNECT : (e as Error)?.message ?? String(e)
 const plain = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? money(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtDay(v) : v) // a stored value as people read it
 const mb = (n: number) => Math.round(n / 1e6).toLocaleString('en-US') // megabytes, as the first-run screen counts them
+const gb = (n: number) => (n / 1e9).toFixed(1)
 const words = (q: string) => q.toLowerCase().split(/\W+/).filter((w) => w.length > 1)
 const shortTitle = (s: Pick<Source, 'title' | 'name'>, type?: string | null) => (s.title || s.name).replace(type ? `, ${typeName(type)}` : /, (utility bill|receipt|bank statement|fee voucher)(?=,)/, '')
 const dayDiff = (iso: string) => Math.round((new Date(new Date().toDateString()).getTime() - new Date(new Date(iso).toDateString()).getTime()) / 86_400_000)
@@ -120,6 +125,7 @@ export default function Launcher() {
   const [preview, setPreview] = useState(false)
   const [paneAr, setPaneAr] = useState<number | null>(null) // the preview pane's free height over its width, for the page crop
   const [pvSel, setPvSel] = useState(0) // the row shown in the preview: follows the selection after a 120 ms dwell
+  const [pvShown, setPvShown] = useState('') // the picture on screen: the previous page fades until the next one loads
   const [recent, setRecent] = useState<Document[] | null>(null)
   const [panel, setPanel] = useState(false)
   const [pSel, setPSel] = useState(0)
@@ -132,6 +138,8 @@ export default function Launcher() {
   const [stream, setStream] = useState('')
   const [asking, setAsking] = useState(false)
   const [starting, setStarting] = useState(false) // the chat model is loading: the first written answer waits for it
+  const [reading, setReading] = useState(0) // how many documents the model is reading for this answer
+  const [secs, setSecs] = useState(0) // seconds this answer has taken so far
   const [details, setDetails] = useState(false)
   const [xOpen, setXOpen] = useState<Record<string, boolean>>({})
   // review
@@ -144,6 +152,7 @@ export default function Launcher() {
   const [up, setUp] = useState<UpcomingItem[]>([])
   const [queued, setQueued] = useState(0)
   const [ix, setIx] = useState<IndexStatus | null>(null) // reading progress, polled below
+  const [misses, setMisses] = useState(0) // status checks in a row the back end did not answer; 0 when it answers
   const [watch, setWatch] = useState<WatchInfo | null>(null)
   const [level, setLevel] = useState<Level>('top')
   const [mcp, setMcp] = useState<McpSettings | null>(null)
@@ -160,9 +169,11 @@ export default function Launcher() {
   const [hotkeyNote, setHotkeyNote] = useState<string | null>(null)
   const [autostart, setAutostart] = useState(false)
   const [adding, setAdding] = useState(false) // typing a folder path in Settings
-  const [suggest, setSuggest] = useState<{ name: string; path: string }[]>([]) // usual folders, offered while adding
+  const [suggest, setSuggest] = useState<SuggestedFolder[]>([]) // usual folders, offered while adding
   const [google, setGoogle] = useState(false) // Google Calendar connected
   const [confirm, setConfirm] = useState<{ p: ReminderPreview; f: Fact } | null>(null) // what Google would receive, shown before sending
+  const [rm, setRm] = useState<{ folder: string; files: number } | null>(null) // a folder to remove, shown before removing
+  const [cloudAsk, setCloudAsk] = useState(false) // turning on Read scans and photos: what it sends, shown before it does
 
   const input = useRef<HTMLInputElement>(null)
   const pInput = useRef<HTMLInputElement>(null)
@@ -173,6 +184,7 @@ export default function Launcher() {
   const lastH = useRef(0)
   const hAnim = useRef<Animation | null>(null)
   const toastT = useRef(0)
+  const testSeq = useRef(0) // only the newest Test's result is shown: a slow, older one must not replace it
 
   const say = (text: string, icon: LucideIcon = Check) => {
     setErr('')
@@ -180,12 +192,17 @@ export default function Launcher() {
     clearTimeout(toastT.current)
     toastT.current = window.setTimeout(() => setToast(null), 2400)
   }
-  const fail = (what: string) => (e: unknown) => setErr(`Could not ${what}: ${msg(e)}`)
+  const fail = (what: string) => (e: unknown) => {
+    if (down(e)) setMisses((m) => m || 1)
+    setErr(down(e) ? msg(e) : `Could not ${what}: ${msg(e)}`)
+  }
   const attempt = (p: Promise<unknown>, done: string, icon: LucideIcon, what: string) => p.then(() => say(done, icon), fail(what))
-  const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.name} at page ${s.page}`, ExternalLink, 'open the file')
+  const open = (s: Src) => attempt(native.openFile(s.file_id, s.path, s.page).then(native.hide), `Opening ${s.title || s.name} at page ${s.page}`, ExternalLink, 'open the file')
   const reveal = (path: string) => attempt(native.reveal(path), `Showing ${path.split(/[\\/]/).pop()} in ${FILES}`, Check, `show it in ${FILES}`)
   const copy = (text: string, done = `Copied ${text}`) => attempt(navigator.clipboard.writeText(text), done, Check, 'copy')
   const loadRecent = () => api.recent(3).then(setRecent, (e) => { setRecent([]); fail('reach Sniff')(e) })
+  const togglePause = () => attempt((ix?.paused ? api.resumeIndex() : api.pauseIndex()).then(setIx),
+    ix?.paused ? 'Reading again' : 'Reading paused', ix?.paused ? Play : Pause, ix?.paused ? 'resume reading' : 'pause reading')
 
   useEffect(() => {
     loadRecent()
@@ -236,19 +253,33 @@ export default function Launcher() {
     if (screen !== 'settings' || !lm?.running) return
     const t = setInterval(() => api.localModel().then((v) => {
       setLm(v)
-      if (v.ready && !v.running) { api.aiSettings().then(setAi, () => {}); say("This laptop's model is ready. Pick This laptop under Provider") }
+      if (v.ready && !v.running) { // the back end has switched to This laptop by now
+        api.aiSettings().then((s) => { setAi(s); say(s.provider === 'local' ? "This laptop's AI is ready and in use" : "This laptop's model is downloaded") }, () => {})
+      }
     }, () => {}), 1000)
     return () => clearInterval(t)
   }, [screen, lm?.running])
 
+  useEffect(() => {
+    if (!asking) return
+    const t = setInterval(() => setSecs((n) => n + 1), 1000)
+    return () => clearInterval(t)
+  }, [asking])
+
   // Reading progress: every 2 s while Sniff reads files, every 5 s otherwise, so a folder just added shows up quickly
   useEffect(() => {
     let t = 0, alive = true
-    const tick = () => api.indexStatus().then((x) => { if (alive) { setIx(x); t = window.setTimeout(tick, x.running || x.queued ? 2000 : 5000) } },
-      () => { if (alive) t = window.setTimeout(tick, 5000) })
+    const tick = () => api.indexStatus().then((x) => { if (alive) { setIx(x); setMisses(0); t = window.setTimeout(tick, x.running || x.queued ? 2000 : 5000) } },
+      () => { if (alive) { setMisses((m) => m + 1); t = window.setTimeout(tick, 5000) } })
     tick()
     return () => { alive = false; clearTimeout(t) }
   }, [])
+  // The back end answers again after missing checks: drop the error and load this screen's data again.
+  const wasDown = useRef(false)
+  useEffect(() => {
+    if (misses) { wasDown.current = true; return }
+    if (wasDown.current) { wasDown.current = false; setErr(''); load(screen) }
+  }, [misses])
   useEffect(() => { if (screen === 'settings') api.watched().then(setWatch, () => {}) }, [ix?.done, ix?.queued]) // folder counts follow the reading
   useEffect(() => { if (adding) { setSel(0); api.suggestFolders().then(setSuggest, () => setSuggest([])) } }, [adding])
   useEffect(() => { if (ix && !ix.running) loadRecent() }, [ix?.running])
@@ -256,6 +287,11 @@ export default function Launcher() {
   /* ---------- screens ---------- */
   const go = (s: Screen) => {
     setScreen(s); setSel(0); setQ(''); setPanel(false); setPreview(false); setErr(''); setEdit(null); setEditErr(''); setCapturing(false); setAdding(false); setEditing(null)
+    if (s === 'settings') setLevel('top')
+    load(s)
+    input.current?.focus()
+  }
+  const load = (s: Screen) => {
     if (s === 'search') loadRecent()
     if (s === 'review') { setQueue(null); api.review().then((l) => { setQueue(l); setTotal(l.length) }, fail('load the facts to review')) }
     if (s === 'overview') {
@@ -267,27 +303,22 @@ export default function Launcher() {
       api.review().then(setQueue, () => {})
     }
     if (s === 'settings') {
-      setLevel('top')
       api.watched().then(setWatch, fail('load the folders'))
       api.mcpSettings().then(setMcp, fail('load agent access'))
       api.mcpLog().then(setLog, () => setLog([]))
       api.aiSettings().then(setAi, fail('load the AI settings'))
       api.localModel().then(setLm, () => setLm(null))
+      testSeq.current++; setAiTest(null) // a Test from an earlier visit may be out of date
     }
-    input.current?.focus()
   }
+  const showSearch = () => { setScreen('search'); setQ(question) } // the search results for the same question
   const ask = (text: string) => {
     const id = ++seq.current
-    setScreen('answer'); setQuestion(text); setAns(null); setStream(''); setAsking(true); setStarting(false); setDetails(false); setXOpen({}); setErr(''); setPanel(false); setPreview(false); setSel(0)
+    setScreen('answer'); setQuestion(text); setAns(null); setStream(''); setAsking(true); setStarting(false); setReading(0); setSecs(0); setDetails(false); setXOpen({}); setErr(''); setPanel(false); setPreview(false); setSel(0)
     // Nothing arrives while the chat model loads (seconds on a cold start), so ask the back end whether it is loading.
     const poll = window.setInterval(() => api.model().then((m) => id === seq.current && setStarting(m.starting), () => {}), 1500)
-    api.askStream(text, (t) => { if (id === seq.current) { clearInterval(poll); setStarting(false); setStream((s) => s + t) } })
-      .then((a) => { if (id === seq.current) setAns(a) }, (e) => {
-        if (id !== seq.current) return
-        // the openai client's message when nothing answers on the chat model's port
-        if (/APIConnectionError|Connection error/.test(msg(e))) setErr('The chat model is not running, so Sniff cannot answer this. Search works without it')
-        else fail('answer')(e)
-      })
+    api.askStream(text, (t) => { if (id === seq.current) { clearInterval(poll); setStarting(false); setStream((s) => s + t) } }, (n) => { if (id === seq.current) setReading(n) })
+      .then((a) => { if (id === seq.current) setAns(a) }, (e) => { if (id === seq.current) fail('answer')(e) }) // the back end's reason is plain: the time limit, or why the AI did not start
       .finally(() => { clearInterval(poll); if (id === seq.current) { setAsking(false); setStarting(false) } })
   }
 
@@ -305,6 +336,8 @@ export default function Launcher() {
   const strong = (hits ?? []).filter((h) => h.match !== 'meaning'), weak = (hits ?? []).filter((h) => h.match === 'meaning')
   const fold = strong.length > 0 && weak.length > 0 && !more
   const commandItems = COMMANDS.map(([n, d, icon, s]): Item => ({ id: `c${s}`, kind: 'cmd', title: n, icon, why: d, run: () => go(s) }))
+  const pauseItem: Item[] = ix && (ix.running || ix.queued) ? [{ id: 'pause', kind: 'cmd', title: ix.paused ? 'Resume reading' : 'Pause reading',
+    icon: ix.paused ? Play : Pause, why: ix.paused ? 'Sniff reads the rest of your files' : 'Sniff stops reading until you resume or it restarts. Search keeps working', run: togglePause }] : []
   let items: Item[] = []
   if (screen === 'search') {
     if (query.startsWith('/'))
@@ -315,13 +348,14 @@ export default function Launcher() {
         : weak.map(fileItem))]
     } else if (recent?.length)
       items = [...recent.map((d): Item => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
-        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...commandItems] // the screens, for people who never type "/"
+        src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...pauseItem, ...commandItems] // the screens, for people who never type "/"
     else if (recent)
-      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }]
+      items = [{ id: 'add', kind: 'add', title: 'Add a folder…', icon: Plus, why: 'Sniff reads the documents in the folders you choose', run: () => { go('settings'); setAdding(true) } }, ...pauseItem, ...commandItems]
   }
   const at = Math.min(sel, Math.max(items.length - 1, 0))
   const cur = items[at] as Item | undefined
   const pv = items[Math.min(pvSel, items.length - 1)] as Item | undefined
+  const pvSrc = pv?.src && paneAr ? api.cropUrl(pv.src.file_id, { ...(pv.hit?.fact ? { fact_id: pv.hit.fact.id } : { page: pv.src.page, q: pv.hit ? query : '' }), ar: paneAr }) : ''
   const canPreview = !!cur && (cur.kind === 'file' || cur.kind === 'fold')
   const showPane = screen === 'search' && preview && canPreview
   const enterItem = (it?: Item) => {
@@ -337,6 +371,7 @@ export default function Launcher() {
 
   /* ---------- answer ---------- */
   const h = ans ? headline(ans) : null
+  const failed = screen === 'answer' && !asking && !ans && !stream && !!err // no answer came: the reason is in err
   const alts = ans?.alternatives ?? []
   const choices = alts.length
     ? alts.map((x, i) => { const v = ans!.conflicts.flatMap((c) => c.values).find((v) => v.fact_id === x.fact_id); return { key: x.key, fact_id: x.fact_id, src: x.source, value: v ? plain(v.value) : h?.alts?.[i] ?? '' } })
@@ -370,6 +405,7 @@ export default function Launcher() {
   const answerPrimary = () => {
     if (!ans) return
     if (choices.length && alts.length) return showDetails(true)
+    if (ans.route === 'none') return ans.sources[0] && open(ans.sources[0]) // nothing was answered: there is nothing to copy
     copy(h?.value ?? ans.answer, `Copied ${h?.value ?? 'the answer'}`)
   }
 
@@ -387,7 +423,7 @@ export default function Launcher() {
   const reviewDocs = new Set((queue ?? []).map((r) => r.fact.file_id)).size
   const expiring = up.filter((u) => EXPIRY.includes(u.fact.field) && u.days_left >= 0)
   const oRows: SRow[] = ov ? [
-    { id: 'files', tile: <Tile icon={Files} tone="neutral" />, t: 'Files indexed',
+    { id: 'files', tile: <Tile icon={Files} tone="neutral" />, t: 'Files read',
       m: `${plural(ov.total_files, 'file', 'files')}${watch?.folders.length ? ` in ${plural(watch.folders.length, 'folder', 'folders')}` : ''}, ${plural(ov.documents, 'document', 'documents')}`,
       right: ov.errors ? <St kind="warn">{ov.errors} not read</St> : queued ? <St kind="dim">Reading {queued}</St> : <St kind="ok">Up to date</St>,
       ctx: 'Folders and their status are in Settings', act: 'Open Settings', run: () => go('settings') },
@@ -399,16 +435,16 @@ export default function Launcher() {
       right: expiring[0] && <span className="acc">{expiring[0].days_left === 0 ? 'today' : `next in ${plural(expiring[0].days_left, 'day', 'days')}`}</span>,
       ctx: expiring[0] ? `Opens ${expiring[0].document} at page ${expiring[0].fact.page}` : 'Warranties, ID cards, passports, policies and tenancies',
       act: expiring[0] && 'Open', run: expiring[0] && (() => open({ file_id: expiring[0].fact.file_id, path: expiring[0].path, name: expiring[0].document, page: expiring[0].fact.page })) },
-    { id: 'missing', tile: <Tile icon={ListX} tone="neutral" />, t: 'Missing fields',
+    { id: 'missing', tile: <Tile icon={ListX} tone="neutral" />, t: 'Details not found',
       m: ov.missing_required.length
         ? `${ov.missing_required[0].title || ov.missing_required[0].name} has no ${ov.missing_required[0].fields.map((f) => label(f).toLowerCase()).join(', ')}${ov.missing_required.length > 1 ? ` · ${ov.missing_required.length - 1} more` : ''}`
-        : 'Every document has the fields its type needs', ctx: 'Fields a document of its type should have',
+        : 'Every document has the details its type needs', ctx: 'Details a document of its type usually has, such as the amount on a bill',
       act: ov.missing_required[0] && 'Open', run: ov.missing_required[0] && (() => api.document(ov.missing_required[0].file_id).then((d) => open({ file_id: d.id, path: d.path, name: d.name, page: 1 }), fail('open it'))) },
-    ...(ov.conflicts ? [{ id: 'conflicts', tile: <Tile icon={Scale} tone="warn" />, t: 'Conflicts', m: `${plural(ov.conflicts, 'record has', 'records have')} copies that disagree`,
+    ...(ov.conflicts ? [{ id: 'conflicts', tile: <Tile icon={Scale} tone="warn" />, t: 'Copies that disagree', m: `${plural(ov.conflicts, 'document has copies', 'documents have copies')} with different values`,
       ctx: 'Ask about the record to pick the right value' }] : []),
-    { id: 'review', tile: <Tile icon={ClipboardCheck} tone={ov.needs_review ? 'warn' : 'neutral'} />, t: 'Facts to review',
-      m: ov.needs_review ? `${plural(ov.needs_review, 'fact', 'facts')} in ${plural(reviewDocs || 1, 'document', 'documents')}` : 'Nothing to review',
-      ctx: 'Shows one fact at a time, with its page', act: 'Start review', run: () => go('review') },
+    { id: 'review', tile: <Tile icon={ClipboardCheck} tone={ov.needs_review ? 'warn' : 'neutral'} />, t: 'Details to check',
+      m: ov.needs_review ? `${plural(ov.needs_review, 'detail', 'details')} in ${plural(reviewDocs || 1, 'document', 'documents')}` : 'Nothing to review',
+      ctx: 'Shows one detail at a time, with its page', act: 'Start review', run: () => go('review') },
   ] : []
 
   /* ---------- settings ---------- */
@@ -423,16 +459,17 @@ export default function Launcher() {
   const toggleAutostart = () => { const on = !autostart; attempt(native.setAutostart(on).then(() => setAutostart(on)), on ? 'Sniff starts when you sign in' : 'Sniff no longer starts when you sign in', Check, 'change this') }
   const folderStatus = (f: string) => {
     const c = watch?.counts?.[f]
-    if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">Reading {ix.done ?? 0} of {ix.total ?? 0}</St>
-    return !c ? null : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Sorting {c.waiting}</St> : <St kind="ok">All read</St>
+    if (ix?.running && ix.current?.startsWith(f)) return <St kind="dim">{ix.paused ? 'Paused at' : 'Reading'} {ix.done ?? 0} of {ix.total ?? 0}</St>
+    return !c || misses || err ? null : !c.files ? <St kind="dim">{c.looked ? 'No files Sniff can read' : 'Waiting its turn'}</St>
+      : c.errors ? <St kind="warn">{c.errors} not read</St> : c.waiting ? <St kind="dim">Finding details in {c.waiting}</St> : <St kind="ok">All read</St>
   }
   const sub = (l: Level) => { setLevel(l); setSel(0); setQ(''); setErr(''); setEditing(null) }
   // AI: each change saves at once, as in the rest of Settings. The key is typed into the bar and never shown again.
   const remote = ai?.provider === 'anthropic' || ai?.provider === 'openai'
   const saveAi = (patch: Partial<AiSave>, done?: string) => !ai ? Promise.resolve(false)
-    : api.saveAi({ provider: ai.provider, base_url: ai.base_url, model: ai.model, allow: ai.allow, ...patch })
+    : api.saveAi({ provider: ai.provider, base_url: ai.base_url, model: ai.model, allow: ai.allow, read_images: ai.read_images, ...patch })
       .then((s) => {
-        setAi(s); setAiTest(null)
+        setAi(s); testSeq.current++; setAiTest(null)
         if (done) say(ai.key_saved && !s.key_saved && !('key' in patch) ? `${done}. The key was for the old server, so it was removed` : done)
         return true
       }, (e) => { fail('save')(e); return false })
@@ -443,7 +480,11 @@ export default function Launcher() {
     saveAi(f === 'key' ? { key: v } : { [f]: v }, f === 'key' ? (v ? "Saved the key in the system's password store" : 'Removed the key') : `Saved the ${f === 'model' ? 'model' : 'base URL'}`)
       .then((ok) => { if (ok) { setEditing(null); setQ('') } })
   }
-  const runTest = () => { setAiTest('busy'); api.aiTest().then(setAiTest, (e) => setAiTest({ ok: false, error: msg(e) })) }
+  const runTest = () => {
+    const id = ++testSeq.current
+    setAiTest('busy')
+    api.aiTest().then((r) => id === testSeq.current && setAiTest(r), (e) => id === testSeq.current && setAiTest({ ok: false, error: msg(e) }))
+  }
   const openAiPreview = () => { sub('aipreview'); setAiPv(null); setPvOpen({}); api.recent(6).then(setPvDocs, () => setPvDocs([])) }
   const loadPv = (o: { file_id: number } | { question: string }, of: string) => {
     const doc = 'file_id' in o
@@ -451,16 +492,25 @@ export default function Launcher() {
     api.aiPreview(o).then((r) => setAiPv({ of, doc, r }), (e) => { setAiPv(null); fail('make the preview')(e) })
   }
   // This laptop's model, as the first-run screen downloads the search model: its size, then progress, paused, or the back end's error
-  const downloadLocal = () => api.downloadLocal().then(setLm, fail('start the download'))
+  const downloadLocal = () => api.downloadLocal().then((v) => { setLm(v); return true }, (e) => { fail('start the download')(e); return false })
+  const cancelLocal = () => api.cancelLocal().then(setLm, fail('cancel the download')) // what came stays; Resume download continues from it
   const localRow = (m: LocalModel): SRow => {
     const started = m.running || m.have > 0
     return { id: 'local', icon: Download, t: "This laptop's model",
-      m: started ? `${mb(m.have)} of ${mb(m.size)} MB${m.running ? '' : ', paused'}` : `Not downloaded yet, ${mb(m.size)} MB`,
+      m: m.checking ? 'Checking the download…' : started ? `${mb(m.have)} of ${mb(m.size)} MB${m.running ? '' : ', paused'}` : `Not downloaded yet, ${mb(m.size)} MB`,
       right: m.error ? <St kind="warn">{m.running ? 'Retrying' : 'Failed'}</St>
         : started ? <span className="prog"><b style={{ '--p': `${Math.round((m.have / m.size) * 100)}%` } as CSSProperties} /></span> : undefined,
-      act: m.running ? undefined : m.have ? 'Resume download' : 'Download', run: m.running ? undefined : downloadLocal,
-      ctx: 'It runs here, so nothing leaves this laptop. Once it is here, pick This laptop under Provider' }
+      act: m.running ? 'Cancel' : m.have ? 'Resume download' : 'Download', run: m.running ? cancelLocal : downloadLocal,
+      ctx: 'It runs here, so nothing leaves this laptop. When it is here, Sniff switches to it' }
   }
+  // Choosing This laptop before its model is here: what the download costs, then Download or Cancel
+  const localSetupRows = (): SRow[] => !lm ? [] : [
+    { id: 'lsabout', icon: Info, pl: true, t: `This laptop's AI runs on your computer, so nothing leaves it. It needs a one-time download of ${gb(lm.size)} GB, `
+      + `about ${Math.max(1, Math.round((lm.size * 8) / 50e6 / 60))} minutes on a 50 Mbit/s connection, and uses about 2.3 GB of memory while it answers.` },
+    { id: 'lsgo', icon: Download, t: lm.have ? 'Resume the download and use This laptop' : 'Download and use This laptop', act: 'Download',
+      run: () => downloadLocal().then((ok) => ok && sub('ai')) },
+    { id: 'lscancel', icon: X, t: 'Cancel', m: 'Go back without downloading', act: 'Cancel', run: () => sub('provider') },
+  ]
   const aiRows = (): SRow[] => !ai ? [] : [
     { id: 'provider', icon: Sparkles, t: 'Provider', m: isGroq(ai) ? 'Groq (free tier)' : PROVIDERS[ai.provider][0], chev: true, act: 'Change', run: () => sub('provider'),
       ctx: ai.provider === 'off' ? 'Search, facts and sums work without AI' : 'AI only fills gaps: fields the rules missed, and written answers' },
@@ -480,23 +530,30 @@ export default function Launcher() {
       m: aiTest === 'busy' ? 'Testing…' : aiTest ? aiTest.error : 'Not tested yet',
       right: aiTest && aiTest !== 'busy' ? (aiTest.ok ? <St kind="ok">Works</St> : <St kind="warn">Failed</St>) : undefined,
       act: 'Test', run: runTest, ctx: 'Asks for one token. Nothing from your files is sent' }] : []),
+    ...(remote ? [{ id: 'readimages', icon: ScanText, t: 'Read scans and photos', m: ai.read_images ? `By ${aiName(ai)}: faster, and every picture with text is sent` : 'On this laptop',
+      on: ai.read_images, toggle: () => (ai.read_images ? saveAi({ read_images: false }, 'Scans and photos are read on this laptop again') : (setCloudAsk(true), setPanel(true), setPSel(0))),
+      ctx: 'The provider reads several at once: much faster on a slow laptop. Pictures without text are never sent' }] : []),
     { id: 'aipreview', icon: Eye, t: 'Preview what is sent', m: ai.provider === 'local' ? 'Nothing leaves this laptop' : 'For a question or a document',
       chev: true, act: 'Open', run: openAiPreview, ctx: 'Shows exactly what would be sent, before anything is' },
     ...(lm && !lm.ready ? [localRow(lm), ...(lm.error ? [{ id: 'localerr', icon: TriangleAlert, t: lm.error, pl: true }] : [])] : []), // the error in full
     ...(remote ? ai.hidden.map((t, i): SRow => {
       const on = ai.allow.includes(t)
       return { id: `h${t}`, head: i ? undefined : 'Sent only if you allow it', tile: <Tile type={t} size="xs" />, t: t === 'other' ? 'Unsorted files' : label(typeName(t, 2)),
-        m: on ? 'Sent, ID numbers masked' : 'Never sent', on, toggle: () => saveAi({ allow: on ? ai.allow.filter((x) => x !== t) : [...ai.allow, t] }),
+        m: on ? 'Sent, ID numbers masked' : ai.read_images ? 'Scans and photos are sent to be read' : 'Never sent', on, toggle: () => saveAi({ allow: on ? ai.allow.filter((x) => x !== t) : [...ai.allow, t] }),
         ctx: 'Other types send only the lines near a missing field, with ID numbers masked' }
     }) : []),
   ]
-  const providerRows = (): SRow[] => (Object.keys(PROVIDERS) as AiProvider[]).filter((p) => p !== 'local' || ai?.local_available || ai?.provider === 'local')
-    .flatMap((p) => [{ id: `p${p}`, icon: { off: Power, anthropic: Sparkles, openai: Link, local: Cpu }[p], t: PROVIDERS[p][0], m: PROVIDERS[p][1],
-      right: ai?.provider === p && !isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: 'Use',
-      run: () => { saveAi({ provider: p, model: p === ai?.provider ? ai.model : '' }).then((ok) => ok && sub('ai')) } },
+  // This laptop is always listed. Without its model it offers the download; with the model but no llama-server it says so.
+  const providerRows = (): SRow[] => (Object.keys(PROVIDERS) as AiProvider[])
+    .flatMap((p) => {
+      const blocked = p === 'local' && !!ai && !ai.local_available, setup = blocked && !!lm && !lm.ready
+      return [{ id: `p${p}`, icon: { off: Power, anthropic: Sparkles, openai: Link, local: Cpu }[p], t: PROVIDERS[p][0],
+        m: setup ? `Needs a one-time download, ${gb(lm!.size)} GB` : blocked ? ai!.local_problem ?? PROVIDERS[p][1] : PROVIDERS[p][1],
+        right: ai?.provider === p && !isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: setup ? 'Set up' : blocked ? undefined : 'Use',
+        run: setup ? () => { sub('localsetup'); setSel(1) } : blocked ? undefined : () => { saveAi({ provider: p, model: p === ai?.provider ? ai.model : '' }).then((ok) => ok && sub('ai')) } },
     ...(p === 'openai' ? [{ id: 'pgroq', icon: Zap, t: 'Groq (free tier)', m: 'Open models, with your own free key',
       right: isGroq(ai) ? <St kind="ok">In use</St> : undefined, act: 'Use',
-      run: () => { saveAi({ provider: 'openai', base_url: GROQ.base_url, model: (isGroq(ai) && ai?.model) || GROQ.model }).then((ok) => ok && sub('ai')) } }] : [])])
+      run: () => { saveAi({ provider: 'openai', base_url: GROQ.base_url, model: (isGroq(ai) && ai?.model) || GROQ.model }).then((ok) => ok && sub('ai')) } }] : [])] })
   const pvRows = (): SRow[] => {
     if (!aiPv) return (pvDocs ?? []).map((d, i) => ({ id: `d${d.id}`, head: i ? undefined : 'Or pick a document', tile: <Tile type={d.doc_type} size="xs" />,
       t: d.title || d.name, act: 'Preview', run: () => loadPv({ file_id: d.id }, d.title || d.name) }))
@@ -516,8 +573,8 @@ export default function Launcher() {
   const sRows: SRow[] = level === 'top' ? [
     { id: 'hotkey', icon: Keyboard, t: 'Hotkey', m: capturing ? 'Press the new shortcut, or Esc to keep this one' : hotkeyNote ?? 'Opens Sniff from any app',
       right: <span className="keys"><Keys k={hotkey.split('+')} /></span>, act: 'Change', run: () => setCapturing(true) },
-    ...(watch?.folders ?? []).map((f, i): SRow => ({ id: `w${f}`, head: i ? undefined : 'Folders', icon: Folder, t: f,
-      m: watch?.counts?.[f] ? plural(watch.counts[f].files, 'file', 'files') : undefined, right: folderStatus(f), act: `Show in ${FILES}`, run: () => reveal(f) })),
+    ...(watch?.folders ?? []).map((f, i): SRow => ({ id: `w${f}`, head: i ? undefined : 'Folders', icon: Folder, t: f.split(/[\\/]/).filter(Boolean).pop() ?? f,
+      m: `${watch?.counts?.[f] ? `${plural(watch.counts[f].files, 'file', 'files')} · ` : ''}${f}`, right: folderStatus(f), act: `Show in ${FILES}`, run: () => reveal(f) })), // the name, then where it is
     { id: 'add', head: watch?.folders.length ? undefined : 'Folders', icon: Plus, t: 'Add folder…', add: true, act: 'Add', run: () => { setAdding(true); setQ('') } },
     { id: 'agent', head: 'More', icon: Bot, t: 'Agent access', m: mcp ? (mcp.enabled ? `On for ${plural(types.filter(allowed).length, 'document type', 'document types')}` : 'Off') : '', chev: true, act: 'Open', run: () => sub('agent') },
     { id: 'ai', icon: Sparkles, t: 'AI', m: ai ? (ai.provider === 'off' ? 'Off' : aiName(ai)) : '', chev: true, act: 'Open', run: () => sub('ai') },
@@ -528,7 +585,7 @@ export default function Launcher() {
       m: mcp?.env_override ? 'Set by SNIFF_MCP_ALLOW, so this switch does nothing' : mcp?.enabled ? 'Each request is logged' : 'Every request is refused and logged',
       on: !!mcp?.enabled, toggle: () => mcp && saveMcp(!mcp.enabled, mcp.allow) },
     ...(mcp ? [
-      { id: 'cc', head: 'Connect an assistant', icon: Copy, t: 'Copy setup for Claude Code', m: 'Paste it into a terminal, such as PowerShell, and press Enter', act: 'Copy',
+      { id: 'cc', head: 'Connect an assistant', icon: Copy, t: 'Copy setup for Claude Code', m: `Paste it into ${TERMINAL} and press Enter`, act: 'Copy',
         run: () => copy(mcp.connect.claude_code, 'Copied. Paste it into a terminal and press Enter'),
         ctx: mcp.enabled ? 'Then start Claude Code and ask it about your documents' : 'Also turn on Let AI agents read Sniff, or every request is refused' },
       { id: 'cdesk', icon: Copy, t: 'Copy setup for Claude Desktop or Cursor', m: "Paste it into the app's MCP config file, then restart the app", act: 'Copy',
@@ -540,11 +597,24 @@ export default function Launcher() {
     { id: 'log', icon: History, t: 'Access log', m: log?.length ? `Last request ${ago(log[0].time)}` : 'No agent has asked anything yet', chev: true, act: 'Open', run: () => sub('log') },
   ] : level === 'advanced' ? [
     { id: 'autostart', icon: Power, t: SIGN_IN, m: autostart ? 'Sniff starts in the tray when you sign in' : 'Off', on: autostart, toggle: toggleAutostart },
-  ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
+  ] : level === 'ai' ? aiRows() : level === 'provider' ? providerRows() : level === 'localsetup' ? localSetupRows() : level === 'aipreview' ? pvRows() : (log ?? []).map((l, i): SRow => ({ id: `l${i}`, icon: l.refused ? Ban : Bot, t: `${l.tool}: ${Object.values(l.args).map(String).join(', ')}`,
     m: l.refused ? `Refused, ${ago(l.time)}` : `${plural(l.ids.length, 'document', 'documents')}, ${ago(l.time)}` }))
-  const addFolder = (f: string) => attempt(api.watch(f).then((w) => { setWatch(w); setAdding(false); setQ('') }), `Watching ${f}`, Check, 'watch this folder')
-  const suggestRows = (): SRow[] => query ? [] : suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name, m: f.path,
-    act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))
+  // The add screen stays open while suggestions remain, so several folders take one step each; then the new folder is selected
+  const addFolder = (f: string) => api.watch(f).then((w) => {
+    const added = w.folders.find((x) => !watch?.folders.includes(x))
+    setWatch(w); setQ('')
+    say(added ? `Added ${added.split(/[\\/]/).filter(Boolean).pop()}. Sniff reads it now` : 'That folder is already in Sniff', Check)
+    api.suggestFolders().then((s) => {
+      setSuggest(s)
+      if (!s.length || !added) { setAdding(false); setSel(1 + w.folders.indexOf(added ?? w.folders.find((x) => x.toLowerCase().startsWith(f.toLowerCase().replace(/[\\/]+$/, ''))) ?? '')) }
+      else setSel(0)
+    }, () => setAdding(false))
+  }, fail('add this folder'))
+  const browseRow: SRow[] = inDesktop ? [{ id: 'browse', icon: FolderSearch, t: 'Browse…', m: 'Pick any folder on this computer or a USB drive', act: 'Browse',
+    ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => { native.pickFolder().then((f) => { if (f) addFolder(f) }, fail('open the folder picker')) } }] : []
+  const suggestRows = (): SRow[] => query ? [] : [...browseRow, ...suggest.map((f, i) => ({ id: `s${f.path}`, head: i ? undefined : 'Suggested folders', icon: FolderOpen, t: f.name,
+    m: f.files ? `${plural(f.files, 'file', 'files')}, ${about(f.seconds)} to read · ${f.path}` : `Nothing Sniff can read yet · ${f.path}`,
+    act: 'Add', ctx: 'Sniff reads the folder now, then keeps it up to date', run: () => addFolder(f.path) }))]
   const listRows = screen === 'overview' ? oRows : screen === 'settings' ? (adding ? suggestRows() : sRows) : []
   const filtered = (screen === 'overview' || (screen === 'settings' && level === 'top')) && query && !adding
     ? listRows.filter((r) => `${r.t} ${r.m ?? ''}`.toLowerCase().includes(query.toLowerCase())).map((r) => ({ ...r, head: undefined }))
@@ -580,8 +650,8 @@ export default function Launcher() {
       { icon: X, name: 'Remove the key', run: () => { saveAi({ key: '' }, 'Removed the key') } },
     ] : []),
     ...(screen === 'settings' && level === 'top' && rCur?.id.startsWith('w') ? [
-      { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.t) },
-      { icon: ListX, name: 'Stop watching this folder', run: () => attempt(api.unwatch(rCur.t).then(setWatch), `Stopped watching ${rCur.t}`, Check, 'stop watching') },
+      { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Enter'], run: () => reveal(rCur.id.slice(1)) }, // id: w + the full path; t is its name only
+      { icon: ListX, name: 'Remove from Sniff…', run: () => { setRm({ folder: rCur.id.slice(1), files: watch?.counts?.[rCur.id.slice(1)]?.files ?? 0 }); setPanel(true); setPSel(0) } },
     ] : []),
   ]
   // Screens (Overview, Review, Settings) are listed when nothing is selected, and found by typing their name.
@@ -590,9 +660,17 @@ export default function Launcher() {
     { icon: Check, name: 'Add to Google Calendar', keys: ['Enter'], run: () => attempt(api.remind(confirm.f.id), `Added to Google Calendar for ${fmtDay(confirm.p.date)}`, Check, 'add it to Google Calendar') },
     { icon: X, name: 'Cancel', keys: ['Esc'], run: () => {} },
   ] : []
-  const pActs = confirm ? sendActs : acts
-  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null) }
-  const closePanel = () => { setPanel(false); setConfirm(null); input.current?.focus() }
+  const rmActs: PAct[] = rm ? [
+    { icon: ListX, name: 'Remove from Sniff', keys: ['Enter'], run: () => api.unwatch(rm.folder).then((w) => { setWatch(w); say(`Removed ${plural(w.removed, 'document', 'documents')} from Sniff`) }, fail('remove the folder')) },
+    { icon: X, name: 'Cancel', keys: ['Esc'], run: () => {} },
+  ] : []
+  const cloudActs: PAct[] = cloudAsk && ai ? [
+    { icon: ScanText, name: `Read them with ${aiName(ai)}`, keys: ['Enter'], run: () => saveAi({ read_images: true }, `${aiName(ai)} now reads scans and photos`) },
+    { icon: X, name: 'Keep reading on this laptop', keys: ['Esc'], run: () => {} },
+  ] : []
+  const pActs = confirm ? sendActs : rm ? rmActs : cloudAsk ? cloudActs : acts
+  const openPanel = () => { setPreview(false); setPanel(true); setPSel(0); setPq(''); setConfirm(null); setRm(null); setCloudAsk(false) }
+  const closePanel = () => { setPanel(false); setConfirm(null); setRm(null); setCloudAsk(false); input.current?.focus() }
   const runAct = (a?: PAct) => { if (!a) return; closePanel(); a.run() }
 
   /* ---------- layout after every render: fit the window, keep the selection in view, place the panel ---------- */
@@ -641,7 +719,7 @@ export default function Launcher() {
   const escape = () => {
     if (panel) return closePanel()
     if (screen === 'search') { if (preview) setPreview(false); else if (q) setQ(''); else native.hide() }
-    else if (screen === 'answer') { if (details) showDetails(false); else { setScreen('search'); setQ(question) } }
+    else if (screen === 'answer') { if (details) showDetails(false); else showSearch() }
     else if (screen === 'settings' && adding) { setAdding(false); setQ('') }
     else if (screen === 'settings' && editing) { setEditing(null); setQ('') }
     else if (screen === 'settings' && level === 'aipreview' && aiPv) { setAiPv(null); setSel(0); setQ('') }
@@ -674,7 +752,7 @@ export default function Launcher() {
         if (move(e, dRows.length, sel, setSel)) return
         if (/^[1-9]$/.test(k) && choices[+k - 1]) { e.preventDefault(); pick(+k - 1) }
         else if (k === 'Enter') { e.preventDefault(); dRows[sel]?.run() }
-      } else if (k === 'Enter') { e.preventDefault(); answerPrimary() }
+      } else if (k === 'Enter') { e.preventDefault(); if (failed) ask(question); else answerPrimary() }
     } else if (screen === 'review') {
       if (!item || ctrl) return
       const key = k.toLowerCase()
@@ -705,7 +783,7 @@ export default function Launcher() {
   const FIELD = { base_url: 'Base URL', model: 'Model', key: 'API key' }
   const chip: [LucideIcon, string] | null = screen === 'review' ? [ClipboardCheck, 'Review'] : screen === 'overview' ? [LayoutGrid, 'Overview']
     : screen === 'settings' ? (adding ? [Plus, 'Add folder'] : editing ? [Pencil, FIELD[editing]] : level === 'agent' ? [Bot, 'Agent access'] : level === 'advanced' ? [Wrench, 'Advanced']
-      : level === 'log' ? [History, 'Access log'] : level === 'ai' ? [Sparkles, 'AI'] : level === 'provider' ? [Sparkles, 'AI provider'] : level === 'aipreview' ? [Eye, 'What AI gets']
+      : level === 'log' ? [History, 'Access log'] : level === 'ai' ? [Sparkles, 'AI'] : level === 'provider' ? [Sparkles, 'AI provider'] : level === 'localsetup' ? [Cpu, 'This laptop'] : level === 'aipreview' ? [Eye, 'What AI gets']
       : [SlidersHorizontal, 'Settings'])
     : null
   const placeholder = screen === 'search' ? 'Search files or ask a question…' : screen === 'overview' ? 'Filter…'
@@ -731,22 +809,25 @@ export default function Launcher() {
             : <b style={{ '--p': `${Math.round(((doneN + 1) / total) * 100)}%` } as CSSProperties} />}
         </div>
       )}
-      <button type="button" tabIndex={-1} onClick={escape} aria-label="Escape"><kbd>Esc</kbd></button>
+      {/* says what Esc does, for people who use the mouse: close on the home list, back everywhere else */}
+      <button type="button" tabIndex={-1} onClick={escape} className="esc">{screen === 'search' && !q && !preview && !panel ? 'Close' : 'Back'} <kbd>Esc</kbd></button>
       <div className={`load${loading ? ' on' : ''}`} />
     </div>
   )
 
   let body: ReactNode = null, foot: ReactNode = null, live = ''
+  const lost = !misses ? '' : misses < GIVE_UP_AFTER ? RECONNECT : GIVE_UP
   const errFoot = (base: ReactNode, children: ReactNode, warn = false) =>
-    <Foot ctx={err || base} warn={!!err || warn} toast={toast}>{children}</Foot>
+    <Foot ctx={lost || err || base} warn={!!(lost || err) || warn} toast={toast}>{children}</Foot>
   const actK = <Act k={['Ctrl', 'K']} on={panel} run={() => (panel ? closePanel() : openPanel())}>Actions</Act>
 
   if (screen === 'search') {
     const empty = !query
     const strongN = strong.length
-    const left = ix?.seconds_left == null ? '' : ix.seconds_left < 60 ? ', under a minute left' : `, about ${plural(Math.round(ix.seconds_left / 60), 'minute', 'minutes')} left`
-    const progress = ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}. Files already read can be searched.`
-      : ix?.queued ? `Sorting ${plural(ix.queued, 'document', 'documents')}: finding their names, dates and amounts. Search works meanwhile.` : ''
+    const left = ix?.seconds_left == null ? '' : `, ${about(ix.seconds_left)} left`
+    const progress = ix?.paused && (ix.running || ix.queued) ? `Reading is paused${ix.running && ix.total ? ` at ${ix.done ?? 0} of ${ix.total} files` : ''}. Search works on everything read so far.`
+      : ix?.running && ix.total ? `Reading your files: ${ix.done ?? 0} of ${ix.total}${left}${ix.folders_waiting ? `, then ${plural(ix.folders_waiting, 'more folder', 'more folders')}` : ''}. Files already read can be searched.`
+      : ix?.queued ? `Finding names, dates and amounts in ${plural(ix.queued, 'document', 'documents')}. Search works meanwhile.` : ''
     body = (
       <div className={`main${showPane ? ' split' : ''}`}>
         <div className="list" data-scroll role="listbox" id={listId} aria-label={empty ? 'Recent files' : 'Results'}>
@@ -755,7 +836,7 @@ export default function Launcher() {
           {items.map((it, i) => (
             <Fragment key={it.id}>
               {more && i === strongN && strongN > 0 && weak.length > 0 && <div className="sh weak" role="presentation">Weaker matches</div>}
-              {empty && it.kind === 'cmd' && items[i - 1]?.kind === 'file' && <div className="sh" role="presentation">Go to</div>}
+              {empty && it.kind === 'cmd' && items[i - 1] && items[i - 1].kind !== 'cmd' && <div className="sh" role="presentation">Go to</div>}
               <div className={`row${it.kind === 'fold' ? ' fold' : ''}`} role="option" id={`o-${it.id}`} aria-selected={i === at}
                 onMouseMove={() => i !== at && setSel(i)} onClick={() => { setSel(i); if (it.kind !== 'file') enterItem(it) }} onDoubleClick={() => enterItem(it)}>
                 {it.icon ? <Tile icon={it.icon} tone="neutral" /> : <Tile type={it.type} />}
@@ -770,8 +851,8 @@ export default function Launcher() {
           <div className="pane fade">{/* kept mounted while arrowing: the old page stays up until the next one loads, no blank flash */}
             {pv.kind === 'fold' ? <p className="pv-note">Press Enter to show the {plural(weak.length, 'weaker match', 'weaker matches')}.</p> : pv.src && (
               <>
-                {paneAr && <img className="crop" alt={`Page ${pv.hit?.fact?.page ?? pv.src.page} of ${pv.src.name}`} style={{ aspectRatio: `auto 1 / ${paneAr}` }}
-                  src={api.cropUrl(pv.src.file_id, { ...(pv.hit?.fact ? { fact_id: pv.hit.fact.id } : { page: pv.src.page, q: pv.hit ? query : '' }), ar: paneAr })} />}
+                {paneAr && <img className={pvSrc === pvShown ? 'crop' : 'crop stale'} alt={`Page ${pv.hit?.fact?.page ?? pv.src.page} of ${pv.src.name}`} style={{ aspectRatio: `auto 1 / ${paneAr}` }}
+                  src={pvSrc} onLoad={(e) => setPvShown(e.currentTarget.getAttribute('src') ?? '')} />}
                 <div className="pv-field">
                   <span className="l">{pv.hit?.fact ? label(pv.hit.fact.field) : pv.hit ? 'Text' : label(typeName(pv.type))}</span>
                   <span className="v">{pv.hit?.fact ? show(pv.hit.fact) : pv.hit ? around(pv.hit.snippet, query) : (pv.title as string)}</span>
@@ -785,11 +866,11 @@ export default function Launcher() {
     )
     live = query && hits ? (fold ? `${plural(strongN, 'result', 'results')}, ${weak.length} weaker folded` : plural(hits.length, 'result', 'results')) : ''
     foot = errFoot(
-      empty && !query ? (recent && !recent.length ? 'Sniff has not read any files yet. Add a folder to start.' : 'Type to search files and facts. Press Tab to ask a question.') : cur?.why ?? '',
+      empty && !query ? (recent && !recent.length && !ix?.running ? 'Sniff has not read any files yet. Add a folder to start.' : 'Type to search files and facts. Press Tab to ask a question.') : cur?.why ?? '',
       <>
         {canPreview && query && <Act k={['Space']} run={() => setPreview(!preview)} opt>{preview ? 'Close preview' : 'Preview'}</Act>}
         {cur && <Act k={['Enter']} run={() => enterItem(cur)}>{cur.kind === 'fold' ? 'Show them' : cur.kind === 'file' ? 'Open' : 'Go'}</Act>}
-        {query && !query.startsWith('/') && !cur && <Act k={['Tab']} run={() => ask(query)}>Ask</Act>}
+        {query && !query.startsWith('/') && <Act k={['Tab']} run={() => ask(query)}>Ask</Act>}
         {actK}
       </>)
   }
@@ -797,12 +878,14 @@ export default function Launcher() {
   if (screen === 'answer') {
     const streaming = !ans && !!stream
     const sources = ans?.sources ?? []
-    const failed = !asking && !ans && !stream && !!err // no answer came, e.g. the chat model is not running
+    const slow = asking && !stream && !ans && (starting || secs >= 2) // it is worth saying what the wait is for
+    const step = starting ? "Starting this laptop's AI (first time takes up to a minute)…"
+      : reading ? `Reading ${plural(reading, 'document', 'documents')}…` : 'Looking through your documents…'
     body = (
       <div className="main">
         {!details ? (
           <div className="ans" data-scroll style={{ flex: 1 }}>
-            {starting && !stream && <p className="sent lead">Starting the model…</p>}
+            {slow && <p className="sent lead">{step} <span className="muted">{secs} s</span></p>}
             {failed && <p className="sent lead">{err}</p>}
             {(h?.value || h?.alts || (asking && !stream && !ans && !starting)) && (
               <div className="fig">
@@ -877,16 +960,23 @@ export default function Launcher() {
     const n = ans?.counted.length || ans?.sources.length || 0
     live = !ans ? '' : h?.alts ? `Not final: ${h.alts.join(' or ')}. Two files disagree.` : `${h?.value ? h.value + '. ' : ''}${h?.sentence ?? ''}`
     // the reason is in the body, so the footer only says how to go back
-    if (failed) foot = <Foot ctx="Esc goes back to your search" toast={toast}>{actK}</Foot>
+    if (failed) foot = (
+      <Foot ctx="Esc goes back to your search" toast={toast}>
+        <Act k={['Enter']} run={() => ask(question)}>Try again</Act>
+        <Act k={['Esc']} run={showSearch}>Use search instead</Act>
+        {actK}
+      </Foot>)
     else foot = errFoot(
-      asking ? (stream ? 'Writing the answer' : starting ? 'The model loads only when an answer needs it. The first one can take about 40 seconds' : 'Reading your documents')
+      asking ? (stream ? 'Writing the answer' : starting ? 'The model loads only when an answer needs it' : 'Reading your documents')
       : details ? 'Esc returns to the answer'
       : !ans ? ''
       : alts.length ? 'The total is not final. Sniff does not choose between the two files.'
+      : ans.route === 'none' ? (n ? 'Sniff could not write an answer. The documents above look related' : 'Nothing in your documents answers this')
       : n ? `Answered from ${plural(n, 'document', 'documents')} on this laptop${ans.unreviewed.length ? `. ${plural(ans.unreviewed.length, 'value is', 'values are')} not reviewed yet` : ''}`
       : 'Nothing in your documents answers this',
       <>
-        {ans && !details && <Act k={['Enter']} run={answerPrimary}>{alts.length ? 'Pick the right value' : 'Copy'}</Act>}
+        {slow && <Act k={['Esc']} run={showSearch}>Use search instead</Act>}
+        {ans && !details && (ans.route !== 'none' || n > 0) && <Act k={['Enter']} run={answerPrimary}>{alts.length ? 'Pick the right value' : ans.route === 'none' ? 'Open the first' : 'Copy'}</Act>}
         {details && choices.length > 0 && <Act k={choices.slice(0, 2).map((_, i) => String(i + 1))} run={() => setXOpen((o) => ({ ...o, conflict: true }))}>Pick a value</Act>}
         {details && !choices.length && dRows[sel]?.kind === 'fact' && <Act k={['Enter']} run={() => dRows[sel].run()}>Open source</Act>}
         {hasDetails && <Act k={['Tab']} run={() => showDetails(!details)} opt>{details ? 'Answer' : 'Details'}</Act>}
@@ -903,7 +993,7 @@ export default function Launcher() {
           <div className="rv-src"><Tile type={item.doc_type} size="xs" />{item.title || item.document}<span>{item.document}, page {f.page}</span></div>
           <div className="l">{label(f.field)}</div>
           {edit === null ? (
-            <div className="valrow"><div className="fig">{show(f)}</div><St kind="warn">Needs review</St></div>
+            <div className="valrow"><div className="fig">{/^\d{4}-\d{2}-\d{2}$/.test(f.value) ? fmtDay(f.value) : show(f)}</div><St kind="warn">Needs review</St></div>
           ) : (
             <input className="edit" autoFocus value={edit} aria-label={`Correct ${label(f.field)}`} onChange={(e) => setEdit(e.target.value)}
               onKeyDown={(e) => {
@@ -931,7 +1021,7 @@ export default function Launcher() {
       </div>
     )
     foot = errFoot(edit !== null ? 'Type the right value, then press Enter' : 'Nothing is saved until you choose',
-      <>{reviewSrc && <Act k={['Enter']} run={() => open(reviewSrc)}>Open page {reviewSrc.page}</Act>}{actK}</>)
+      <>{edit !== null ? <Act k={['Enter']} run={() => correct(edit.trim())}>Save</Act> : reviewSrc && <Act k={['Enter']} run={() => open(reviewSrc)}>Open page {reviewSrc.page}</Act>}{actK}</>) // Enter saves while typing
   }
 
   if (screen === 'overview' || screen === 'settings') {
@@ -942,7 +1032,7 @@ export default function Launcher() {
           <Fragment key={r.id}>
             {r.head && <div className="sh">{r.head}</div>}
             <div className={`${orow ? 'orow' : 'srow'}${r.add ? ' add' : ''}${r.pl ? ' pl' : ''}`} role="option" id={`o-${r.id}`} aria-selected={i === rAt}
-              onMouseMove={() => i !== rAt && setSel(i)} onClick={() => { setSel(i); if (!orow) (r.run ?? r.toggle)?.() }} onDoubleClick={() => orow && r.run?.()}>
+              onMouseMove={() => i !== rAt && setSel(i)} onClick={() => { setSel(i); (r.run ?? r.toggle)?.() }}>
               {r.tile ?? (r.icon && <I i={r.icon} />)}
               {orow ? <><span className="l">{r.t}</span><span className="v">{r.m}</span>{r.right ?? <span />}</>
                 : <><span className="t">{r.t}</span>{r.m && <span className="m">{r.m}</span>}{r.right}
@@ -986,13 +1076,15 @@ export default function Launcher() {
                 <p className="p-info">Google Calendar will receive exactly this: <b>{confirm.p.title}</b>, {fmtDay(confirm.p.date)}, all day, with pop-ups a week and a day before. Note: {confirm.p.description} Nothing else is sent.
                   {!confirm.p.reviewed && ' This date is not reviewed yet.'}</p>
               )}
+              {rm && <p className="p-info">{plural(rm.files, 'document', 'documents')} in <b>{rm.folder}</b> will be removed from Sniff, so search no longer finds them. A document with a copy in another watched folder stays. The files on your disk are not touched.</p>}
               {pActs.map((a, n) => (
                 <div key={a.name} className="prow" role="option" aria-selected={n === pSel} onMouseMove={() => setPSel(n)} onClick={() => runAct(a)}>
                   <I i={a.icon} /><span>{a.name}</span>{a.keys && <span className="k"><Keys k={a.keys} /></span>}
                 </div>
               ))}
               {!pActs.length && <div className="p-none">No actions match</div>}
-              {!confirm && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
+              {cloudAsk && ai && <p className="p-info">Every scan and photo with text goes to <b>{aiName(ai)}</b> to be read, <b>ID cards, passports and bank statements included</b>: Sniff cannot tell what a picture is before it is read. Pictures without text stay here. If {aiName(ai)} cannot be reached, this laptop reads them.</p>}
+              {!confirm && !rm && !cloudAsk && <div className="p-search"><I i={Search} /><input ref={pInput} value={pq} onChange={(e) => { setPq(e.target.value); setPSel(0) }} placeholder="Search actions…" aria-label="Search actions" /></div>}
             </div>
           )}
           <div className="sr" aria-live="polite">{live}</div>

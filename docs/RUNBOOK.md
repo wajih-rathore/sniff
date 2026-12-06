@@ -99,17 +99,7 @@ Open http://localhost:4173. The folder is mounted read-only at `/docs`. Index it
 
 ### Public demo
 
-Public URL: https://permits-modular-chancellor-charity.trycloudflare.com (since 4 Dec 2026). It serves the 378
-synthetic `test` documents (seed 7) with Qwen3-1.7B on, from the team's Linux server (16 cores, no GPU), through a
-Cloudflare quick tunnel. A quick tunnel gets a new address each time it restarts:
-
-```bash
-sudo docker run -d --name sniff-demo-tunnel --restart unless-stopped --network host cloudflare/cloudflared:latest \
-  tunnel --no-autoupdate --http-host-header localhost --url http://localhost:4173
-sudo docker logs sniff-demo-tunnel 2>&1 | grep -o "https://[a-z0-9-]*\.trycloudflare\.com" | tail -1   # the address
-```
-
-`--http-host-header localhost` is needed because the launcher server accepts only `localhost` as its host.
+Public URL: `TBD`
 
 ```bash
 SNIFF_READ_ONLY=1 docker compose up --build   # launcher on port 4173
@@ -139,6 +129,7 @@ The back end reads these environment variables (`backend/sniff/config.py`, `ai_s
 | `SNIFF_MCP_ALLOW` | not set | JSON of `{document type: fields}`. Overrides the saved MCP settings and turns MCP on. For development |
 | `SNIFF_READ_ONLY` | not set | `1` makes a public demo: only reads, search, ask and reminder previews work; other writes return 403 |
 | `SNIFF_OCR_THREADS` | `-1` | Threads OCR may use. `-1` uses all cores. Lower it so a chat model beside it is not starved |
+| `SNIFF_OCR` | (RapidOCR) | `system`: read scans and photos with Windows OCR or Apple Vision (needs `winocr` or `ocrmac` installed), RapidOCR where that fails. Measured on GitHub runners (6 Dec 2026, 40 pages): CER 0.44 (Windows OCR) and 0.37 (Apple Vision) against RapidOCR's 0.14, worse on 27 and 19 of the 40 pages and better on none, so it stays off. Windows OCR is about 8 times faster. Details: [PLATFORM_TESTS.md](PLATFORM_TESTS.md) |
 | `SNIFF_API_TARGET` | `http://127.0.0.1:8000` | Front end only (`frontend/vite.config.ts`): where `vite preview` forwards `/api`. Compose sets `http://backend:8000` |
 | `VITE_API` | `http://127.0.0.1:8000`, or `:8765` in the desktop app | Front end only (`frontend/src/api.ts`): the back end address the launcher calls |
 | `SNIFF_DOCS` | `./data/own` | Docker compose only: the host folder mounted at `/docs` |

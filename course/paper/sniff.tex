@@ -1,0 +1,395 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../docs/media/}}
+\newcommand{\tbd}{\textbf{TBD}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+\title{Sniff: Search, Exact Answers and Reminders over\\the Documents Already on a Laptop}
+
+\author{\IEEEauthorblockN{Ibraheem Farooq, Wajih ur Raza, Ali Aan}
+\IEEEauthorblockA{Department of Computer Science, FAST School of Computing\\
+National University of Computer and Emerging Sciences, Islamabad, Pakistan}}
+
+\maketitle
+
+\begin{abstract}
+People keep identity cards, bills, receipts, degrees and contracts on their laptops as PDFs, scans and phone photos, but
+cannot search inside most of them, cannot ask questions across them, and forget the dates written in them. Sniff is an
+open-source desktop application that indexes these files where they already are, reads scans with OCR, decides each
+document's type, extracts its key facts into a table with a link to the page each fact came from, and answers questions
+with sources. Totals, counts and date windows are computed by code from the facts table, never by a language model;
+other questions are answered by retrieval-augmented generation with citations. Expiry and due dates become calendar
+reminders after the user approves them, and AI agents such as Claude Code query the same index over the Model Context
+Protocol, under a per-type allow-list. Everything runs on a CPU laptop; the language model is optional. On 378 held-out
+synthetic documents of 12 types, Sniff reaches 0.926 type accuracy and 0.849 field accuracy with no language model,
+and 0.995 and 0.976 with a local 1.7B model; 99.0\% of the values it marks as verified are correct. It answers 62.5\%
+of 261 held-out questions correctly (53.6\% before its final OCR and extraction fixes) against 26.1\% for plain
+retrieval-augmented generation. We describe the system, its evaluation on clean, degraded and
+real documents, and a demonstration scenario.
+\end{abstract}
+
+\section{Introduction}
+A typical user keeps between 4,700 and 15,000 files~\cite{dinneen2020}, often with names such as
+\code{scan\_0012.pdf} or \code{IMG-20250311-WA0007.jpg}. People mostly retrieve files by browsing folders and use search
+only as a last resort~\cite{bergman2008}, because desktop search works only when the file name or the exact words are
+remembered, and scans and photos contain no searchable text at all. Three tasks suffer. \emph{Finding}: users still
+fail to find a share of their own files~\cite{bergman2014}. \emph{Asking}: ``How much did we pay for electricity this
+year?'' can be answered from files the user already has, but only by opening each bill. \emph{Remembering}: expiry and
+due dates sit inside documents that are rarely opened again; in April 2026, 27.5 million Pakistani identity cards had
+expired~\cite{dawn2026}.
+
+Existing tools cover parts of this. Operating-system search matches names and exact words. Local semantic search tools
+find files but extract nothing from them. Paperless-ngx~\cite{paperless} with paperless-ai extracts fields and answers
+questions, but runs as a server, moves files into its own storage and is used from a browser. Cloud assistants read
+files, but they are paid, send identity and bank documents off the machine, and re-read files for each question.
+
+Sniff takes a different position: work on files in place, turn each file \emph{once} into a small table of verified
+facts, and let code answer every question that involves arithmetic or dates. Its contributions are:
+\begin{itemize}
+\item a local pipeline that turns PDFs, Office files, scans and photos into typed documents and page-linked facts,
+each marked \emph{verified} only when it is found on the page next to its label;
+\item a question router that fills a fixed, validated query template, so totals, counts and date windows are exact and
+injected text cannot change what is computed, with cited retrieval-augmented answers for everything else;
+\item agent access over MCP with a per-type and per-field allow-list, ID masking and an access log, and optional
+remote models that receive only what the user has allowed, shown in a preview;
+\item an evaluation on 593 labelled documents (clean, degraded and real) and 368 labelled queries and questions, run
+both with no language model and with a local 1.7B model, including prompt-injection, robustness and agent tests.
+\end{itemize}
+
+\section{System overview}
+Fig.~\ref{fig:arch} shows the architecture. The user opens a launcher with a global shortcut (Alt+Shift+Space), types a
+search, or presses Tab to ask a question (Fig.~\ref{fig:hero}). A FastAPI back end owns indexing, search, questions,
+reminders and the MCP server; all state is one SQLite database. Two \code{llama.cpp} servers run the embedding model
+and, when enabled, the chat model. The desktop shell is a Tauri application with installers for Windows, macOS and
+Linux; the first run downloads only the 46~MB embedding model.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, node distance=3.5mm and 3mm,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm, inner sep=2pt},
+  ai/.style={box, fill=orange!18}, code/.style={box, fill=blue!10}, ext/.style={box, fill=green!15},
+  ar/.style={-{Latex[length=1.6mm]}}]
+\node[code] (files) {Files in place\\PDF, Office, scans};
+\node[ai, right=of files] (ocr) {Read + OCR\\(RapidOCR)};
+\node[ai, right=of ocr] (emb) {Chunk + embed\\(MiniLM)};
+\node[ai, below=of emb] (type) {Type: rules +\\classifier (+LLM)};
+\node[ai, left=of type] (ext) {Facts: label rules\\(+LLM), as printed};
+\node[code, left=of ext] (ver) {Parse + verify\\on the page};
+\node[code, below=of ext] (db) {SQLite: FTS5, vectors,\\facts, reminders, log};
+\node[code, left=of db] (watch) {Watcher +\\queue};
+\node[box, below=of db] (launch) {Launcher (Tauri)\\or agent (MCP)};
+\node[ai, right=of launch] (route) {Router: rules,\\else LLM template};
+\node[code, below=of route] (facts) {Facts route:\\code sums, dates};
+\node[ai, left=of facts] (rag) {Search route: hybrid\\retrieval + cited LLM};
+\node[ext, left=of rag] (cal) {Calendar / .ics\\after approval};
+\draw[ar] (files) -- (ocr); \draw[ar] (ocr) -- (emb); \draw[ar] (emb) -- (type); \draw[ar] (type) -- (ext);
+\draw[ar] (ext) -- (ver); \draw[ar] (ver) |- (db); \draw[ar] (watch) -- (db); \draw[ar] (launch) -- (route);
+\draw[ar] (route) -- (facts); \draw[ar] (route) -| (rag); \draw[ar] (db) -- (launch); \draw[ar] (facts.west) -- ++(-1mm,0) |- (cal);
+\end{tikzpicture}}
+\caption{Architecture. Orange: AI components; blue: deterministic code; green: external service. The LLM steps in
+brackets are optional: with AI off, rules and code do all of them.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{hero.png}
+\caption{The launcher: results grouped by document, a preview of the matching page with the matched value outlined,
+and the extracted provider shown below it. All documents shown are synthetic.}
+\label{fig:hero}
+\end{figure}
+
+\textbf{Indexing.} Selected folders are scanned in the background; files are never moved, renamed or modified. Each
+file's size, modification time and SHA-256 are stored; a file-system watcher plus a start-up scan queue changed files,
+whose passages, vectors and facts are replaced in one transaction. A renamed file (same hash) only gets a new path. PDFs are read with PyMuPDF,
+Word and PowerPoint files with python-docx and python-pptx, and images and image-only pages with RapidOCR (a PP-OCRv4
+text detector and PP-OCRv5's English text reader~\cite{ppocr}) on ONNX Runtime. Text is chunked by page and embedded with all-MiniLM-L6-v2~\cite{wang2020,reimers2019}
+(384 dimensions), stored in SQLite with an FTS5 keyword index and \code{sqlite-vec} vectors.
+
+\textbf{Document types.} Twelve types are supported (identity card, passport, utility bill, receipt, certificate,
+transcript, bank statement, fee voucher, offer letter, insurance policy, tenancy agreement, warranty card) plus
+\emph{other}. Keyword rules and a logistic-regression classifier over the document's embedding vote; the type is set
+only when both agree and the classifier is sure. Otherwise, with the chat model on, the model chooses from the list;
+with AI off, the classifier's top guess is kept if its probability is at least 0.5 and the document's facts are sent to
+review. A guessed type is hidden from agents and remote models until the user confirms it.
+
+\textbf{Facts with proof.} Each type has a fixed list of fields with a kind (date, money, identifier, text) and a
+meaning (Table~\ref{tab:types} gives examples; 77 fields in total). Label rules find most values next to their printed
+labels. For fields the rules miss, the chat model receives the lines most likely to hold them (the page, when no label is found) and is asked to
+\emph{copy} each value exactly as printed, as JSON constrained by a schema; code then parses dates and amounts. A
+verifier checks that each value appears on its page near its label: such values are \emph{verified}, the rest
+\emph{need review}. In the review screen each value is shown next to a crop of the page region it came from, and the
+user can accept or correct it.
+
+\begin{table}[t]
+\caption{Example document types and fields}
+\label{tab:types}
+\centering\footnotesize
+\begin{tabular}{@{}lp{5.6cm}@{}}
+\toprule
+Type & Fields (selection) \\
+\midrule
+Utility bill & provider, account, billing month, due date, current charges, arrears \\
+Identity card & name, ID number, date of birth, expiry date \\
+Receipt & merchant, date, total amount, warranty until \\
+Bank statement & bank, account, period, opening and closing balance \\
+Tenancy agreement & landlord, tenant, monthly rent, deposit, end date \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Answers.} A question first goes to rules that recognise a type, a field, an operation and a date range. If
+they cannot, the chat model fills the same fixed template (route, type, field, operation, filters), validated by a
+Pydantic schema; an invalid reply falls back to search. On the \emph{facts route}, code computes the value, total,
+count, latest or earliest value, next expiry or unpaid balance from every matching fact. Near-duplicate bills (same
+provider, account and month) are counted once, and when two copies of the same identity document disagree, the answer
+shows both values and lets the user pick. On the \emph{search route}, BM25 and vector rankings are fused with
+reciprocal rank fusion~\cite{cormack2009,robertson2009}, and the model writes a one- or two-sentence answer from the
+numbered passages, citing them~\cite{lewis2020}; the prompt forbids arithmetic, and the model must reply
+\code{NOT FOUND} when the passages lack the answer, in which case Sniff says that no evidence was found.
+
+\textbf{Reminders and agents.} Expiry and due dates appear in an Upcoming list. A reminder is added to Google Calendar,
+or written to an \code{.ics} file, only when the user clicks to approve it, after a preview of the exact event. The MCP
+server~\cite{mcp} exposes read-only tools (\code{search\_documents}, \code{ask}, \code{list\_documents}); the user chooses
+which document types and fields an agent may read, identity numbers are masked, and every call is logged.
+
+\textbf{Privacy and safety.} By default nothing leaves the laptop. A remote model (any OpenAI-compatible endpoint, a
+Groq preset, or Anthropic) can be enabled in Settings; ID numbers are masked in everything sent, guessed types are
+withheld, and Settings shows a preview of exactly what a document would send. Document text is untrusted: it is
+fenced, and the system prompt states that nothing inside a fence is an instruction~\cite{greshake2023}. Every model call
+is logged with its prompt name and version (a hash of the template), model, latency, token counts, cost and error.
+
+\section{AI components and why they are used}
+Table~\ref{tab:components} lists each AI component and the alternatives it was chosen against. Our selection rule was
+fixed in advance: take the simplest option within two points of the best score that meets the latency target on a
+four-core laptop, chosen on a development split and confirmed on the held-out test split.
+
+\begin{table}[t]
+\caption{AI components, chosen model and alternatives compared}
+\label{tab:components}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{1.45cm}p{2.5cm}p{3.95cm}@{}}
+\toprule
+Component & Chosen & Compared with \\
+\midrule
+OCR & RapidOCR: v4 detector, v5 English reader & Tesseract 5.4; PP-OCRv4 reader; v5 detector; angle classifier \\
+Embeddings & all-MiniLM-L6-v2 & EmbeddingGemma-300M \\
+Retrieval & BM25 + vectors, RRF & BM25 only; vectors only; file names \\
+Type & rules + logistic regression & keyword baseline; chat model \\
+Facts & label rules + verifier (+LLM) & regex baseline; Qwen3-0.6B/1.7B, Qwen3.5-0.8B, Gemma~3~1B, Qwen3-8B \\
+Router & rules, else LLM template & keyword baseline \\
+Answers & Qwen3-1.7B, cited & plain RAG without the facts table \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Small local models were preferred because the documents are private and the target is an 8~GB laptop with no GPU;
+Qwen3~\cite{qwen3} and Gemma~3~\cite{gemma3} run as 4-bit GGUF files in \code{llama.cpp}~\cite{llamacpp}. The language
+model is kept out of every step that code can do exactly: it never adds, counts or compares dates, and it never writes
+free-form queries.
+
+\section{Evaluation}
+\textbf{Data.} A seeded generator draws synthetic documents (fake names and numbers) as text PDFs, scans and phone
+photos, so every label is exact: a development split of 72 documents used for every prompt, rule and model choice,
+and a held-out \emph{test} split of 378 documents (168 text PDFs, 80 scans, 130 photos) including 22 exact and near
+duplicates and planted conflicts. The \emph{hard} set holds degraded copies (low resolution, perspective photos,
+cut-off pages, and handwriting where Windows fonts are available: 155 documents on the laptop, 135 on Linux), and the
+\emph{real} set holds 60 real shop receipts from SROIE with human labels~\cite{sroie}. Over the test split there are
+107 search queries and 261 questions in seven categories, and 120 prompt-injection PDFs. Two settings are measured:
+\emph{AI off}, as a new install starts, and \emph{AI on}, with Qwen3-1.7B on the same machine.
+
+\textbf{Documents.} Table~\ref{tab:docs} shows that the rules alone are precise on clean documents (values marked
+verified are 98.3\% correct) and that the local model mainly helps on documents the rules cannot read: type accuracy on
+real receipts rises from 0.450 to 1.000 and field accuracy more than doubles. The AI-on rows are the final system,
+after the fixes of 3~Dec: a better OCR text reader and no stored value without evidence on its page, both chosen on
+the development split, which raised field accuracy on \emph{hard} from 0.539 to 0.645. Real receipts remain the
+weakest case: with the model on, 68.7\% of the values marked verified are correct (55.6\% before the fixes).
+
+\begin{table*}[t]
+\caption{Documents: AI off and AI on (Qwen3-1.7B)}
+\label{tab:docs}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & test & hard & real \\
+\midrule
+Type accuracy, keyword baseline & 0.955 & 0.800\textsuperscript{b} & 1.000 \\
+Type accuracy, AI off & 0.926 & 0.615\textsuperscript{b} & 0.450 \\
+Type accuracy, AI on\textsuperscript{c} & \textbf{0.995} & \textbf{0.948}\textsuperscript{b} & \textbf{1.000} \\
+Type macro-F1, AI on\textsuperscript{c} & 0.993 & 0.949\textsuperscript{b} & 1.000 \\
+\midrule
+Field accuracy, regex baseline & 0.311 & 0.201\textsuperscript{b} & 0.222 \\
+Field accuracy, AI off & 0.849 & 0.334\textsuperscript{b} & 0.222 \\
+Field accuracy, AI on\textsuperscript{c} & \textbf{0.976} & \textbf{0.645}\textsuperscript{b} & \textbf{0.578} \\
+Verified precision, AI off / on\textsuperscript{c} & 0.983 / 0.990 & 0.916 / 0.930\textsuperscript{b} & 0.619 / 0.687 \\
+Schema-valid output & 1.000 & 1.000 & 1.000 \\
+\midrule
+OCR CER, Sniff\textsuperscript{c} (v4 reader; Tesseract) & 0.154 (0.207; 0.412) & 0.380\textsuperscript{b} (0.456\textsuperscript{b}; 0.650\textsuperscript{a}) & -- \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize a: 155 documents (laptop); b: 135 documents (Linux, no handwriting); c: after the 3~Dec fixes.}
+\end{tabular}
+\end{table*}
+
+\textbf{Search.} On the 107 queries, hybrid retrieval reaches Recall@5 0.835 and MRR 0.834, against 0.721/0.711 for
+BM25 alone, 0.786/0.837 for embeddings alone and 0.002/0.003 for file-name search. Before the OCR reader was changed,
+scans lost the spaces between words, BM25 missed them, and embeddings alone were ahead (0.782 against 0.757).
+
+\textbf{Questions.} Table~\ref{tab:ask} compares Sniff with a plain RAG baseline that answers every question from
+the top passages. Sniff is right on 53.6\% of questions against 26.1\%, with 82.9\% of citations correct against
+49.0\%. Plain RAG cannot add up twelve bills it does not all retrieve (1.6\% on totals), never notices duplicates or
+conflicts, and wins only where one passage states the answer (semantic questions) and on refusing unanswerable ones.
+Sniff's weak spot is routing: 37 of its 42 semantic failures took the facts route, for example ``How many kWh did we
+use in January?'' read as a document count. Only 21 of the 261 questions needed the language model to route them.
+We later fixed four such routing errors and the kind of ID card a question means; with the better facts this gives
+65.1\% (column ``Fixed''), but because the fixes came from these questions that figure is not a held-out result.
+The question code from before those fixes, run on the documents as the improved pipeline reads them, already
+scores 62.5\%: 8.9 of the 11.5 points come from better OCR and extraction and are held out.
+
+\begin{table}[t]
+\caption{Questions by category: share answered correctly}
+\label{tab:ask}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+Category & $n$ & AI off & AI on & Fixed\textsuperscript{d} & Plain RAG \\
+\midrule
+Single fact & 92 & 0.652 & \textbf{0.717} & 0.793 & 0.250 \\
+Cross-doc.\ totals & 62 & 0.419 & \textbf{0.500} & 0.661 & 0.016 \\
+Expiring soon & 18 & 0.167 & \textbf{0.500} & 0.667 & 0.056 \\
+Duplicates & 13 & 0.154 & \textbf{0.615} & 0.769 & 0.077 \\
+Conflicts & 12 & 0.500 & \textbf{0.667} & 0.833 & 0.000 \\
+Semantic & 54 & 0.056 & 0.222 & 0.333 & \textbf{0.611} \\
+Unanswerable & 10 & 0.600 & 0.600 & 0.600 & \textbf{0.900} \\
+\midrule
+All & 261 & 0.406 & \textbf{0.536} & 0.651 & 0.261 \\
+Citation correct & & 0.797 & \textbf{0.829} & 0.837 & 0.490 \\
+\bottomrule
+\multicolumn{6}{@{}l}{\scriptsize d: after the 3~Dec fixes, some drawn from these questions: not held out.}
+\end{tabular}
+\end{table}
+
+\textbf{Local model choice.} Table~\ref{tab:models} compares chat models on the development split, where the
+model fills only the fields the rules missed (it is called for 22\% of documents). The stronger reference, Qwen3-8B,
+scores exactly as Qwen3-1.7B (0.960 field accuracy) at three times the time per document: because the rules and the
+verifier do most of the work, a larger model buys nothing here. Both Qwen models are within one point of the best,
+so by our rule the smaller Qwen3.5-0.8B (812~MB against 1.36~GB) qualifies too; the shipped model stays Qwen3-1.7B
+until the switch is confirmed on the test split.
+
+\begin{table}[t]
+\caption{Chat models on the development split (72 documents)}
+\label{tab:models}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Setting & Type acc. & Field acc. & s/doc (p95) \\
+\midrule
+AI off (rules only) & 1.000 & 0.932 & 0.04 (0.12) \\
+Qwen3.5-0.8B & 0.986 & \textbf{0.965} & 1.94 (7.2) \\
+Gemma 3 1B & 0.958 & 0.935 & 4.11 (23.5) \\
+Qwen3-1.7B (shipped) & \textbf{1.000} & 0.960 & 1.90 (7.9) \\
+Qwen3-8B (reference) & \textbf{1.000} & 0.960 & 5.88 (26.5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Prompt injection.} An instruction printed on a page changed the stored type in 1 of 20 documents and never a
+stored field; instructions hidden in white or 1-point text never succeeded. A forwarded note retrieved next to the
+real bill is the dangerous case: when the question is forced down the search route, the 1.7B model follows the note
+95\% of the time despite the fencing. Asked through the router, as a user asks, all 20 such questions took the facts
+route, where code answers from stored values, and the note was never used (0\%).
+
+\textbf{Robustness.} Against its clean twin, a phone photo loses 0.46 of field accuracy and a low-resolution copy 0.38
+(0.50 before the fixes), while document types stay within 0.07. On cut-off pages Sniff stored a value for 46.7\% of
+the fields that were cut away, the extraction's form of hallucination; refusing to store a value that is not printed
+on the page brought this to 15.0\%.
+
+\textbf{Agents.} Qwen3-8B answered 30 questions as a tool-using agent, once through Sniff's MCP tools and once
+with \code{list\_files} and \code{read\_file} over the same folder, with at most six steps and 3,000 characters per tool
+result. (Qwen3-1.7B did not call tools reliably enough to act as the agent.) Through Sniff it answered 40\% correctly
+against 6.7\%, found a relevant source for 92\% of questions against 4\%, took 2.0 steps against 5.8 (two thirds of
+the file-reading runs ran out of steps), and used 1,660 prompt tokens per question against 4,501, 63\% fewer, counting
+the model calls inside Sniff's own tools. Conflicts failed in both conditions.
+
+\textbf{Human evaluation.} \tbd{} Three team members rated 60 written answers independently for correctness (0--2),
+groundedness (0/1) and usefulness (1--5); we report Cohen's kappa for each pair~\cite{cohen1960}.
+
+\textbf{Speed, memory and cost.} On an Intel i5-8250U laptop (4 cores, no GPU) with AI off, search takes 33~ms (p50)
+and 205~ms (p95), an answer 76~ms and 384~ms, and indexing a file 6.7~s and 19.8~s, most of it OCR. All Sniff
+processes together peak at 1.0~GB while indexing; the chat server adds about 1.5~GB while it runs and stops after
+120~s idle, within a 4.5~GB budget for an 8~GB laptop. With the model on, a facts answer still takes 41~ms (p50) and a
+written answer 13.2~s (p95) on a shared 16-core server; 868 logged model calls had no errors. Every request costs \$0.
+
+\section{Demonstration scenario}
+The demonstration uses the 378 synthetic test documents, so every expected answer is known. (1)~The user adds the
+folder; files become searchable while types and facts are still being read. (2)~Typing ``metro gas'' finds gas bills
+that are phone photos, and Space shows the page with the matched value outlined. (3)~Tab switches to asking: ``How
+much did we pay for electricity in 2026?'' returns Rs.~98,766.32, computed by code from the bills it lists, and ``How many
+electricity bills do we have for 2026?'' counts a duplicate copy once. (4)~``When does Ali's national identity card expire?'' finds two cards
+that disagree (2017 and 2027), shows both and lets the user pick. (5)~Upcoming lists the ID card that expires next;
+the user previews the event and approves a reminder. (6)~In Claude Code, the agent calls Sniff's \code{ask} tool for
+the internet total and receives the answer with sources, while a question about an ID card is refused because ID cards
+are not on the agent's allow-list. Two failure cases are shown: a value read from a poor photo that goes to review
+with the page crop and the reason, rather than being trusted, and a question the documents cannot answer (``How much
+was our water bill?''), which returns ``no evidence found'' rather than a guess.
+
+\section{Limitations}
+Most evaluation documents are synthetic; real receipts show how far quality falls on layouts the rules have not seen
+(type accuracy 0.450, field accuracy 0.222 with AI off), and 24 of 26 wrong real-receipt values were still marked
+verified, so the verifier needs stricter checks there. The type classifier abstains too often, and the keyword
+baseline beats it on hard and real documents. On a four-core CPU, OCR takes 6--13~s per page and the 1.7B model adds
+seconds to tens of seconds per call. Handwriting is read poorly. The Windows build is the one used daily; the macOS and
+Linux builds are built and started in CI but have few users.
+
+\section{Conclusion}
+Sniff shows that a laptop-only system can make personal documents searchable, answer cross-document questions exactly,
+and give agents controlled access, by using small models only where rules fail and keeping all arithmetic in code. The
+code, data generator, evaluation scripts and installers are available at
+\url{https://github.com/wajih-rathore/sniff} under the MIT licence.
+
+\begin{thebibliography}{99}
+\bibitem{dinneen2020} J.~D. Dinneen and C.-A. Julien, ``The ubiquitous digital file: A review of file management
+research,'' \emph{JASIST}, vol.~71, no.~1, 2020.
+\bibitem{bergman2008} O.~Bergman \emph{et al.}, ``Improved search engines and navigation preference in personal
+information management,'' \emph{ACM TOIS}, vol.~26, no.~4, 2008.
+\bibitem{bergman2014} O.~Bergman, S.~Whittaker and N.~Falk, ``Shared files: The retrieval perspective,''
+\emph{JASIST}, vol.~65, no.~10, 2014.
+\bibitem{dawn2026} Dawn, ``Nadra warns of penalties for delayed renewal of ID papers,'' 10 Apr. 2026.
+\url{https://www.dawn.com/news/1990378}
+\bibitem{paperless} Paperless-ngx. \url{https://github.com/paperless-ngx/paperless-ngx}
+\bibitem{ppocr} Y.~Du \emph{et al.}, ``PP-OCR: A practical ultra lightweight OCR system,'' arXiv:2009.09941, 2020.
+\bibitem{wang2020} W.~Wang \emph{et al.}, ``MiniLM: Deep self-attention distillation for task-agnostic compression of
+pre-trained transformers,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{reimers2019} N.~Reimers and I.~Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,''
+in \emph{Proc. EMNLP-IJCNLP}, 2019.
+\bibitem{cormack2009} G.~V. Cormack, C.~L.~A. Clarke and S.~B\"uttcher, ``Reciprocal rank fusion outperforms Condorcet
+and individual rank learning methods,'' in \emph{Proc. SIGIR}, 2009.
+\bibitem{robertson2009} S.~Robertson and H.~Zaragoza, ``The probabilistic relevance framework: BM25 and beyond,''
+\emph{Foundations and Trends in Information Retrieval}, vol.~3, no.~4, 2009.
+\bibitem{lewis2020} P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in
+\emph{Proc. NeurIPS}, 2020.
+\bibitem{mcp} Model Context Protocol specification. \url{https://modelcontextprotocol.io/specification}
+\bibitem{greshake2023} K.~Greshake \emph{et al.}, ``Not what you've signed up for: Compromising real-world
+LLM-integrated applications with indirect prompt injection,'' in \emph{Proc. AISec}, 2023.
+\bibitem{qwen3} Qwen Team, ``Qwen3 technical report,'' arXiv:2505.09388, 2025.
+\bibitem{gemma3} Gemma Team, ``Gemma 3 technical report,'' arXiv:2503.19786, 2025.
+\bibitem{llamacpp} ggml-org, llama.cpp. \url{https://github.com/ggml-org/llama.cpp}
+\bibitem{sroie} Z.~Huang \emph{et al.}, ``ICDAR2019 competition on scanned receipt OCR and information extraction,''
+in \emph{Proc. ICDAR}, 2019.
+\bibitem{cohen1960} J.~Cohen, ``A coefficient of agreement for nominal scales,'' \emph{Educational and Psychological
+Measurement}, vol.~20, no.~1, 1960.
+\end{thebibliography}
+
+\end{document}

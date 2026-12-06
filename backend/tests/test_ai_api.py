@@ -48,7 +48,7 @@ def test_preview_of_a_guessed_type_sends_nothing(conn, sent, tmp_path):
 def test_preview_of_a_question(conn, sent, monkeypatch):
     use(conn, "openai")
     add_chunks(conn, f"Passport {CNIC}", f"Gas bill, consumer {CNIC}")
-    monkeypatch.setattr(ask, "search", lambda conn, q, k: hits("passport", "utility_bill")[:k])
+    monkeypatch.setattr(ask, "search", lambda conn, q, k, names=True: hits("passport", "utility_bill")[:k])
     r = TestClient(api.app).get("/ai/preview", params={"question": "what does the gas bill say?"}).json()
     passages = json.dumps(r["calls"][-1]["messages"], ensure_ascii=False)
     assert "Gas bill" in passages and "Passport" not in passages and CNIC not in passages

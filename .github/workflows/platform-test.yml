@@ -1,0 +1,164 @@
+name: Platform test
+# Installs Sniff from its real installers on a Windows and a macOS (Apple Silicon) runner, runs it the way a user would,
+# times every step, takes screenshots, and compares the OS's built-in OCR with Sniff's. Manual only. Results are
+# artifacts (result.json per job, screenshots, logs); the numbers are from GitHub runners, not from a laptop.
+on:
+  # GitHub only lets a workflow_dispatch run once the file is on the default branch. Until this is merged, a push to
+  # test/platforms runs it instead, with the inputs from .github/platform-test/inputs.env. Remove this trigger when merged.
+  push:
+    branches: [test/platforms]
+    paths: [.github/platform-test/inputs.env]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release whose installers to test (empty skips it)"
+        default: v0.2.0
+      run_id:
+        description: "Run of the Release workflow whose artifacts to test, the current build (empty skips it)"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read  # gh run download
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      sources: ${{ steps.s.outputs.sources }}
+      tag: ${{ steps.s.outputs.tag }}
+      run_id: ${{ steps.s.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env:
+          TAG: ${{ inputs.tag }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [ "$GITHUB_EVENT_NAME" = push ] && . .github/platform-test/inputs.env  # sets TAG and RUN_ID
+          list=""
+          [ -n "$TAG" ] && list="\"release\""
+          [ -n "$RUN_ID" ] && list="${list:+$list,}\"build\""
+          { echo "sources=[$list]"; echo "tag=$TAG"; echo "run_id=$RUN_ID"; } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  installer:
+    needs: prep
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+        source: ${{ fromJSON(needs.prep.outputs.sources) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OUT: out/${{ matrix.os }}-${{ matrix.source }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.31"
+      - name: Download the installer
+        run: |
+          mkdir -p dl "$OUT"
+          if [ "${{ matrix.source }}" = release ]; then
+            pat='*x64-setup.exe'; [ "$RUNNER_OS" = macOS ] && pat='*aarch64.dmg'
+            gh release download "${{ needs.prep.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --pattern "$pat" --dir dl
+          else
+            gh run download "${{ needs.prep.outputs.run_id }}" --repo "$GITHUB_REPOSITORY" -n "sniff-${{ matrix.os }}" --dir dl
+          fi
+          find dl -type f -exec ls -l {} \;
+      - name: Test documents (the 72 dev documents)
+        run: |
+          cd backend && uv sync
+          uv run python ../data/synth/generate.py --splits dev --out "$RUNNER_TEMP/synth"
+          ls "$RUNNER_TEMP/synth/dev" | head -5
+      - name: Install, launch, index, search, MCP, uninstall
+        run: |
+          f=$(find dl -type f \( -name '*.exe' -o -name '*.dmg' \) | head -1)
+          label="${{ matrix.source }}"; [ "$label" = release ] && label="${{ needs.prep.outputs.tag }}" || label="run-${{ needs.prep.outputs.run_id }}"
+          python .github/platform-test/run.py installer --installer "$f" --label "$label" --docs "$RUNNER_TEMP/synth/dev" --out "$OUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: platform-${{ matrix.os }}-${{ matrix.source }}
+          path: ${{ env.OUT }}
+          if-no-files-found: warn
+
+  ocr:
+    # the OS's own OCR against Sniff's RapidOCR, from source: it does not depend on the installer
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    env:
+      OUT: out/ocr-${{ matrix.os }}
+      SNIFF_EVAL_RESULTS: ${{ github.workspace }}/out/ocr-${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.5.31"
+      - name: Hardware
+        run: python .github/platform-test/run.py hw --out "$OUT"
+      - name: Back end, OCR models and the test split
+        run: |
+          cd backend && uv sync
+          mkdir -p ../models  # fetch_models.py does not create it and then retries for ever
+          uv run python ../eval/fetch_models.py ocr-en ocr-en-dict
+          uv run python ../data/synth/generate.py  # both splits: its self-check fails with --splits test alone
+      - name: Windows English OCR language
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Get-WindowsCapability -Online -Name "Language.OCR*" | Format-Table Name, State | Out-String | Tee-Object "$env:OUT/windows-ocr-capability.txt"
+          Get-WinUserLanguageList | Format-Table LanguageTag | Out-String
+      - name: CER and latency, RapidOCR vs the OS engine (40 pages)
+        id: cer
+        continue-on-error: true
+        run: |
+          pkg=winocr; [ "$RUNNER_OS" = macOS ] && pkg=ocrmac
+          cd backend
+          time uv run --with $pkg python ../eval/run_ocr.py --limit 40 2>&1 | tee "../$OUT/run_ocr.log"
+      - name: The same 40 pages page by page (median CER, word recall, by format)
+        continue-on-error: true
+        run: |
+          pkg=winocr; [ "$RUNNER_OS" = macOS ] && pkg=ocrmac
+          cd backend
+          uv run --with $pkg python ../.github/platform-test/ocr_pages.py 2>&1 | tee "../$OUT/ocr_pages.log"
+      - name: Windows only, retry after installing the OCR language
+        if: ${{ runner.os == 'Windows' && steps.cer.outcome == 'failure' }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Add-WindowsCapability -Online -Name "Language.OCR~~~en-US~0.0.1.0" | Out-String | Tee-Object "$env:OUT/add-capability.txt"
+          cd backend
+          uv run --with winocr python ../eval/run_ocr.py --limit 40 2>&1 | Tee-Object "../$env:OUT/run_ocr_retry.log"
+      - name: Product path, SNIFF_OCR=system (sniff.ingest.ocr.read on one image)
+        continue-on-error: true
+        run: |
+          pkg=winocr; [ "$RUNNER_OS" = macOS ] && pkg=ocrmac
+          cd backend
+          uv run python ../.github/platform-test/ocr_system.py | tee "../$OUT/product-rapidocr.json"
+          SNIFF_OCR=system uv run --with $pkg python ../.github/platform-test/ocr_system.py | tee "../$OUT/product-system.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: platform-ocr-${{ matrix.os }}
+          path: ${{ env.OUT }}

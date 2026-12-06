@@ -153,7 +153,7 @@ def test_conflict_found_when_the_other_copy_fails_the_name_filter(conn, add_doc,
     add_doc("/x/cnic.pdf", "id_card", {"name": "Hamza Khan", "id_number": "42101-7654321-3", "expiry_date": "2030-05-01"})
     add_doc("/x/cnic_scan.jpg", "id_card", {"name": "HAMZAKHAN", "id_number": "42101-7654321-3", "expiry_date": "2031-05-01"})  # OCR lost the space
     a = run(conn, monkeypatch, doc_type="id_card", field="expiry_date", op="list", filters=Filters(holder="hamza khan"))
-    assert [(x.source.name, x.answer) for x in a.alternatives] == [("cnic.pdf", "2030-05-01 (cnic.pdf)."), ("cnic_scan.jpg", "2031-05-01 (cnic_scan.jpg).")]
+    assert [(x.source.name, x.answer) for x in a.alternatives] == [("cnic.pdf", "2030-05-01 (Hamza Khan, ID card)."), ("cnic_scan.jpg", "2031-05-01 (Hamzakhan, ID card).")]
     assert len(a.conflicts) == 1 and {v.value for v in a.conflicts[0].values} == {"2030-05-01", "2031-05-01"}
 
 
@@ -173,7 +173,7 @@ def test_expiring_window_across_types(conn, add_doc, monkeypatch):
     add_doc("/x/bill.pdf", "utility_bill", {**ELEC, "billing_month": "2026-11", "due_date": "2026-12-15", "current_charges": "1.0", "amount_due": "1.0"})
     a = run(conn, monkeypatch, doc_type=None, field="expiry_date", op="list",
             filters=Filters(date_from="1 December 2026", date_to="31 December 2026"))
-    assert [x.answer for x in a.alternatives] == ["2026-12-10 (cnic_old.jpg); 2026-12-20 (laptop.jpg).", "2026-12-20 (laptop.jpg)."]  # due dates are not expiries
+    assert [x.answer for x in a.alternatives] == ["2026-12-10 (Ali Raza Khan, ID card); 2026-12-20 (Metro Electronics Mart, receipt, Dec 2025).", "2026-12-20 (Metro Electronics Mart, receipt, Dec 2025)."]  # due dates are not expiries
 
 
 # ---------- near-duplicates despite an OCR misread ----------

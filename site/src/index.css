@@ -1,0 +1,227 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+
+/*
+  Sniff site tokens. The rules for using them are in site/DESIGN.md.
+  Off-white page, near-black text, one neutral ramp; the coloured screenshot backdrops are the only colour.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* neutral ramp, a touch warm, like paper */
+  --background: #f7f7f5;          /* page */
+  --card: #ffffff;                /* raised surface: panels, tables, code */
+  --popover: #ffffff;             /* sheet, menus */
+  --muted: #ededea;               /* subtle fill: kbd, hover, inline code */
+  --secondary: #ffffff;           /* the second button: white pill with a hairline */
+  --accent: #ededea;              /* hover fill in menus (shadcn meaning, not the brand) */
+
+  --foreground: #111113;          /* text, primary (17:1 on page) */
+  --muted-foreground: #52525a;    /* text, secondary: leads, body (7.4:1) */
+  --faint: #686870;               /* text, muted: meta, captions (5.1:1 on page, 4.7:1 on muted) */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+
+  --primary: #111113;             /* the near-black main button */
+  --primary-foreground: #f7f7f5;
+
+  --border: rgb(17 17 19 / .1);
+  --border-strong: rgb(17 17 19 / .18);
+  --input: rgb(17 17 19 / .18);
+  --ring: #4f46e5;
+
+  --brand: #4338ca;               /* Sniff indigo as text, icon and line on the light page (7:1) */
+  --brand-strong: #4f46e5;        /* Sniff indigo as a fill (white text on it) and in the logo */
+  --mark: #f8c630;                /* the highlighter: the signature, once per page */
+  --destructive: #dc2626;
+
+  /* backdrops behind screenshots (components/shot.tsx Frame). One hue each, light to deep. */
+  --tone-blue: linear-gradient(160deg, #dfe7fc 0%, #b8c8f2 100%);
+  --tone-indigo: linear-gradient(160deg, #7b76ee 0%, #3f38bd 100%);
+  --tone-sand: linear-gradient(160deg, #f3e3c3 0%, #dcbc85 100%);
+  --tone-sage: linear-gradient(160deg, #d3e9e2 0%, #93c6b8 100%);
+
+  /* motion: three durations; the curve is --ease-out in @theme (GSAP: power4.out, the same curve) */
+  --dur-fast: 160ms;   /* hover, press, colour */
+  --dur-base: 240ms;   /* menus, sheet, accordion */
+  --dur-slow: 800ms;   /* scroll reveals */
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-mark: var(--mark);
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);  /* the one curve; utility: ease-out */
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;    /* kbd, inline code, chips */
+  --radius-md: 8px;
+  --radius-lg: 10px;   /* alerts, inputs, small panels */
+  --radius-xl: 12px;
+  --radius-2xl: 16px;  /* screenshot frames, big panels */
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  --container-column: 40rem;  /* 640: headings and reading text */
+  --container-frame: 60rem;   /* 960: screenshot frames */
+  --container-page: 72rem;    /* 1152: header, footer, wide grids */
+
+  --shadow-raised: 0 0 0 1px rgb(17 17 19 / .08), 0 1px 2px rgb(17 17 19 / .04);
+  --shadow-window: 0 0 0 1px rgb(17 17 19 / .1), 0 8px 16px -8px rgb(17 17 19 / .18), 0 32px 64px -24px rgb(17 17 19 / .3);
+  --shadow-pop: 0 0 0 1px rgb(17 17 19 / .08), 0 24px 48px -16px rgb(17 17 19 / .2);
+}
+
+/* Type scale. Use these, never text-[..px]. Colour is separate (text-foreground / -muted-foreground / -faint). */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.6rem + 4.2vw, 4.5rem);   /* 44 → 72 */
+  font-weight: 360;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5rem + 1.9vw, 2.75rem);     /* 32 → 44 */
+  font-weight: 380;
+  line-height: 1.1;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+@utility type-heading {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;                                    /* 20 */
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+@utility type-lead {
+  font-size: clamp(1.125rem, 1rem + .4vw, 1.25rem);      /* 18 → 20 */
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+@utility type-body {
+  font-size: 1rem;                                       /* 16 */
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: .875rem;                                    /* 14 */
+  line-height: 1.5;
+}
+@utility type-micro {
+  font-size: .75rem;                                     /* 12, sentence case, never uppercase */
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Horizontal page container: 1152 wide, 20px gutters on phones, 32px from sm. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  padding-inline: 20px;
+  @media (width >= 40rem) { padding-inline: 32px; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply scroll-pt-24 bg-background font-sans antialiased;
+    font-weight: 380;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: rgb(79 70 229 / .16);
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  a:focus-visible {
+    border-radius: 4px;
+  }
+}
+
+/* Links and code inside page text. Buttons (data-slot) and .plain links keep their own look. */
+@layer components {
+  .content a:not([data-slot]):not(.plain) {
+    color: var(--foreground);
+    text-decoration-line: underline;
+    text-decoration-color: rgb(17 17 19 / .3);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
+  }
+  .content a:not([data-slot]):not(.plain):hover {
+    text-decoration-color: var(--foreground);
+  }
+  .content code {
+    @apply rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.88em] text-foreground [overflow-wrap:anywhere];
+  }
+  .content pre code {
+    @apply bg-transparent p-0 [overflow-wrap:normal];
+  }
+}
+
+/* numbered steps (components/bits.tsx) */
+.steps { counter-reset: step; }
+.steps > li { counter-increment: step; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--foreground);
+  font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -10,7 +10,6 @@ import re
 import sqlite3
 from datetime import date
 from itertools import dropwhile, islice, takewhile
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
@@ -89,7 +88,7 @@ PERIOD_FIELD = {"utility_bill": "billing_month", "receipt": "date", "certificate
 NAME_FIELDS = set(ORG_FIELDS)
 
 ANSWER_PROMPT = """Answer the question using only the numbered passages from the user's documents.
-Cite passages like [1]. Keep it to one or two sentences.
+Cite a source by its number in brackets, like [1]. Never write the word "passage". Keep it to one or two sentences.
 Copy every number and date exactly as the passages write it. Never add, subtract, multiply, divide, count or
 compare numbers yourself, and never give a total that is not written in a passage.
 If the passages do not contain the answer, reply exactly: NOT FOUND
@@ -198,7 +197,7 @@ FIELD_WORDS = [  # the first whose field the type has; "expiry" is the type's ow
     (r"\btax\b|\bgst\b|\bvat\b", "tax"), (r"premiums?", "premium"), (r"\brent\b", "monthly_rent"), (r"salary", "monthly_salary"),
     (r"\bjobs?\b|positions?|\broles?\b", "position"), (r"nationality", "nationality"), (r"\bborn\b|birth", "date_of_birth"),
     (r"\bissued?\b", "issue_date"), (r"\bstart|\bjoin", "start_date"), (r"certificates?|courses?|degrees?|diplomas?", "title"),
-    (DUE, "due_date"), (EXPIRES, "expiry"),
+    (DUE, "due_date"), (EXPIRES, "expiry"), (r"how much|amount|payable|tuition|\bfees?\b(?! voucher| challan)", "amount"),  # a fee voucher's amount
     # names and other text fields last: "the Orchard Bank balance" asks for the balance, not the bank
     (r"landlord|owner", "landlord"), (r"tenant", "tenant"), (r"insurer|insurance company", "insurer"), (r"employer", "employer"),
     (r"\bbrand\b|\bmaker\b|manufacturer", "brand"), (r"\bproduct\b|\bappliance\b", "product"), (r"programme|program", "program"),
@@ -223,6 +222,7 @@ CARDS = {"driving licence": (r"licen[cs]e|driving", r"licen[cs]e"),
 COUNT = r"\bhow many\b|\bcount\b|\bnumber of\b"
 UNSUPPORTED = (r"\baverage\b|\bmean\b|\bdifference\b|\bdiffer\b|\b(?:go|goes|gone|went) (?:up|down)\b|\bincrease|\bdecrease|"
                r"how much (?:more|less)|\bminus\b|\bsubtract|\bdivide|per ?cent|percentage|\bratio\b")
+LATE = r"\blate\b|after (?:the )?due|overdue|past (?:the )?due"  # a voucher's amount after the due date is not a field
 OWE = r"\bowe\b|outstanding|unpaid|still (?:have to |need to )?pay|need to pay"
 NEXT = r"\bnext\b(?!\s+(?:\d|few|couple|day|week|month|year))|\bsoonest\b"
 SUM = r"\btotals?\b|\bsum\b|add(?:ed)? up|altogether|all together|\bin all\b|combined|\bspen[dt]\b|spending|paid into|went out|paid out"
@@ -346,7 +346,7 @@ def card_asked(q: str, holder: str | None) -> str | None:
 def card_kind(conn: sqlite3.Connection, d: records.Doc) -> str | None:
     """The kind of ID card a document is: the title printed on it, else a national identity card if its number is in
     CNIC form (#####-#######-#)."""
-    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=?", (d.id,))).lower()
+    text = " ".join(r["text"] for r in conn.execute("SELECT text FROM chunks WHERE file_id=? AND page>0", (d.id,))).lower()
     return next((k for k, (_, printed) in CARDS.items() if re.search(printed, text)),
                 "national identity card" if verify.CNIC.fullmatch(d.get("id_number") or "") else None)
 
@@ -392,11 +392,13 @@ def rules(conn: sqlite3.Connection, question: str, today: date) -> Route | None:
         found["provider"] = utility
     if doc_type == "warranty_card" and not re.search(r"\bcards?\b", q) and re.search(EXPIRES, q):
         doc_type = None  # "When does the Sunwave warranty run out?": receipts carry warranties too
+    if doc_type == "fee_voucher" and re.search(LATE, q):
+        return None  # only the page has the late amount
     hint = field_for(q, doc_type)
-    is_bill = doc_type == "utility_bill"
+    is_bill = doc_type in ("utility_bill", "fee_voucher")  # "How much is my fee?" is the latest voucher, as for a bill
     if counts_documents(q) and (doc_type or re.search(DOCS, q)):
         op, field = "count", hint if hint in EXPIRY_FIELDS + ("due_date",) else next(iter(FIELDS[doc_type])) if doc_type else "expiry_date"
-    elif re.search(OWE, q) and is_bill:
+    elif re.search(OWE, q) and doc_type == "utility_bill":
         op, field = "outstanding", "amount_due"
     elif re.search(NEXT, q):
         op, field = "next_expiring", "due_date" if re.search(DUE + r"|\bpay(?:ment)?s?\b", q) else hint or "expiry_date"
@@ -500,7 +502,7 @@ def ask(conn: sqlite3.Connection, question: str, today: date | None = None) -> A
     r, how = understand(conn, question, today)
     if valid(r):
         a = answer_from_facts(conn, question, r, today)
-        a.reading = reading(r)
+        a.reading = a.reading or reading(r)
     elif needs_calc(question):
         a = cannot_calculate(conn, question)
     else:
@@ -589,6 +591,23 @@ def keep(d: records.Doc, r: Route, today: date, copies: list[records.Doc] = ()) 
 
 
 def answer_from_facts(conn, question: str, r: Route, today: date) -> Answer:
+    """_facts, and a month named without a year ("gas bill in November") that has nothing this year looks at the same
+    month a year earlier, and says so."""
+    a = _facts(conn, question, r, today)
+    m = r.filters.month
+    if a.sources or not m or re.search(r"\b(?:19|20)\d{2}\b", question):
+        return a
+    name, year = m.rsplit(" ", 1)
+    earlier = r.model_copy(update={"filters": r.filters.model_copy(update={"month": f"{name} {int(year) - 1}"})})
+    b = _facts(conn, question, earlier, today)
+    if not b.sources:
+        return a
+    b.answer = f"Nothing for {m}. From {earlier.filters.month}: {b.answer}"
+    b.reading = reading(earlier)
+    return b
+
+
+def _facts(conn, question: str, r: Route, today: date) -> Answer:
     """Duplicates are folded first, then the filters run. Copies of one record that disagree (a conflict) are never
     both counted and never decided by code: the answer is computed once per copy, and if the results differ the answer
     gives each one, as alternatives, until the user picks the right copy."""
@@ -835,8 +854,8 @@ def _show(row) -> str:
     return _fmt(float(row["value"])) if row["value_type"] == "money" else row["value"]
 
 
-def _name(d: records.Doc) -> str:
-    return Path(d.path).name
+def _name(d: records.Doc) -> str:  # the title search shows ("Metro Gas, utility bill, Jul 2025"), not a file name like 9f5d83e4.pdf
+    return titles.title(d.doc_type, {f: r["value"] for f, r in d.facts.items()}, d.path)
 
 
 # ---------- search route (RAG) ----------
@@ -875,9 +894,9 @@ def passage(text: str, q: str, limit: int = PASSAGE_WORDS) -> str:
 def _search_prompt(conn, question: str, k: int, s: dict):
     if ai_settings.remote(s):  # only types the user lets leave this laptop; fetch extra, as hidden ones drop out
         guessed = db.guessed(conn)  # a guessed type counts as unclassified
-        hits = [h for h in search(conn, question, k=k * 4) if ai_settings.may_send(s, None if h.file_id in guessed else h.doc_type)][:k]
+        hits = [h for h in search(conn, question, k=k * 4, names=False) if ai_settings.may_send(s, None if h.file_id in guessed else h.doc_type)][:k]
     else:
-        hits = search(conn, question, k=k)
+        hits = search(conn, question, k=k, names=False)
     texts = [passage(conn.execute("SELECT text FROM chunks WHERE id=?", (h.chunk_id,)).fetchone()["text"], question) for h in hits]
     passages = "\n\n".join(f"[{i}] ({h.name}, page {h.page}) {t}" for i, (h, t) in enumerate(zip(hits, texts), 1))
     return hits, [
@@ -907,7 +926,11 @@ def ungrounded(text: str, given: str) -> list[str]:
     return out + [n for n in re.findall(NUMBER, body) if float(n.replace(",", "")) not in have_nums]
 
 
+PASSAGE_WORD = r"\s*\(?(?:\b(?:in|from|see)\s+)?\bpassages?\s+\[?(\d+)\]?\)?"  # the model's "(Passage 1)": the UI shows [1] chips
+
+
 def _search_answer(question: str, hits, text: str, given: str) -> Answer:
+    text = re.sub(PASSAGE_WORD, r" [\1]", text, flags=re.I).strip()
     if "NOT FOUND" in text:
         return Answer(question=question, answer=NOT_FOUND, route="none")
     cited = {int(n) for n in re.findall(r"\[(\d+)\]", text) if 0 < int(n) <= len(hits)} or {1}
@@ -925,13 +948,13 @@ UNGROUNDED = "(not in your documents)"
 def no_writer(question: str, hits, why: llm.Unavailable) -> Answer:
     """No model could write the answer (AI is off, or the provider failed): say why, and where to look."""
     pages = {h.file_id: h for h in hits}.values()
-    return Answer(question=question, answer=f"{why} Sniff needs AI to write an answer; turn it on in Settings > AI. These documents look related: {', '.join(h.name for h in pages)}.",
+    return Answer(question=question, answer=f"{why} Sniff needs AI to write an answer: check Settings > AI. These documents look related: {', '.join(h.name for h in pages)}.",
                   route="none", sources=[Source(file_id=h.file_id, path=h.path, name=h.name, page=h.page) for h in pages])
 
 
 def nothing_sent(conn, question: str, s: dict, k: int = TOP) -> Answer:
     """No passage could go to the model: not found, unless search found documents the settings keep from the provider."""
-    if ai_settings.remote(s) and (held := search(conn, question, k=k)):
+    if ai_settings.remote(s) and (held := search(conn, question, k=k, names=False)):
         return no_writer(question, held, llm.Unavailable("Your settings keep these documents from the AI provider."))
     return Answer(question=question, answer=NOT_FOUND, route="none")
 
@@ -949,18 +972,21 @@ def answer_from_search(conn, question: str, k: int = TOP) -> Answer:
 
 
 def ask_stream(conn: sqlite3.Connection, question: str, today: date | None = None):
-    """ask() for the launcher: yields ("token", text) while a search answer is being written, then ("answer", Answer).
+    """ask() for the launcher: yields ("reading", how many documents go to the model), ("token", text) while a search
+    answer is being written, then ("answer", Answer).
     A facts answer is computed by code, so it comes in one piece."""
     today = today or date.today()
     r, how = understand(conn, question, today)
     if valid(r):
-        yield "answer", answer_from_facts(conn, question, r, today).model_copy(update={"parser": how, "reading": reading(r)})
+        a = answer_from_facts(conn, question, r, today)
+        yield "answer", a.model_copy(update={"parser": how, "reading": a.reading or reading(r)})
         return
     s = ai_settings.current()
     hits, messages = _search_prompt(conn, question, TOP, s)
     if not hits:
         yield "answer", nothing_sent(conn, question, s).model_copy(update={"parser": how})
         return
+    yield "reading", len({h.file_id for h in hits})  # the launcher says "Reading 3 documents…" while the model starts and thinks
     text, sent = "", 0
     try:
         for delta in llm.chat_stream(messages, p=llm.provider(s)):

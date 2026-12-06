@@ -99,6 +99,7 @@ class AiSettingsReq(BaseModel):
     model: str = ""
     allow: list[str] = []
     key: str | None = None  # write-only: None keeps the saved key, "" removes it; never returned
+    read_images: bool = False  # scans and photos are read by the provider (ai.vision), not this laptop
 
 
 class AskReq(BaseModel):
@@ -118,11 +119,14 @@ class FactEdit(BaseModel):
     value: str  # as the user types it, e.g. "12/03/2026" or "Rs. 4,320"
 
 
+NO_FOLDER = "There is no folder at {folder}. Check the path, or choose one of the suggested folders."
+
+
 @app.post("/index")
 def index(req: IndexReq):
     folder = Path(req.folder).expanduser()
     if not folder.is_dir():
-        raise HTTPException(400, f"Folder not found: {folder}")
+        raise HTTPException(400, NO_FOLDER.format(folder=folder))
     if STATUS.get("indexing"):  # another /index request; a watcher scan does not count, /index waits for it
         raise HTTPException(409, "Indexing is already running")
     STATUS.update(indexing=True, running=True)
@@ -142,23 +146,41 @@ def index(req: IndexReq):
 @app.get("/index/status")
 def index_status(conn=Depends(get_conn)):
     """queued: files whose type and facts are not read yet. files: counts over the whole index for a progress bar
-    (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable."""
-    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS)}
+    (scan.progress). seconds_left: while a scan runs, the estimated time until all its files are searchable.
+    paused: the user paused reading; search still works on what is read. folders_waiting: watched folders whose
+    scan waits behind the one running (done and total count only that one)."""
+    return {**STATUS, "queued": scan.waiting(conn), "files": scan.progress(conn, STATUS), "paused": not scan.RESUMED.is_set(),
+            "folders_waiting": len(WATCHER.pending)}
+
+
+@app.post("/index/pause")
+def pause_index(conn=Depends(get_conn)):
+    """Stop reading after the file in hand, until /index/resume or Sniff restarts."""
+    scan.RESUMED.clear()
+    return index_status(conn)
+
+
+@app.post("/index/resume")
+def resume_index(conn=Depends(get_conn)):
+    scan.RESUMED.set()
+    return index_status(conn)
 
 
 @app.get("/folders/suggest")
 def suggest_folders():
-    """The usual places for documents that exist and are not watched yet, so Add folder works without typing a path."""
+    """The usual places for documents that exist and are not watched yet, so Add folder works without typing a path.
+    files and seconds: how many files Sniff would read there and about how long until they are searchable (scan.estimate)."""
     home, watched = Path.home(), {str(Path(f).resolve()) for f in WATCHER.folders()}
     places = [home / n for n in ("Documents", "Downloads", "Desktop", "Pictures")] + \
              [home / "OneDrive" / n for n in ("Documents", "Desktop", "Pictures")]  # Windows often keeps them in OneDrive
-    return [{"name": f"OneDrive {p.name}" if p.parent.name == "OneDrive" else p.name, "path": str(p)}
-            for p in places if p.is_dir() and str(p.resolve()) not in watched]
+    return [{"name": f"OneDrive {p.name}" if p.parent.name == "OneDrive" else p.name, "path": str(p),
+             **dict(zip(("files", "seconds"), scan.estimate(p)))} for p in places if p.is_dir() and str(p.resolve()) not in watched]
 
 
 @app.get("/watch")
 def watch_list():
-    """counts: per folder, its documents, those still waiting for their facts, and those that could not be read."""
+    """counts: per folder, its documents, those still waiting for their facts, those that could not be read, and
+    looked: whether it was scanned since Sniff started (a folder waiting behind another one also has 0 files)."""
     conn = db.connect()
     try:
         counts = {}
@@ -167,7 +189,7 @@ def watch_list():
             r = conn.execute("SELECT count(*) AS files, coalesce(sum(status='error'), 0) AS errors, "
                              "coalesce(sum(id IN (SELECT file_id FROM queue)), 0) AS waiting "
                              "FROM files WHERE copy_of IS NULL AND substr(path, 1, ?)=?", (len(prefix), prefix)).fetchone()
-            counts[f] = dict(r)
+            counts[f] = dict(r) | {"looked": f in WATCHER.looked}
     finally:
         conn.close()
     return {"folders": WATCHER.folders(), "last": STATUS.get("watch_last"), "error": STATUS.get("watch_error"), "counts": counts}
@@ -177,16 +199,17 @@ def watch_list():
 def watch_add(req: WatchReq):
     folder = Path(req.folder).expanduser()
     if not folder.is_dir():
-        raise HTTPException(400, f"Folder not found: {folder}")
+        raise HTTPException(400, NO_FOLDER.format(folder=folder))
     WATCHER.add(folder)
     return watch_list()
 
 
 @app.delete("/watch")
 def watch_remove(req: WatchReq):
-    if not WATCHER.remove(req.folder):
+    removed = WATCHER.remove(req.folder)  # also takes the folder's documents out of the index
+    if removed is None:
         raise HTTPException(404, "This folder is not being watched")
-    return watch_list()
+    return {**watch_list(), "removed": removed}
 
 
 @app.get("/search", response_model=list[Hit])
@@ -206,8 +229,8 @@ def ask_route(req: AskReq, conn=Depends(get_conn)):
 
 @app.post("/ask/stream")
 def ask_stream_route(req: AskReq):
-    """/ask as server-sent events: "token" events while a search answer is being written, then one "answer" event with
-    the whole Answer, as /ask returns it. "error" if it fails."""
+    """/ask as server-sent events: "reading" (how many documents go to the model) and "token" events while a search answer
+    is being written, then one "answer" event with the whole Answer, as /ask returns it. "error" (a plain reason) if it fails."""
     WORKER.user_active()
 
     def events():
@@ -221,7 +244,7 @@ def ask_stream_route(req: AskReq):
                     item = titles.name_sources(conn, item)
                 yield f"event: {kind}\ndata: {item.model_dump_json() if kind == 'answer' else json.dumps(item)}\n\n"
         except Exception as e:
-            yield f"event: error\ndata: {json.dumps(f'{type(e).__name__}: {e}')}\n\n"
+            yield f"event: error\ndata: {json.dumps(llm.reason(e, llm.provider()))}\n\n"
         finally:
             conn.close()
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
@@ -270,7 +293,7 @@ def _canonical(conn, file_id: int):
 @app.get("/documents", response_model=list[Document])
 def documents(type: str | None = None, recent: int | None = None, conn=Depends(get_conn)):
     """recent=N: the N documents read most recently, newest first (the launcher's empty state)."""
-    sql = "SELECT * FROM files WHERE copy_of IS NULL" + (" AND doc_type=?" if type else "")
+    sql = "SELECT * FROM files WHERE copy_of IS NULL AND status<>'new'" + (" AND doc_type=?" if type else "")
     sql += " AND status='indexed' ORDER BY indexed_at DESC, id DESC LIMIT ?" if recent else " ORDER BY path"
     return [_document(conn, r) for r in conn.execute(sql, (*([type] if type else []), *([recent] if recent else [])))]
 
@@ -675,7 +698,7 @@ def ai_get(conn=Depends(get_conn)):
 @app.put("/ai/settings")
 def ai_put(req: AiSettingsReq, conn=Depends(get_conn)):
     try:
-        return ai_settings.payload(ai_settings.save(conn, req.provider, req.base_url, req.model, req.allow, req.key))
+        return ai_settings.payload(ai_settings.save(conn, req.provider, req.base_url, req.model, req.allow, req.key, req.read_images))
     except ValueError as e:
         raise HTTPException(422, str(e))
 

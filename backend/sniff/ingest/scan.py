@@ -3,6 +3,7 @@ import ctypes
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -17,7 +18,7 @@ from .. import config, db
 from ..ai import classify, embed, extract, typer
 from ..schemas import FACT_MODELS
 from ..titles import type_name
-from . import readers
+from . import ocr, readers
 
 
 def sha256(path: Path) -> str:
@@ -35,8 +36,14 @@ def iter_files(folder: Path):
 
 
 LOCK = threading.Lock()  # one scan at a time, whether it comes from /index or the watcher; the second one waits
+# FILE_ATTRIBUTE_OFFLINE, _RECALL_ON_OPEN, _RECALL_ON_DATA_ACCESS: a OneDrive file kept only online. Opening it, even to
+# check a PDF for text, makes Windows download it, so it is found by name and left unread until it is on this PC
+ONLINE_ONLY = 0x1000 | 0x40000 | 0x400000
+ONLINE_ONLY_ERROR = "Only in OneDrive, not on this PC. Right-click it and choose 'Always keep on this device' for Sniff to read it."
 RETRY_AFTER = 30.0  # seconds before files another program held open are tried again
 _retries: dict[str, threading.Timer] = {}  # folder -> its pending retry, so they do not pile up
+RESUMED = threading.Event()  # cleared while the user has paused reading (POST /index/pause): scans and the facts worker wait
+RESUMED.set()
 
 
 def scan(conn: sqlite3.Connection, folder, ai: bool = True, status: dict | None = None) -> dict:
@@ -54,21 +61,40 @@ def _scan(conn, folder, ai, status) -> dict:
     gone_by_hash = {r["sha256"]: r for r in gone.values() if r["sha256"]}
 
     # cheap check first: size and modification time
-    todo = []
+    todo, mtime, online = [], {}, []
     for p_str, p in on_disk.items():
         st, r = p.stat(), known.get(p_str)
         if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
             continue
+        if getattr(st, "st_file_attributes", 0) & ONLINE_ONLY:  # Windows only; an indexed copy keeps its text
+            online += [] if r and r["status"] == "indexed" else [p]
+            continue
         todo.append(p)
+        mtime[p] = st.st_mtime
     slow = {p: readers.needs_ocr(p) for p in todo}
-    todo.sort(key=slow.get)  # files without OCR first: most of a new folder is searchable within minutes
+    # files without OCR first, so most of a new folder is searchable within minutes; then scanned PDFs, then pictures,
+    # which are often photos with no document in them. Newest first within each: recent files are looked for soonest
+    todo.sort(key=lambda p: (slow[p] + (slow[p] and p.suffix.lower() in readers.IMAGES), -mtime[p]))
+
+    for p in todo + online:  # found, not read yet: a row now (status 'new'), so search finds it by its name while it waits
+        if str(p) not in known:
+            add_name(conn, conn.execute("INSERT INTO files(path) VALUES (?)", (str(p),)).lastrowid, p)
+    for p in online:  # an error row is checked again on every scan, so it is read once it is kept on this PC
+        conn.execute("UPDATE files SET status='error', error=? WHERE path=?", (ONLINE_ONLY_ERROR, str(p)))
+    for r in conn.execute("SELECT id, path FROM files f WHERE status='indexed' AND copy_of IS NULL AND NOT EXISTS "
+                          "(SELECT 1 FROM chunks WHERE file_id=f.id AND page=0)").fetchall():  # read before names were kept
+        add_name(conn, r["id"], Path(r["path"]))
+    conn.commit()
 
     counts = {"indexed": 0, "unchanged": 0, "renamed": 0, "removed": 0, "errors": 0}
-    # unseen: files not in the index yet, so a progress bar knows how many there are before they are read
-    status.update(running=True, done=0, total=len(todo), current=None, errors=0, unseen=sum(str(p) not in known for p in todo))
-    locked, left, took = [], Counter(slow.values()), {False: deque(maxlen=20), True: deque(maxlen=20)}
+    status.update(running=True, done=0, total=len(todo), current=None, errors=0)
+    locked, left = [], Counter(slow.values())
+    pictures = iter([p for p in todo if p.suffix.lower() in readers.IMAGES] if ocr.cloud_on() else [])
     for p in todo:
-        status.update(current=str(p), seconds_left=_seconds_left(left, took))
+        RESUMED.wait()  # paused: the file in hand is finished, the next one waits
+        while readers.ahead() < readers.AHEAD and (q := next(pictures, None)):  # a few at a time: none while paused
+            readers.read_ahead(q)
+        status.update(current=str(p), seconds_left=_seconds_left(left, TOOK))
         left[slow[p]] -= 1
         try:
             st, r, h = p.stat(), known.get(str(p)), sha256(p)
@@ -79,7 +105,7 @@ def _scan(conn, folder, ai, status) -> dict:
             counts["errors"] += 1
             status["errors"] += 1
             status["done"] += 1
-            status["unseen"] -= str(p) not in known  # it has a row now
+            readers.drop(p)
             continue
         if r and r["status"] == "indexed" and r["sha256"] == h:  # touched, content unchanged
             conn.execute("UPDATE files SET size=?, mtime=? WHERE id=?", (st.st_size, st.st_mtime, r["id"]))
@@ -87,14 +113,19 @@ def _scan(conn, folder, ai, status) -> dict:
         elif not r and h in gone_by_hash:  # moved or renamed: same content, new path
             old = gone_by_hash.pop(h)
             gone.pop(old["path"], None)
+            if found := conn.execute("SELECT id FROM files WHERE path=? AND status='new'", (str(p),)).fetchone():
+                db.delete_file_data(conn, found["id"])  # the row made for it at the start of this scan
+                conn.execute("DELETE FROM files WHERE id=?", (found["id"],))
             conn.execute("UPDATE files SET path=?, size=?, mtime=? WHERE id=?", (str(p), st.st_size, st.st_mtime, old["id"]))
+            if old["copy_of"] is None:
+                add_name(conn, old["id"], p)
             db.log(conn, "renamed", f"{old['path']} -> {p}")
             counts["renamed"] += 1
         else:
             try:
                 t = time.monotonic()
                 index_text(conn, p, h, ai)  # searchable now; the facts worker reads its type and facts later
-                took[slow[p]].append(time.monotonic() - t)
+                TOOK[slow[p]].append(time.monotonic() - t)
                 counts["indexed"] += 1
             except Exception as e:  # one bad file must not stop the scan
                 conn.rollback()
@@ -106,7 +137,7 @@ def _scan(conn, folder, ai, status) -> dict:
         conn.commit()
         QUEUED.set()  # after the commit, so the worker's own connection sees the new queue row
         status["done"] += 1
-        status["unseen"] -= str(p) not in known
+        readers.drop(p)
 
     for r in gone.values():
         db.release(conn, r["id"])  # a copy elsewhere keeps the document alive
@@ -115,12 +146,14 @@ def _scan(conn, folder, ai, status) -> dict:
         counts["removed"] += 1
     conn.commit()
     status.update(running=False, current=None, seconds_left=None)
+    ocr.give_back()  # page images and PDF renders of this scan are freed by now
     if locked:
         _retry_later(folder, ai)
     return counts
 
 
 GUESS = {False: 1.0, True: 10.0}  # seconds per file without and with OCR on a 4-core laptop, until one has been timed
+TOOK = {False: deque(maxlen=20), True: deque(maxlen=20)}  # seconds the last files of each kind took, over all scans
 
 
 def _seconds_left(left: Counter, took: dict) -> int:
@@ -129,14 +162,20 @@ def _seconds_left(left: Counter, took: dict) -> int:
     return round(sum(n * (sum(took[k]) / len(took[k]) if took[k] else GUESS[k]) for k, n in left.items()))
 
 
+def estimate(folder: Path) -> tuple[int, int]:
+    """Before a folder is added: the files Sniff would read in it, and the seconds until they are searchable. Pictures
+    count as OCR files; a scanned PDF counts as a text one, as telling them apart means opening each."""
+    kinds = Counter(p.suffix.lower() in readers.IMAGES for p in iter_files(folder))
+    return sum(kinds.values()), _seconds_left(kinds, TOOK)
+
+
 def progress(conn: sqlite3.Connection, status: dict) -> dict:
-    """File counts over the whole index for a progress bar. found also counts the files a running scan has not
-    reached yet; read means phase 2 is done too (a copy is read when its document is)."""
-    searchable, read, errors = conn.execute(
+    """File counts over the whole index for a progress bar. found also counts the files a scan has found but not read
+    yet (status 'new'); read means phase 2 is done too (a copy is read when its document is)."""
+    searchable, read, errors, new = conn.execute(
         "SELECT coalesce(sum(status='indexed'), 0), coalesce(sum(status='indexed' AND coalesce(copy_of, id) NOT IN (SELECT file_id FROM queue)), 0), "
-        "coalesce(sum(status='error'), 0) FROM files").fetchone()
-    unseen = status.get("unseen", 0) if status.get("running") else 0
-    return {"found": searchable + errors + unseen, "searchable": searchable, "read": read, "errors": errors}
+        "coalesce(sum(status='error'), 0), coalesce(sum(status='new'), 0) FROM files").fetchone()
+    return {"found": searchable + errors + new, "searchable": searchable, "read": read, "errors": errors}
 
 
 def _retry_later(folder: Path, ai: bool) -> None:
@@ -156,6 +195,18 @@ def _retry_later(folder: Path, ai: bool) -> None:
     t = _retries[str(folder)] = threading.Timer(RETRY_AFTER, run)
     t.daemon = True
     t.start()
+
+
+def add_name(conn: sqlite3.Connection, file_id: int, path: Path) -> None:
+    """The file's name, as typed and with camelCase split ("CamScanner", "Cam Scanner"), and its folder's name
+    ("WhatsApp Images"), as a keyword-only chunk (page 0, no vector): search finds a file by its name before it is
+    read too. Answers are not written from it (search names=False). Names have their own index (db names_fts): in
+    the page index they shifted BM25's statistics and cost 0.8 points of R@5; apart, the search eval moves from 0.835
+    to 0.833 (the folder names), and every one of the 327 test-set file names, typed as a search, finds its file first."""
+    split = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", path.stem)
+    conn.execute("DELETE FROM chunks WHERE file_id=? AND page=0", (file_id,))
+    conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?, 0, ?)",
+                 (file_id, " ".join(dict.fromkeys([path.stem, split, path.parent.name]))))
 
 
 def index_file(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) -> int:
@@ -202,6 +253,7 @@ def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
         cid = conn.execute("INSERT INTO chunks(file_id, page, text) VALUES (?,?,?)", (file_id, page, text)).lastrowid
         if vec is not None:  # refused by the embedding server: keyword search still finds the chunk
             conn.execute("INSERT INTO chunk_vec(chunk_id, embedding) VALUES (?,?)", (cid, vec.tobytes()))
+    add_name(conn, file_id, path)
     missed = sum(v is None for v in vectors)
     if ai and pieces:
         conn.execute("INSERT OR REPLACE INTO queue(file_id, pages, boxes, added_at) VALUES (?,?,?,?)",
@@ -298,6 +350,9 @@ class FactsWorker:
         conn = db.connect()
         try:
             while not self.stopping.is_set():
+                if not RESUMED.is_set():  # the user paused reading
+                    self.stopping.wait(1)
+                    continue
                 if (quiet := self.idle - (time.monotonic() - self.last_user)) > 0:
                     self.stopping.wait(quiet)
                     continue

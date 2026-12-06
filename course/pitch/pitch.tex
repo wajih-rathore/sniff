@@ -1,0 +1,235 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\graphicspath{{img/}{../../docs/media/}}
+
+% A plain dark theme in the launcher's colours
+\definecolor{sniffbg}{HTML}{0E1430}
+\definecolor{panel}{HTML}{1A2142}
+\definecolor{ink}{HTML}{EEF1FA}
+\definecolor{muted}{HTML}{9AA3C0}
+\definecolor{accent}{HTML}{E0662B}
+\setbeamercolor{background canvas}{bg=sniffbg}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{footline}{fg=muted}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.2ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{muted}\insertframenumber\hspace{4mm}\vspace{3mm}}
+\newcommand{\hi}[1]{{\color{accent}\textbf{#1}}}
+\newcommand{\muted}[1]{{\color{muted}#1}}
+\newcommand{\src}[1]{\par\vfill{\tiny\color{muted}#1}}
+\newcommand{\card}[3]{% width, title, body
+  \begin{tcolorbox}[nobeforeafter, box align=top, width=#1, colback=panel, colframe=panel, coltext=ink, arc=4pt,
+    boxrule=0pt, left=7pt, right=7pt, top=6pt, bottom=6pt, equal height group=row\thecardrow]
+  \raggedright{\large\bfseries #2}\par\smallskip\small #3\end{tcolorbox}}
+\newcounter{cardrow}
+\newcommand{\cardrow}{\stepcounter{cardrow}}
+
+\newcommand{\lc}[4]{\node[fill=panel,rounded corners=3pt,inner sep=4pt,text width=#2,minimum height=#3,align=left,anchor=north west,text depth=0pt] at #1 {\vbox to \dimexpr#3-8pt{#4\vfil}};}
+
+\begin{document}
+
+% 1 -----------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+\vspace{12mm}
+{\fontsize{44}{48}\selectfont\bfseries Sniff}\par\medskip
+{\Large Ask the documents already on your laptop.}\par\vspace{10mm}
+\muted{Search inside scans and photos, get exact totals and dates with their source,\\
+and a reminder before anything expires. Free, open source, and it runs on the laptop.}\par\vfill
+\small Ibraheem Farooq \quad Wajih ur Raza \quad Ali Aan\par
+\muted{FAST-NUCES Islamabad \quad github.com/wajih-rathore/sniff}\par
+\muted{Live demo: permits-modular-chancellor-charity.trycloudflare.com}\par\vspace{6mm}
+\end{frame}
+
+% 2 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{The problem: our papers live on our laptops, and we cannot use them}
+\vspace{2mm}
+\card{0.31\textwidth}{Finding}{People find files by browsing folders \hi{56--68\%} of the time and search only as a last
+resort (4--15\%). Scans and phone photos have no searchable text at all.}\hfill
+\card{0.31\textwidth}{Asking}{``How much did we pay for electricity this year?'' The answer is on the laptop, in twelve
+bills. Today that means opening each one and adding by hand.}\hfill
+\card{0.31\textwidth}{Remembering}{In April 2026, \hi{27.5 million} Pakistani ID cards had expired. Late electricity
+bills carry a 5\% surcharge, rising to 10\%.}
+\src{Bergman et al., ACM TOIS 2008; Dawn, 10 Apr 2026; NEPRA IESCO tariff determination, Jan 2026.}
+\end{frame}
+
+% 3 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Sniff: one shortcut, and your documents answer}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\small\begin{itemize}\setlength\itemsep{1.5mm}
+\item \textbf{Finds by content}, even in scans and photos.
+\item \textbf{Knows each document's type} (12 types) and its names, amounts and dates, linked to the page.
+\item \textbf{Answers exactly}: totals and dates are computed by code, never guessed.
+\item \textbf{Reminds} before an ID or passport expires.
+\item \textbf{Works for AI agents}: Claude Code asks Sniff instead of reading every file.
+\end{itemize}
+\end{column}
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\linewidth]{hero.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 4 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Product: ask, check, trust}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\linewidth]{ask.png}\par\smallskip
+\small\textbf{Ask across documents.} The total is added up by code from the vouchers it found; when two copies
+disagree, Sniff shows both and you pick.
+\end{column}
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\linewidth]{review.png}\par\smallskip
+\small\textbf{Check what it read.} A value Sniff is unsure of sits next to the part of the page it came from. Accept
+or correct it in one key.
+\end{column}
+\end{columns}
+\end{frame}
+
+% 5 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Why it can be trusted}
+\vspace{2mm}
+\card{0.48\textwidth}{AI only where rules fail}{OCR reads scans, embeddings match meaning, and a small local model
+fills what rules miss. Every total, count and date is computed by code from a table of facts, so numbers are exact
+and a document cannot talk the system into a different answer.}\hfill
+\card{0.48\textwidth}{Every fact has proof}{A value is marked \emph{verified} only when it is found on its page next to
+its label: \hi{99.0\%} of verified values are correct on held-out documents. The rest go to a review queue.}
+\par\vspace{4mm}\cardrow
+\card{0.48\textwidth}{Private by default}{Runs on an 8 GB laptop with no GPU. Nothing leaves it unless the user turns
+on a cloud model, and then ID numbers are masked and a preview shows exactly what is sent.}\hfill
+\card{0.48\textwidth}{Agents under control}{AI agents connect over MCP and see only the document types the user allows.
+Every call is logged.}
+\end{frame}
+
+% 6 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Market}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength\itemsep{3mm}
+\item \textbf{Students first:} \hi{2.08 million} enrolled in Pakistan's universities. Degrees, transcripts, fee
+vouchers and ID cards, often needed at short notice.
+\item \textbf{Then} professionals, families, and small offices that handle clients' documents (tax, legal,
+admissions consultants).
+\item \textbf{Demand signal:} Paperless-ngx, a self-hosted document archive that needs a server, has
+\hi{48,000+} GitHub stars.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\card{\linewidth}{Go to market}{GitHub releases and a demo video; university societies and course groups; LinkedIn;
+MCP server directories, where agent users look for tools.}
+\end{column}
+\end{columns}
+\src{HEC Pakistan Annual Report 2024--25; github.com/paperless-ngx/paperless-ngx.}
+\end{frame}
+
+% 7 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Business model and running costs}
+\vspace{2mm}
+\card{0.31\textwidth}{Free}{For individuals and students, forever. Open source (MIT), so users can check what it does
+with their documents.}\hfill
+\card{0.31\textwidth}{Office licence}{A paid annual licence for small firms: several users, shared folders, priority
+support. Later, once individuals use it.}\hfill
+\card{0.31\textwidth}{Grants and credits}{Incubation and cloud credits while the user base grows.}
+\par\vspace{5mm}\cardrow
+\card{\textwidth}{Running cost: about USD 0--5 a month}{The AI runs on each user's own laptop, so a new user costs us
+nothing. Releases, CI and the demo are free; only a domain and code-signing certificates cost money. Every answer
+with the local model costs \hi{\$0}.}
+\end{frame}
+
+% 8 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Competition}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tool} & \textbf{What it does} & \textbf{What is missing} \\
+\midrule
+Windows / Google Drive search & File names and exact words & No meaning, no answers \\
+DigUp, Kensaku & Local search by meaning; OCR & Find files only: no facts, answers or reminders \\
+Hyperlink (Nexa AI) & Local chat over folders, cited answers & No types, facts or reminders; needs a GPU or 32 GB \\
+Paperless-ngx + paperless-ai & Archive, AI fields, chat, deadlines & A server to run; files must be moved into it \\
+Claude Cowork, Gemini in Drive & Cloud AI that reads your files & Paid; files leave the laptop; re-read per question \\
+\midrule
+\hi{Sniff} & \hi{Files in place, verified facts, exact answers, reminders, MCP} & \hi{Free, local, no setup} \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+% 9 -----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Where we are}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\begin{itemize}\setlength\itemsep{2.5mm}
+\item \textbf{Shipped:} v0.2.0 installers for Windows, macOS and Linux; 54 MB first download.
+\item \textbf{Measured} on 593 labelled documents and 368 queries and questions; every number re-runs from a script
+in the repository.
+\item \textbf{Open source}, MIT licence.
+\end{itemize}
+\end{column}
+\begin{column}{0.58\textwidth}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+On held-out documents & AI off & Local AI & Now \\
+\midrule
+Document type accuracy & 0.926 & 0.992 & 0.995 \\
+Field accuracy (regex 0.311) & 0.849 & 0.937 & 0.976 \\
+Verified values correct & 0.983 & 0.983 & 0.990 \\
+Questions right (RAG 0.261) & 0.406 & 0.536 & 0.625 \\
+OCR error rate (Tesseract 0.412) & 0.207 & & 0.154 \\
+Search Recall@5 (names 0.002) & 0.757 & & 0.835 \\
+\bottomrule
+\end{tabular}\\[1mm]
+{\scriptsize Now: local AI after the 3 Dec fixes, all chosen on the development split.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 10 ----------------------------------------------------------------------------------------------
+\cardrow\begin{frame}{Team and ask}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\textbf{Ibraheem Farooq}\\\muted{\small File readers, OCR, hybrid search}\par\medskip
+\textbf{Ali Aan}\\\muted{\small Document types, fact extraction, synthetic data}\par\medskip
+\textbf{Wajih ur Raza}\\\muted{\small Question router, MCP, calendar, launcher, installer}
+\end{column}
+\begin{column}{0.53\textwidth}
+\card{\linewidth}{Asking for: USD 6,000 pre-seed, plus incubation}{
+NIC Islamabad (zero equity, 6 months) and Google for Startups cloud credits.\par\smallskip
+\begin{tabular}{@{}lr@{}}
+Code signing for Windows and macOS & 500 \\
+Two 8 GB test laptops & 1,500 \\
+Study with 50 students & 500 \\
+Part-time stipends, 6 months & 3,000 \\
+Domain, hosting, contingency & 500 \\
+\end{tabular}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Appendix: Lean Canvas ---------------------------------------------------------------------------
+\cardrow\begin{frame}{Appendix: Lean Canvas (updated December 2026)}
+\scriptsize
+\begin{tikzpicture}[x=1mm,y=1mm]
+\lc{(0,0)}{26mm}{46mm}{\textbf{Problem}\\Scattered documents; search fails on scans; cross-file questions done by hand; expiry dates missed.\\[1mm]\muted{Alternatives: OS search, Paperless-ngx, cloud assistants}}
+\lc{(30,0)}{26mm}{22mm}{\textbf{Solution}\\Local OCR and search; verified facts with page proof; code-computed answers; reminders; MCP}
+\lc{(30,-24)}{26mm}{22mm}{\textbf{Key metrics}\\Active users; documents indexed; verified-fact precision; answers with zero cloud tokens}
+\lc{(60,0)}{26mm}{46mm}{\textbf{Unique value}\\Search and exact answers over the documents already on the laptop, with sources and reminders; usable by AI agents; free and local}
+\lc{(90,0)}{26mm}{22mm}{\textbf{Unfair advantage}\\Code-computed answers measured on a public evaluation set; zero setup; near-zero cost}
+\lc{(90,-24)}{26mm}{22mm}{\textbf{Channels}\\GitHub releases, university groups, LinkedIn, MCP directories, demo video}
+\lc{(120,0)}{26mm}{46mm}{\textbf{Customers}\\Students (early adopters), professionals, families, small offices}
+\lc{(0,-48)}{71mm}{12mm}{\textbf{Cost structure}\\Team time, code signing, demo hosting; no per-user AI cost}
+\lc{(75,-48)}{71mm}{12mm}{\textbf{Revenue}\\Free for individuals; annual Office licence for small firms; grants and credits}
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

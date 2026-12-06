@@ -97,7 +97,7 @@ def test_watched_folders_come_back_after_restart(conn, tmp_path):
     try:
         again.restore()
         assert again.folders() == [str((tmp_path / "docs").resolve())]
-        assert again.remove(tmp_path / "docs") and not again.remove(tmp_path / "docs")
+        assert again.remove(tmp_path / "docs") == 0 and again.remove(tmp_path / "docs") is None
     finally:
         again.stop()
     assert conn.execute("SELECT count(*) FROM watched").fetchone()[0] == 0
@@ -120,7 +120,7 @@ def test_watch_endpoints(conn, tmp_path, monkeypatch):
         assert client.request("DELETE", "/watch", json={"folder": str(folder)}).status_code == 404
         (folder / "b.txt").write_text("Electricity bill. Amount due 900.")
         time.sleep(0.8)
-        assert len(rows(conn)) == 1  # no longer watched
+        assert not rows(conn)  # a.txt went with the folder, and b.txt is not indexed: no longer watched
     finally:
         w.stop()
 
@@ -161,6 +161,92 @@ def test_suggested_folders_are_the_usual_places_not_watched_yet(tmp_path, monkey
         (tmp_path / d).mkdir(parents=True)
     monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(api.WATCHER, "folders", lambda: [str(tmp_path / "Downloads")])
+    (tmp_path / "Documents" / "bill.txt").write_text("Electricity bill")
+    (tmp_path / "Documents" / "receipt.jpg").write_bytes(b"")
+    monkeypatch.setattr(scan, "TOOK", {False: [2.0], True: [8.0]})  # as measured on this laptop so far
     got = TestClient(api.app).get("/folders/suggest").json()
-    assert got == [{"name": "Documents", "path": str(tmp_path / "Documents")},
-                   {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop")}]
+    assert got == [{"name": "Documents", "path": str(tmp_path / "Documents"), "files": 2, "seconds": 10},
+                   {"name": "OneDrive Desktop", "path": str(tmp_path / "OneDrive" / "Desktop"), "files": 0, "seconds": 0}]
+
+
+def test_a_missing_folder_is_explained_in_plain_words(tmp_path):
+    r = TestClient(api.app).post("/watch", json={"folder": str(tmp_path / "Scanz")})
+    assert r.status_code == 400 and r.json()["detail"].startswith(f"There is no folder at {tmp_path / 'Scanz'}. Check the path")
+
+
+def watched_client(conn, watcher, monkeypatch, tmp_path, folders):
+    """Watch each folder ({"docs": {"a.txt": text}}) and wait until every file is indexed and its facts are read."""
+    monkeypatch.setattr(api, "WATCHER", watcher)
+    for folder, files in folders.items():
+        (tmp_path / folder).mkdir(parents=True, exist_ok=True)
+        for name, text in files.items():
+            (tmp_path / folder / name).write_text(text)
+        watcher.add(tmp_path / folder)
+    assert wait_for(lambda: len(rows(conn)) == sum(map(len, folders.values())) and not conn.execute("SELECT count(*) FROM queue").fetchone()[0])
+    return TestClient(api.app)
+
+
+def remove(client, folder):
+    return client.request("DELETE", "/watch", json={"folder": str(folder)}).json()
+
+
+def test_removing_a_folder_removes_its_documents(conn, tmp_path, watcher, monkeypatch):
+    client = watched_client(conn, watcher, monkeypatch, tmp_path,
+                            {"docs": {"a.txt": "Electricity bill for March. Amount due 1200.", "b.txt": "Lecture notes on transformers."}})
+    assert client.get("/overview").json()["documents"] == 2 and conn.execute("SELECT count(*) FROM facts").fetchone()[0] == 1
+    assert client.get("/watch").json()["counts"][str((tmp_path / "docs").resolve())]["files"] == 2  # what the launcher shows before removing
+    assert remove(client, tmp_path / "docs")["removed"] == 2
+    assert client.get("/search", params={"q": "electricity", "mode": "bm25"}).json() == []
+    assert client.get("/overview").json()["documents"] == 0
+    for table in ("files", "chunks", "chunk_vec", "facts", "queue"):
+        assert conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_a_copy_in_another_watched_folder_keeps_the_document(conn, tmp_path, watcher, monkeypatch):
+    bill = "Electricity bill for March. Amount due 1200."
+    client = watched_client(conn, watcher, monkeypatch, tmp_path, {"docs": {"a.txt": bill}, "other": {"a copy.txt": bill}})
+    assert remove(client, tmp_path / "docs")["removed"] == 0
+    assert [h["name"] for h in client.get("/search", params={"q": "electricity", "mode": "bm25"}).json()] == ["a copy.txt"]
+    assert client.get("/overview").json()["documents"] == 1 and conn.execute("SELECT count(*) FROM facts").fetchone()[0] == 1
+
+
+def test_removing_docs_leaves_docs2_alone(conn, tmp_path, watcher, monkeypatch):
+    client = watched_client(conn, watcher, monkeypatch, tmp_path, {"docs": {"a.txt": "Electricity bill docs"}})
+    (tmp_path / "docs2").mkdir()  # indexed once but not watched, so only the folder name protects it
+    (tmp_path / "docs2" / "a.txt").write_text("Electricity bill docs2")
+    scan.scan(conn, tmp_path / "docs2")
+    assert remove(client, tmp_path / "docs")["removed"] == 1
+    assert list(rows(conn)) == [str((tmp_path / "docs2" / "a.txt").resolve())]
+
+
+def test_files_under_a_folder_that_is_still_watched_stay(conn, tmp_path, watcher, monkeypatch):
+    client = watched_client(conn, watcher, monkeypatch, tmp_path, {"docs": {"a.txt": "Electricity bill outer"}, "docs/inner": {"b.txt": "Electricity bill inner"}})
+    assert remove(client, tmp_path / "docs")["removed"] == 1  # a.txt goes, b.txt is in the inner folder, still watched
+    assert list(rows(conn)) == [str((tmp_path / "docs" / "inner" / "b.txt").resolve())]
+
+
+def test_a_change_no_event_reported_is_found_by_the_periodic_check(conn, tmp_path, monkeypatch):
+    # a network drive changed by another computer sends no event: the regular full check still finds the file
+    (tmp_path / "docs").mkdir()
+    w = watch.Watcher({}, debounce=0.1, poll=0.05, recheck=0.5)
+    try:
+        w.add(tmp_path / "docs")
+        assert wait_for(lambda: "watch_last" in w.status)
+        monkeypatch.setattr(watch._Handler, "on_any_event", lambda self, event: None)  # events stop arriving
+        (tmp_path / "docs" / "note.txt").write_text("Gas bill paid on 3 March")
+        assert wait_for(lambda: any(p.endswith("note.txt") for p in rows(conn)))
+    finally:
+        w.stop()
+
+
+def test_a_folder_is_marked_looked_at_once_scanned(conn, tmp_path, watcher):
+    # "0 files" means waiting before the first scan and an empty folder after it: the folder list says which
+    (tmp_path / "empty").mkdir()
+    assert str((tmp_path / "empty").resolve()) not in watcher.looked
+    watcher.add(tmp_path / "empty")
+    assert wait_for(lambda: str((tmp_path / "empty").resolve()) in watcher.looked)
+
+
+def test_status_says_how_many_folders_wait_behind_the_one_being_read(conn, monkeypatch):
+    monkeypatch.setattr(api.WATCHER, "pending", {"/a": {}, "/b": {}})
+    assert TestClient(api.app).get("/index/status").json()["folders_waiting"] == 2

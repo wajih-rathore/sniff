@@ -5,6 +5,7 @@ the changed files have stopped growing, then runs scan.scan on the folder. That 
 edited files (index_file, _mark_error on failure), renames (same content, new path) and deletes.
 The watched folders are rows in the `watched` table, so they come back after a restart (restore).
 """
+import os
 import threading
 import time
 from datetime import datetime
@@ -17,6 +18,9 @@ from . import config, db
 from .ingest import scan
 
 PARTIAL = {".crdownload", ".part", ".tmp"}  # a download or save that is not finished
+# A full check of every watched folder this often, for changes no event reported: a network drive changed by another
+# computer, or events the system dropped when thousands of files changed at once. 20,000 files take about 0.5 s.
+RECHECK = 1800.0
 
 
 def relevant(path: str, is_dir: bool = False) -> bool:
@@ -46,14 +50,15 @@ class _Handler(FileSystemEventHandler):
 
 
 class Watcher:
-    def __init__(self, status: dict, debounce: float = 2.0, poll: float = 0.25, ai: bool = True):
-        self.status, self.debounce, self.poll, self.ai = status, debounce, poll, ai
+    def __init__(self, status: dict, debounce: float = 2.0, poll: float = 0.25, ai: bool = True, recheck: float = RECHECK):
+        self.status, self.debounce, self.poll, self.ai, self.recheck = status, debounce, poll, ai, recheck
         self.lock = threading.Lock()
         self.pending: dict[str, dict] = {}  # folder -> {"last": time of the last event, "sizes": {path: size at that time}}
         self.watches: dict = {}
         self.observer = None
         self.stopping = threading.Event()
         self.thread = None
+        self.looked: set[str] = set()  # folders scanned since start: before that, "0 files" means waiting, not empty
 
     def start(self) -> None:
         if self.observer:
@@ -88,7 +93,9 @@ class Watcher:
         self._watch(folder)
         return folder
 
-    def remove(self, folder) -> bool:
+    def remove(self, folder) -> int | None:
+        """Stop watching a folder and take its documents out of the index. Returns how many documents went, or None if
+        the folder was not watched. A copy in another watched folder keeps its document (db.release)."""
         folder = str(Path(folder).expanduser().resolve())
         conn = db.connect()
         try:
@@ -99,10 +106,27 @@ class Watcher:
         with self.lock:
             handle = self.watches.pop(folder, None)
             self.pending.pop(folder, None)
+            kept = tuple(f.rstrip(os.sep) + os.sep for f in self.watches)  # files under these folders stay
         if handle:
             self.observer.unschedule(handle)
         self.status["watching"] = self.folders()
-        return handle is not None
+        if not handle:
+            return None
+        prefix = folder.rstrip(os.sep) + os.sep  # "docs" must not claim "docs2"
+        removed = 0
+        conn = db.connect()
+        try:
+            for r in conn.execute("SELECT id, path FROM files").fetchall():
+                if r["path"].startswith(prefix) and not r["path"].startswith(kept):
+                    # read copy_of now: an earlier release may have made this copy the document
+                    is_doc = conn.execute("SELECT copy_of IS NULL FROM files WHERE id=?", (r["id"],)).fetchone()[0]
+                    removed += db.release(conn, r["id"]) is None and bool(is_doc)
+                    conn.execute("DELETE FROM files WHERE id=?", (r["id"],))
+                    db.log(conn, "removed", r["path"])
+            conn.commit()
+        finally:
+            conn.close()
+        return removed
 
     def restore(self) -> None:
         """Start watching the folders saved in the database. Folders that are gone are kept in the table but not watched."""
@@ -129,7 +153,12 @@ class Watcher:
             p["sizes"].update({x: _size(x) for x in paths})
 
     def _run(self) -> None:
+        due = time.monotonic() + self.recheck
         while not self.stopping.wait(self.poll):
+            if time.monotonic() >= due:
+                due = time.monotonic() + self.recheck
+                for folder in self.folders():
+                    self.touch(folder, [])
             self._tick(time.monotonic())
 
     def _tick(self, now: float) -> None:
@@ -153,6 +182,7 @@ class Watcher:
         try:
             self.status["watch_last"] = {"folder": folder, "at": datetime.now().isoformat(timespec="seconds"),
                                          **scan.scan(conn, folder, ai=self.ai, status=self.status)}
+            self.looked.add(folder)
         except Exception as e:
             self.status.update(running=False, watch_error=f"{type(e).__name__}: {e}"[:300])
         finally:

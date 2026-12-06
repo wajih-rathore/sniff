@@ -1,65 +1,63 @@
 # Sniff
 
-Sniff reads the documents already on your computer (bills, receipts, ID cards, certificates, letters, scans and phone photos), works out what each one is, pulls out the details that matter (dates, amounts, expiry dates, ID numbers) and answers questions about them, with a link to the page each answer came from.
+**Find any document by what is in it, not its name.** Type "passport" and your passport comes up, even when the file is a phone photo called `IMG_2231.jpg` in a backup folder. No digging through folders, no remembering file names.
 
-It runs on your computer. It works with AI switched off, and that is how it starts.
+Sniff reads the documents already on your computer (bills, receipts, ID cards, certificates, letters, reports, scans and phone photos), works out what each one is, pulls out the details that matter (dates, amounts, expiry dates) and answers questions about them, with the page each answer came from. Everything runs on your computer, and it works with AI switched off.
 
-![The launcher: search results on the left, the matching bill's page on the right](docs/media/hero.png)
+**[Website](https://wajih-rathore.github.io/sniff/)** · **[Download](https://github.com/wajih-rathore/sniff/releases/latest)** for Windows, macOS or Linux · **[Try the live demo](https://permits-modular-chancellor-charity.trycloudflare.com)** (made-up documents) · Free and open source (MIT)
 
-**[Download Sniff](https://github.com/wajih-rathore/sniff/releases/latest)** for Windows, macOS or Linux. Free and open source (MIT).
+![Typing "passport" finds a phone photo of the passport and shows its page](docs/media/hero.png)
 
 ## What you can do with it
 
-**Find a file by what is in it**, even a scan or a photo, and see its page before you open it:
+**Find a file by what is inside it**, scans and photos included. Type a word, see the page, press Enter to open it:
 
-![Typing "metro gas", previewing the bill's page, opening it](docs/media/search-open.gif)
+![Typing "passport", previewing the passport photo's page, opening it](docs/media/search-open.gif)
 
-**Ask a question across your documents.** "How much did I pay for electricity this year?" is added up by code from the bills it found, never guessed by a model. When two copies disagree, Sniff shows both and lets you pick:
+**Find work files the way you would say it.** "find the Q2 report from last year" brings up the 2025 report, not this year's: Sniff reads "last year" as the year.
 
-![Asking for a total, seeing two possible totals, picking the right copy](docs/media/ask-conflict.gif)
+![Typing "find the Q2 report from last year": the Q2 2025 sales report comes first and opens at page 1](docs/media/find.gif)
 
-**Check what it read.** Each extracted value sits next to the part of the page it came from, so you can accept or correct it:
+**Ask a question across your documents.** "How much did I spend on electricity this year?" is added up by code from every bill, never guessed by a model. When two copies of a bill disagree, Sniff shows both and lets you pick:
 
-![Reviewing a fact: accept it, or skip it for later](docs/media/review.gif)
+![Asking how much electricity cost this year, seeing two possible totals, picking the right copy](docs/media/ask-conflict.gif)
+
+**Check what it read.** Each value sits next to the part of the page it came from, so you can accept or correct it:
+
+![Reviewing values: correcting an amount on a bill, then accepting a receipt's total](docs/media/review.gif)
 
 **Get reminded** a week before a passport, ID card, warranty or insurance policy expires, or before a bill is due.
 
 **Let your AI assistant use it (optional).** Tools such as Claude Code can search your documents through MCP, limited to the document types you allow. Settings > Agent access copies the setup for Claude Code, Claude Desktop or Cursor ([how](docs/INSTALL.md#ai-assistants-claude-code-claude-desktop-cursor-optional)).
 
-The recordings use made-up documents.
+**How is this different from Windows search?** Windows search finds files by name and, for some file types, by the words inside. Sniff also reads scans and photos, knows what each document is, finds details such as expiry dates and amounts, and answers questions with the page the answer came from.
 
-**Try it in your browser:** a read-only demo with 378 made-up documents and the local model switched on runs at
-https://permits-modular-chancellor-charity.trycloudflare.com. It can search and answer, but not add folders or change
-settings. The address changes when the demo server restarts.
+All recordings use made-up documents.
 
 ## Download and install
 
-Get the file for your computer from the [latest release](https://github.com/wajih-rathore/sniff/releases/latest):
+1. **Download.** Open the [latest release](https://github.com/wajih-rathore/sniff/releases/latest) (Releases > Latest) and download the file for your computer:
 
-| Your computer | File |
-|---|---|
-| Windows 10 or 11 (64-bit) | `Sniff_<version>_x64-setup.exe` |
-| Mac with Apple silicon (M1 and later), macOS 15 or later | `Sniff_<version>_aarch64.dmg` |
-| Mac with Intel, macOS 15 or later | `Sniff_<version>_x64.dmg` |
-| Debian or Ubuntu 22.04 and later | `Sniff_<version>_amd64.deb` |
-| Other Linux (64-bit) | `Sniff_<version>_amd64.AppImage` |
+   | Your computer | File | Size |
+   |---|---|---|
+   | Windows 10 or 11 (64-bit) | the file ending in `x64-setup.exe` | about 170 MB |
+   | Mac with Apple silicon (M1 or later), macOS 15 or later | the file ending in `aarch64.dmg` | about 230 MB |
+   | Mac with Intel, macOS 15 or later | the file ending in `x64.dmg` | about 190 MB |
+   | Linux, any distribution (64-bit) | the `.AppImage` file | about 375 MB |
+   | Debian or Ubuntu 22.04 and later | the `.deb` file | about 320 MB |
 
-The installers are not code-signed yet, so your system will warn you the first time:
+2. **Get past the warnings.** The installers are not code-signed yet, so your system warns you the first time.
+   - **Windows:** the browser may first say the file "isn't commonly downloaded". Choose **Keep** (in Edge: the **...** menu > **Keep** > **Show more** > **Keep anyway**). Then SmartScreen says "Windows protected your PC": click **More info**, then **Run anyway**. Sniff installs for your user only and needs no administrator rights.
+   - **macOS:** open the `.dmg` and drag Sniff into Applications. Open Sniff once and close the warning, then go to **System Settings > Privacy & Security** and click **Open Anyway**. If macOS says Sniff is damaged, run `xattr -dr com.apple.quarantine /Applications/Sniff.app`. If you are not comfortable with Terminal, wait for a signed build.
+   - **Linux:** `sudo apt install ./Sniff_<version>_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
+3. **Open Sniff** from the Start menu (Windows) or Applications (Mac). After that, **Alt+Shift+Space** (Option+Shift+Space on a Mac) opens Sniff from anywhere. You can change the shortcut in Settings.
+4. **First start.** Sniff downloads what it needs by itself: its search model (46 MB) and the reader for scans and photos (8 MB), 54 MB in total. It needs the internet once and usually takes a minute or a few. If the connection drops, it continues later where it stopped.
+5. **Add a folder.** Choose one of the suggested folders, or type the folder's full path, such as `C:\Users\Sam\Documents`. Sniff reads it and keeps it up to date as files are added, changed, renamed or deleted.
+6. **Search.** Type to search, or press **Tab** to ask a question instead. **Review** lists the values Sniff is unsure of.
 
-- **Windows:** SmartScreen says it protected your PC. Click **More info**, then **Run anyway**. Sniff installs for your user only and needs no administrator rights.
-- **macOS:** open Sniff once and close the warning, then go to **System Settings > Privacy & Security** and click **Open Anyway**. If macOS says Sniff is damaged, run `xattr -dr com.apple.quarantine /Applications/Sniff.app`.
-- **Linux:** `sudo apt install ./Sniff_<version>_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
+Sniff lives in the tray (Windows: bottom right; Windows 11 hides new icons behind the **^** arrow) or the menu bar (Mac). The tray menu has Open, Settings and Quit. Closing the window only hides it; **Quit** stops Sniff.
 
-The Windows build is the one we use every day. The macOS and Linux builds are new: they are built and started by our CI on every release, but few people have run them yet, so please [tell us](https://github.com/wajih-rathore/sniff/issues) if something breaks. The full guide for each system, including where files go and how to uninstall, is in [docs/INSTALL.md](docs/INSTALL.md).
-
-## Getting started
-
-1. Start Sniff. The first time, it downloads its search and text-reading models (54 MB). Nothing else is needed.
-2. Press **Alt+Shift+Space** (Option+Shift+Space on a Mac) to open Sniff from any app. You can change the shortcut in Settings.
-3. Choose **Add a folder…** and pick a folder with your documents. Sniff reads it and keeps it up to date as files are added, changed, renamed or deleted.
-4. Type to search. Press **Tab** to ask a question instead. **Review** lists the values Sniff is unsure of.
-
-Sniff lives in the tray (the menu bar on a Mac). Closing the window only hides it; **Quit** in the tray menu stops it.
+The Windows build is the one we use every day. The macOS and Linux builds are new: the Apple Silicon one has been installed and tested on a GitHub-hosted Mac ([results](docs/PLATFORM_TESTS.md)), but few people have run them yet, so please [tell us](https://github.com/wajih-rathore/sniff/issues) if something breaks. The full guide for each system, including where files go and how to uninstall, is in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## AI is optional
 
@@ -84,7 +82,9 @@ Nothing, unless you turn one of these on:
 | Feature | What is sent, and to whom |
 |---|---|
 | A cloud AI provider (Settings > AI) | The small pieces described above, to the provider you chose |
+| Read scans and photos (Settings > AI, off unless you turn it on and confirm) | Every scan and photo that has text, ID cards included (Sniff cannot tell what a picture shows before it is read), to the provider you chose, which reads several at once. Pictures without text stay on your computer. If the provider cannot be reached, your computer reads them |
 | Google Calendar reminders | Only when you click "Add to Google Calendar" on a date: the event title, the date and the file name, to Google. Not the document text. Without Google, Sniff can save a reminder as a calendar file instead |
+| First start | Sniff downloads two model files: the search model from the Ollama registry (registry.ollama.ai) and the reader for scans and photos from ModelScope (www.modelscope.cn), 54 MB in total. No documents are sent |
 | Agent access (MCP) | Only if you add Sniff to an agent such as Claude Code: the snippets and facts it asks for, for the types you allow, to that agent and its model. Every call is logged |
 
 Your index, the extracted details and the models stay in Sniff's own folder on your computer ([where](docs/INSTALL.md)).
@@ -107,6 +107,8 @@ Your index, the extracted details and the models stay in Sniff's own folder on y
 | Stay fresh | Sniff watches your folders and re-reads only what changed. Renamed files keep their details; deleted files are removed |
 
 How well each part works, measured on test documents, is in [docs/EVAL.md](docs/EVAL.md). The design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), each AI part's models, results and limits in [docs/AI_CARD.md](docs/AI_CARD.md), and the API in [docs/openapi.json](docs/openapi.json) (or at `/docs` on a running back end).
+
+Everything below is for developers. You do not need it to use Sniff.
 
 ## Run it with Docker
 
@@ -133,7 +135,7 @@ Version 0.2.0. Indexing, search, types and facts with review, answers, reminders
 
 ## Help and feedback
 
-- Something not working? Sniff keeps logs in the `logs` folder of its data folder ([where](docs/INSTALL.md)). Please [open an issue](https://github.com/wajih-rathore/sniff/issues) and attach them.
+- Something not working? Sniff keeps logs in the `logs` folder of its data folder ([where](docs/INSTALL.md)). On Windows, press Win+R, type `%LOCALAPPDATA%\Sniff\logs` and press Enter. The back end writes `backend.log` there, and the shell writes `desktop.log`. Please [open an issue](https://github.com/wajih-rathore/sniff/issues) and attach them.
 - Ideas and questions are welcome as issues too.
 
 ## Contributing

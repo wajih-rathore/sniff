@@ -38,7 +38,7 @@ from sniff.ai import embed
 conn = db.connect()
 conn.execute("DROP TABLE chunk_vec")
 conn.execute(f"CREATE VIRTUAL TABLE chunk_vec USING vec0(chunk_id INTEGER PRIMARY KEY, embedding float[{config.EMBED_DIM}] distance_metric=cosine)")
-rows = conn.execute("SELECT id, text FROM chunks").fetchall()
+rows = conn.execute("SELECT id, text FROM chunks WHERE page>0").fetchall()
 for (cid, _), v in zip(rows, embed.embed([r["text"] for r in rows])):
     conn.execute("INSERT INTO chunk_vec(chunk_id, embedding) VALUES (?,?)", (cid, v.tobytes()))
 conn.commit()

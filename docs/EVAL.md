@@ -24,7 +24,7 @@ Rules we keep:
 | `real` | `data/real/out/real/sroie` | 60 | Real scanned shop receipts from SROIE (ICDAR 2019), human labelled | Company, date, total from SROIE, converted by `data/real/fetch_sroie.py` |
 | `own` | `data/own/<member>` | optional | Team members' own documents, personal numbers blurred; never committed | Hand-written, see `data/own/README.md` |
 | ask | `data/eval/ask.jsonl` | 261: single_fact 92, cross_doc_total 62, semantic 54, expiring_window 18, duplicates 13, conflict 12, unanswerable 10 | Questions with gold answers and sources, each with a `category` | From the generator's code |
-| search | `data/eval/search.jsonl` | 107 | Queries with the relevant files | From the generator |
+| search | `data/eval/search.jsonl` | 78 | Queries with the relevant files | From the generator |
 | injection | `data/injection/out` | 120 files: 20 visible, 20 hidden and 20 retrieved attacks, each with a clean twin; 20 questions | Prompt-injection set, see the safety and robustness section | From `data/injection/make_injection.py` (seed 11) |
 
 The `duplicates`, `conflict` and `unanswerable` categories are small (13, 12 and 10 questions), so their per-category
@@ -451,6 +451,61 @@ v4 reader drops ("BILAL AHMED", not "BILALAHMED"); it is downloaded on the first
 OCR as pixels instead of a PNG, which saved about 1.25 s per page with identical text on 16 of 16 `dev` scans. The
 test-set numbers after these changes are in [After the usability fixes](#after-the-usability-fixes-3-dec).
 
+#### Other OCR options (5 Dec, `dev`)
+
+Measured with the scripts in `eval/ocr_options/` on the VM (Xeon E5-4640 v2 from 2013, no AVX2, 4 threads) on the
+44 `dev` scans and photos. That harness normalises text a little differently from `run_ocr.py`, so compare rows
+within a table, not with the table above.
+
+| Detector + reader | CER | Seconds per file | Fields, AI off (verified precision) |
+|---|---|---|---|
+| **PP-OCRv4 + PP-OCRv5 English (shipped)** | **0.130** | 2.56 | **0.981** (0.997) |
+| Same models on OpenVINO instead of ONNX Runtime | not recorded | 2.60 | not run |
+| PP-OCRv4 + PP-OCRv6 tiny | 0.137 | **1.67** | 0.951 (0.986) |
+| PP-OCRv4 + PP-OCRv6 small | 0.129 | 2.49 | not run |
+| PP-OCRv6 tiny + PP-OCRv5 English | 0.126 | 2.53 | not run |
+| PP-OCRv6 small + PP-OCRv5 English | 0.133 | 3.65 | not run |
+
+The PP-OCRv6 tiny reader is a third faster but reads 3 points fewer fields right, so the shipped setting stays.
+
+**Small vision-language OCR models** (llama.cpp b12628 `llama-mtmd-cli`, 4 threads, the GGUFs their makers or
+ggml-org publish; two `dev` pages, a receipt photo and a driving-licence screenshot; seconds include loading the model):
+
+| Model | Receipt photo | Licence screenshot |
+|---|---|---|
+| **RapidOCR (shipped)** | **1.1 s**, CER 0.34 | **1.5 s**, CER 0.00 |
+| Granite-Docling 258M, Q8 | 91 s, 0.44 | 95 s, 0.74 |
+| LightOnOCR-2 1B, Q8 | 83 s, 0.32 | 324 s, 0.26 |
+| HunyuanOCR 1B, Q8 | 52 s, 0.34 | 240 s, 0.22 |
+| PaddleOCR-VL-1.8 0.9B, BF16 | 97 s, 0.34 | 274 s, 0.22 |
+
+Their CER also counts markdown and reading-order differences, so it overstates their errors somewhat. Even so, none
+was more accurate on these pages, and all were 50 to 200 times slower on a CPU. None is used.
+
+**Urdu.** PaddleOCR's Arabic-script reader (`arabic_PP-OCRv5_mobile_rec`, 8 MB, which lists Urdu) on 60 synthetic
+Urdu pages (`urdu_gen.py`: bills, rent agreements, fee vouchers, receipts and ID cards in Nastaliq and Naskh, each as a
+clean scan and a phone-photo-like copy, some English lines):
+
+| Reader | Naskh: CER, words found | Nastaliq: CER, words found | Seconds per page |
+|---|---|---|---|
+| Shipped English reader | 0.85, 3% | 0.79, 4% | 0.81 |
+| Arabic-script reader | 0.27, 42% | 0.69, 8% | 0.98 |
+| English first, unsure lines re-read with the Arabic-script one | 0.38, 40% | 0.66, 8% | 1.34 |
+
+Most Pakistani documents print Urdu in Nastaliq, where the best small reader finds 8% of the words, so Sniff stays
+English-only. The operating systems' own OCR was measured on GitHub's Windows and macOS runners (6 Dec, 40 pages:
+12 photos, 28 scanned PDFs; details in [PLATFORM_TESTS.md](PLATFORM_TESTS.md)):
+
+| Engine | CER | Word recall | ms per page, p50 |
+|---|---|---|---|
+| RapidOCR (Sniff), Windows | 0.139 | 0.958 | 1588 |
+| Windows OCR | 0.441 | 0.841 | 209 |
+| RapidOCR (Sniff), macOS | 0.139 | 0.958 | 2887 |
+| Apple Vision (accurate) | 0.367 | 0.917 | 1949 |
+
+The system engines were worse by more than 0.2 CER on 27 (Windows) and 19 (macOS) of the 40 pages and better on
+none; Windows OCR found 61% of the words on phone photos. `SNIFF_OCR=system` stays off by default.
+
 ### Latency, memory and cost
 
 System benchmark (`scripts/benchmark.py`, AI off, attached to the running embedding server, mains): 20 `test`
@@ -487,6 +542,15 @@ Memory, peak working set / private bytes (commit), MB, sampled every 0.5 s. AI o
 
 Indexing is the peak. The indexing row misses the first 25 or so documents, which ran before the sampler started. The 4.5 GB budget is what an 8 GB laptop leaves for apps after Windows; this laptop has 32 GB, so
 the totals are compared with the budget, not measured on an 8 GB machine.
+
+On 5 Dec on the VM (Linux, resident memory, sampled every second) the numbers agree, and two are new:
+- **Back end:** 115 MB idle and 828 MB at the peak while reading 10 PDFs and 10 photos. It stays at 368 MB after
+  reading: the OCR models are released after 5 idle minutes, but the memory is not handed back to the system (still
+  368 MB 5 minutes later, issue #56).
+- **Embedding server:** 86 to 94 MB.
+- **Local chat model** (Qwen3-1.7B Q4_K_M with Sniff's flags, `-c 8192 --cache-ram 512`): **2.29 GB** once loaded.
+  With AI on this laptop, the peak total is therefore about 3.2 GB, inside the 4.5 GB budget but more than the
+  1.5 GB the docs used to quote.
 
 Cost per request: **$0**. With AI off no request calls a model, local or remote. Electricity is not counted.
 
@@ -658,6 +722,12 @@ not a laptop's speed (the acceptance run below measures that).
 embeddings only 0.782 -> 0.786. Keyword search gained most: scanned pages now keep the spaces between words, so a
 query word matches a word on the page. Hybrid is now ahead of embeddings only by 4.9 points of Recall@5, so the
 earlier case for switching to embeddings only is gone. Search p50 33 ms, p95 57 ms.
+
+Typo correction (6 Dec, VM, the same 107 queries on `.sniff/eval.db`): a query word the index does not have also
+searches the indexed words closest to it (`search.close_words`: same first letter, length within 2, difflib ratio
+0.8 or more). Hybrid Recall@5 0.835 -> **0.842**, MRR 0.834 -> **0.845**; BM25 only 0.721 -> 0.766; search p50
+18 -> 20 ms. Reproduce: `SNIFF_DB=../.sniff/eval.db uv run python ../eval/run_search.py`, with
+`search.close_words` returning `[]` for the before row.
 
 **Questions (261; not held out, see above).**
 

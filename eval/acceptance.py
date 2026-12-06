@@ -561,7 +561,7 @@ def step_index(c: Ctx):
     if c.home:  # does each format give text? word recall against the text the generator drew
         with c.db() as conn:
             rows = conn.execute("SELECT f.path, f.status, f.error, count(c.id) n, group_concat(c.text, ' ') txt FROM files f "
-                                "LEFT JOIN chunks c ON c.file_id=f.id WHERE f.copy_of IS NULL GROUP BY f.id").fetchall()
+                                "LEFT JOIN chunks c ON c.file_id=f.id AND c.page>0 WHERE f.copy_of IS NULL GROUP BY f.id").fetchall()
         for r in rows:
             t = c.truth.get(c.rel(r["path"]))
             if not t:

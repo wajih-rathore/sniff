@@ -18,6 +18,7 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
 
 mod platform;
@@ -31,7 +32,10 @@ const API_PORT: u16 = 8765;
 const NOTIFY_DAYS: i64 = 7; // dates this close get a notification, at most once a day per document
 
 #[derive(Default)]
-struct Children(Mutex<Vec<Child>>);
+struct Children(Mutex<Vec<(String, Child)>>);
+
+// Set when Quit starts stopping the children, so the watchers below do not start them again.
+static QUITTING: AtomicBool = AtomicBool::new(false);
 
 struct Hotkey(Mutex<String>); // the shortcut registered now
 
@@ -64,7 +68,7 @@ fn get(path: &str) -> Option<String> {
 }
 
 /// Start `exe` with its output in logs/<name>.log, and keep the handle so Quit can stop it.
-fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[&str]) {
+fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
     let mut cmd = Command::new(exe);
     cmd.args(args).env("SNIFF_HOME", home()).stdin(Stdio::null());
     platform::prepare(&mut cmd);
@@ -75,13 +79,69 @@ fn spawn(app: &AppHandle, name: &str, exe: &Path, args: &[&str]) {
         cmd.stdout(out);
     }
     match cmd.spawn() {
-        Ok(child) => {
+        Ok(mut child) => {
             let adopted = platform::adopt(&child);
             log(&format!("started {name} (pid {}, ends with Sniff: {adopted})", child.id()));
-            app.state::<Children>().0.lock().unwrap().push(child);
+            let state = app.state::<Children>();
+            let mut kids = state.0.lock().unwrap();
+            if QUITTING.load(Ordering::Relaxed) {
+                platform::stop(&mut child); // Quit already took its list, so nobody else would stop this one
+            } else {
+                kids.push((name.to_string(), child));
+            }
         }
         Err(e) => log(&format!("could not start {name}: {e}")),
     }
+}
+
+const MAX_RESTARTS: usize = 3; // in RESTART_WINDOW; a service that keeps dying is broken, not unlucky
+const RESTART_WINDOW: Duration = Duration::from_secs(300);
+
+/// Start `exe`, and start it again if it exits while Sniff runs (not on Quit), at most MAX_RESTARTS times in
+/// RESTART_WINDOW, with a longer wait each time. Each restart is logged with the exit status.
+fn keep_running(app: &AppHandle, name: &str, exe: &Path, args: &[String]) {
+    spawn(app, name, exe, args);
+    let (app, name, exe, args) = (app.clone(), name.to_string(), exe.to_path_buf(), args.to_vec());
+    std::thread::spawn(move || {
+        let mut restarts: Vec<Instant> = Vec::new();
+        loop {
+            std::thread::sleep(Duration::from_secs(2));
+            if QUITTING.load(Ordering::Relaxed) {
+                return;
+            }
+            let exited = {
+                let state = app.state::<Children>();
+                let mut kids = state.0.lock().unwrap();
+                match kids.iter_mut().position(|(n, _)| *n == name) {
+                    Some(i) => match kids[i].1.try_wait() {
+                        Ok(Some(status)) => {
+                            kids.remove(i);
+                            Some(status.to_string())
+                        }
+                        _ => None,
+                    },
+                    None => Some("it never started".to_string()), // spawn failed
+                }
+            };
+            let Some(status) = exited else { continue };
+            restarts.retain(|t| t.elapsed() < RESTART_WINDOW);
+            if restarts.len() >= MAX_RESTARTS {
+                log(&format!("{name} exited ({status}); giving up after {MAX_RESTARTS} restarts in {} minutes", RESTART_WINDOW.as_secs() / 60));
+                return;
+            }
+            let wait = 2 * (restarts.len() as u64 + 1);
+            log(&format!("{name} exited ({status}); restarting in {wait}s"));
+            std::thread::sleep(Duration::from_secs(wait));
+            if QUITTING.load(Ordering::Relaxed) {
+                return;
+            }
+            restarts.push(Instant::now());
+            // keep what it printed before it died: spawn starts a fresh log file
+            let log_file = home().join("logs").join(format!("{name}.log"));
+            let _ = fs::rename(&log_file, log_file.with_file_name(format!("{name}.previous.log")));
+            spawn(&app, &name, &exe, &args);
+        }
+    });
 }
 
 /// Reuse a model server that already answers on its port. Otherwise start the bundled llama-server, with the
@@ -100,10 +160,9 @@ fn model_servers(app: AppHandle, llama: PathBuf) {
             if port_open(*port) {
                 log(&format!("{name}: reusing the server on port {port}"));
             } else if file.exists() {
-                let port = port.to_string();
-                let mut args = vec!["-m", file.to_str().unwrap(), "--port", &port];
-                args.extend(flags.split(' '));
-                spawn(&app, name, &llama, &args);
+                let mut args: Vec<String> = ["-m", file.to_str().unwrap(), "--port", &port.to_string()].map(String::from).into();
+                args.extend(flags.split(' ').map(String::from));
+                keep_running(&app, name, &llama, &args);
             } else {
                 continue;
             }
@@ -181,6 +240,7 @@ fn fit_window(window: WebviewWindow, height: f64) {
 }
 
 static BACKDROP: AtomicBool = AtomicBool::new(false); // platform::backdrop(): the window has a see-through backdrop
+static PICKING: AtomicBool = AtomicBool::new(false); // the folder picker is open: the launcher stays up behind it
 
 /// "see-through", or "solid" when there is no see-through backdrop (Linux) or Windows transparency effects are off
 /// (Settings, Personalization, Colors); the frontend then paints an opaque background.
@@ -235,6 +295,16 @@ fn open_file(path: String, page: Option<u32>) -> Result<(), String> {
         return Err(format!("File not found: {path}"));
     }
     platform::open(file, page)
+}
+
+/// The system's folder picker, for Add folder; None when the person cancels. Async, so it runs off the main thread,
+/// as the blocking picker must.
+#[tauri::command]
+async fn pick_folder(app: AppHandle) -> Option<String> {
+    PICKING.store(true, Ordering::Relaxed);
+    let picked = app.dialog().file().set_title("Choose a folder for Sniff to read").blocking_pick_folder();
+    PICKING.store(false, Ordering::Relaxed);
+    picked.and_then(|p| p.into_path().ok()).map(|p| p.display().to_string())
 }
 
 /// Show the file selected in the file manager.
@@ -315,9 +385,10 @@ fn main() {
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(Children::default())
         .manage(Hotkey(Mutex::new(SHORTCUT.to_string())))
-        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, hotkey_note, fit_window, backdrop])
+        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, hotkey_note, fit_window, backdrop, pick_folder])
         .setup(|app| {
             let _ = fs::create_dir_all(home().join("logs"));
             let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
@@ -358,7 +429,7 @@ fn main() {
             if port_open(API_PORT) {
                 log(&format!("backend: port {API_PORT} is already in use, reusing it"));
             } else if backend.exists() {
-                spawn(app.handle(), "backend", &backend, &[]);
+                keep_running(app.handle(), "backend", &backend, &[]);
             }
             let llama = res.join("llama").join(format!("llama-server{}", std::env::consts::EXE_SUFFIX));
             if llama.exists() {
@@ -384,7 +455,7 @@ fn main() {
             }
             WindowEvent::Focused(false) => {
                 let just_shown = SHOWN_AT.lock().unwrap().is_some_and(|t| t.elapsed() < Duration::from_millis(800));
-                if !just_shown {
+                if !just_shown && !PICKING.load(Ordering::Relaxed) {
                     let _ = w.hide(); // a launcher goes away when you click elsewhere
                 }
             }
@@ -394,7 +465,8 @@ fn main() {
         .expect("could not start Sniff")
         .run(|app, e| {
             if let RunEvent::Exit = e {
-                for mut child in app.state::<Children>().0.lock().unwrap().drain(..) {
+                QUITTING.store(true, Ordering::Relaxed);
+                for (_, mut child) in app.state::<Children>().0.lock().unwrap().drain(..) {
                     platform::stop(&mut child);
                 }
                 log("quit: child processes stopped");

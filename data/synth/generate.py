@@ -2785,7 +2785,8 @@ def main():
     for name, rows in (("search.jsonl", search), ("ask.jsonl", ask)):
         with open(ev / name, "w", encoding="utf-8", newline="\n") as fh:
             fh.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
-    self_check(recs, search, ask)
+    if "dev" in a.splits:  # its counts span both splits
+        self_check(recs, search, ask)
     print("ok", len(recs), "files")
 
 

@@ -1,5 +1,6 @@
 """Two-phase indexing (findable first, facts from a background queue), the streamed answer and the trimmed passages."""
 import json
+from collections import deque
 import time
 
 import httpx
@@ -52,6 +53,7 @@ def test_status_has_file_counts_and_time_left_for_a_progress_bar(conn, tmp_path,
         (tmp_path / name).write_text(BILL + " " + name)
     (tmp_path / "photo.png").write_bytes(b"not an image")  # read with OCR, last, and fails
     monkeypatch.setattr(api, "STATUS", {"running": False, "seconds_left": None})
+    monkeypatch.setattr(scan, "TOOK", {False: deque(maxlen=20), True: deque(maxlen=20)})  # no file timed yet
     client, seen, real = TestClient(api.app), [], readers.read_layout
     monkeypatch.setattr(readers, "read_layout", lambda p: seen.append(client.get("/index/status").json()) or real(p))
     scan.scan(conn, tmp_path, status=api.STATUS)
@@ -225,7 +227,7 @@ def test_search_answer_streams_tokens_then_the_whole_answer(conn, tmp_path, monk
     monkeypatch.setattr(ask, "route", lambda q: Route(route="search"))
     monkeypatch.setattr(llm, "chat_stream", lambda messages, **kw: iter(["The amount ", "due is ", "1200 [1]."]))
     ev = events(TestClient(api.app), "What is the amount due?")
-    assert [k for k, _ in ev] == ["token", "token", "token", "answer"]
+    assert [k for k, _ in ev] == ["reading", "token", "token", "token", "answer"] and ev[0][1] == 1  # one document goes to the model
     assert "".join(t for k, t in ev if k == "token") == "The amount due is 1200 [1]."
     final = ev[-1][1]
     assert final["answer"] == "The amount due is 1200 [1]." and final["route"] == "search" and final["sources"][0]["name"] == "a.txt"
@@ -239,8 +241,17 @@ def test_stream_holds_back_not_found_and_sends_facts_in_one_piece(conn, tmp_path
     monkeypatch.setattr(ask, "route", lambda q: Route(route="search"))
     monkeypatch.setattr(llm, "chat_stream", lambda messages, **kw: iter(["NOT", " FOUND"]))
     ev = events(client, "What is my blood group?")
-    assert [k for k, _ in ev] == ["answer"] and ev[0][1]["route"] == "none"
+    assert [k for k, _ in ev] == ["reading", "answer"] and ev[1][1]["route"] == "none"
 
     monkeypatch.setattr(ask, "route", lambda q: Route(route="facts", doc_type="utility_bill", field="amount_due", op="list"))
     ev = events(client, "What are my bills?")
     assert [k for k, _ in ev] == ["answer"] and ev[0][1]["route"] == "facts" and ev[0][1]["answer"] == "1,200 (a.txt)."
+
+
+def test_pause_and_resume_through_the_api():
+    client = TestClient(api.app)
+    try:
+        assert client.post("/index/pause").json()["paused"] is True
+        assert not scan.RESUMED.is_set() and client.get("/index/status").json()["paused"] is True
+    finally:
+        assert client.post("/index/resume").json()["paused"] is False
