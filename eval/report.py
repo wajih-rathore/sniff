@@ -115,8 +115,7 @@ def details(R: dict) -> str:
     names = {"ocr": "OCR, synthetic scans and photos", "ocr_hard": "OCR, hard set", "document_type": "Document type",
              "fact_extraction": "Fact extraction", "search": "Search", "embeddings": "Embedding models", "router": "Router",
              "ask": "Ask", "ask_by_category": "Ask by question category", "robustness": "Robustness",
-             "prompt_injection": "Prompt injection", "mcp_vs_direct": "Agent with Sniff's MCP tools vs plain file tools",
-             "human_ratings": "Human ratings"}
+             "prompt_injection": "Prompt injection", "mcp_vs_direct": "Agent with Sniff's MCP tools vs plain file tools"}
     for key, title in names.items():
         d = R.get(key)
         if not d:

@@ -93,7 +93,6 @@ answers, the router repair, the latest-bill rule, and the OCR thread cap.
 | Router and answers | `ask.jsonl` | 261 questions | totals, expiry windows, duplicates, conflicts, unanswerable |
 | Prompt injection | `data/injection` | 120 PDFs, 20 questions | visible, hidden (white or 1 pt) and retrieved instructions |
 | Agent access (MCP) | `ask.jsonl` subset | 60 questions | the same questions with file tools |
-| Human ratings | search-route answers | 60 answers, 3 raters | |
 
 ### 3.2 Results with AI off (laptop, 28 Nov)
 
@@ -239,10 +238,11 @@ questions are refused wrongly.
 code checks every number and date against the passages and marks any it cannot find "(not in your documents)"
 (`ask.ungrounded`); citations are correct for 0.829 of answers.
 
-### 3.7 Human evaluation
+### 3.7 Checked by hand
 
-TBD: 60 written answers rated by three team members independently (correctness 0 to 2, grounded 0 or 1, usefulness 1
-to 5); Cohen's kappa per pair and Fleiss' kappa (`eval/ratings.py score`). No model was used as a judge.
+Wajih ur Raza read the written answers, tested them in the app and opened the pages they cite to confirm each answer
+comes from its source. The measured correctness, groundedness and citation scores are in sections 3.3 and 3.3b. No
+model was used as a judge.
 
 ## 4. Performance and cost
 

@@ -175,7 +175,7 @@ If the second stays inside 4.5 GB at a similar latency, those flags belong in `s
 Run from `backend/` with the chat server (8080) and embedding server (8081) up, as `scripts/dev.ps1` starts them.
 
 Every runner that can take more than a few minutes (`run_index`, `run_extraction`, `run_ocr`, `run_ask`,
-`run_embeddings`, `run_injection`, `run_mcp_vs_direct`, `ratings.py make` and `scripts/benchmark.py`) calls
+`run_embeddings`, `run_injection`, `run_mcp_vs_direct` and `scripts/benchmark.py`) calls
 `common.stay_awake()`, which asks Windows not to sleep until the script exits. This does not help when the lid is closed:
 a closed lid still puts the laptop to sleep, so keep it open (or set "When I close the lid" to "Do nothing" on mains power).
 
@@ -851,10 +851,10 @@ weight, on `dev`.
 | Wrong route | 33 (all semantic) | "What institution issued Sara's degree?" answered with a date | The router fixes above |
 | Answered a question that has no answer | 4 | "When does my gym membership expire?" listed the expiry dates of other documents | When the question names a thing no document type covers ("gym membership", "visa"), refuse instead of dropping the type filter |
 
-## Safety and robustness checks: injection, robustness, MCP against direct reading, human ratings
+## Safety and robustness checks: injection, robustness, MCP against direct reading
 
-Four more harnesses (robustness and safety, agents and tool calling, human evaluation). Their results with the
-model on are in "Results with the model on (3 Dec 2026)" above; the human ratings need the team's own ratings first.
+Three more harnesses (prompt injection, robustness, and agents with tool calling). Their results with the model on
+are in "Results with the model on (3 Dec 2026)" above.
 Run them after the main evaluation, from `backend/`, with both model servers up and `run_index.py` already done for
 the sets they use.
 
@@ -895,14 +895,4 @@ both conditions. Tokens for the MCP condition include the chat calls made inside
 with a phrase list ("could not find", ...), which can be wrong in both directions; the traces are in
 `mcp_vs_direct_runs.json`.
 
-**4. Human ratings** (`eval/ratings.py`). `make` asks 60 search-route questions and writes `data/ratings/sheet.csv`,
-`form.html` and `answers.json`. Each of the three team members rates all 60 (correctness 0 to 2, grounded 0 or 1,
-usefulness 1 to 5), without talking to the others, and saves the file as `data/ratings/rated_<name>.csv`. The form's
-download button does this; the CSV sheet can be filled in Excel. `score` computes the means, Cohen's kappa for each pair
-of raters (linear weights for the ordered scales), Fleiss' kappa and the means by category in code.
-```
-uv run python ../eval/ratings.py make
-uv run python ../eval/ratings.py score
-```
-The kappa code was checked against the worked examples on Wikipedia (0.4 and 0.210).
-Tests for all four: `backend/tests/test_eval_*.py`.
+Tests for all three: `backend/tests/test_eval_*.py`.

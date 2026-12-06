@@ -99,7 +99,7 @@ Open http://localhost:4173. The folder is mounted read-only at `/docs`. Index it
 
 ### Public demo
 
-Public URL: `TBD`
+Public URL: https://permits-modular-chancellor-charity.trycloudflare.com (a Cloudflare quick tunnel: the address changes if the tunnel restarts)
 
 ```bash
 SNIFF_READ_ONLY=1 docker compose up --build   # launcher on port 4173
