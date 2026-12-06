@@ -1,6 +1,6 @@
 [package]
 name = "sniff"
-version = "0.3.0"
+version = "0.3.1"
 description = "Sniff desktop app: launcher window, tray icon, and the back end and model servers as child processes"
 edition = "2021"
 
