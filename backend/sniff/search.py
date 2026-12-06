@@ -1,4 +1,5 @@
 """Hybrid search: BM25 keyword ranking and embedding similarity, fused with reciprocal rank fusion (RRF)."""
+import difflib
 import re
 import sqlite3
 from pathlib import Path
@@ -12,16 +13,33 @@ STOP = {"a", "an", "the", "my", "our", "of", "for", "in", "on", "to", "and", "or
         "where", "which", "who", "how", "much", "many", "do", "does", "did", "i", "we", "me", "with", "from", "this", "that"}
 
 
-def fts_query(q: str) -> str:
+def fts_query(q: str, conn: sqlite3.Connection | None = None) -> str:
+    """The words of q, ORed. With conn, a word the index does not have also brings the words it most likely meant."""
     words = [w for w in re.findall(r"\w+", q.lower()) if w not in STOP]
-    return " OR ".join(f'"{w}"' for w in words)
+    if conn:
+        words += [near for w in words for near in close_words(conn, w)]
+    return " OR ".join(f'"{w}"' for w in dict.fromkeys(words))
+
+
+def close_words(conn: sqlite3.Connection, w: str) -> list[str]:
+    """Indexed words a typo most likely meant ("electrcity" -> "electricity"); none for a word the index has.
+    shortcut: only words with the same first letter and length within 2 are compared (a typo in the first letter is
+    not corrected); compare all words if that turns out to matter."""
+    if len(w) < 4 or not w.isalpha():
+        return []
+    if conn.execute("SELECT 1 FROM chunks_vocab WHERE term=? UNION ALL SELECT 1 FROM names_vocab WHERE term=? LIMIT 1", (w, w)).fetchone():
+        return []
+    near = "SELECT term FROM {} WHERE term >= ? AND term < ? AND length(term) BETWEEN ? AND ?"
+    args = (w[0], chr(ord(w[0]) + 1), len(w) - 2, len(w) + 2)
+    terms = [r[0] for r in conn.execute(f"{near.format('chunks_vocab')} UNION {near.format('names_vocab')}", args * 2)]
+    return difflib.get_close_matches(w, terms, n=2, cutoff=0.8)
 
 
 def search(conn: sqlite3.Connection, q: str, k: int = 10, mode: str = "hybrid", names: bool = True) -> list[Hit]:
     """mode: hybrid | bm25 | vector (the last two exist so the evaluation can compare them). names: a file may match
     by its name (scan.add_name); False for passages an answer is written from."""
     scores: dict[int, float] = {}
-    if mode in ("hybrid", "bm25") and (match := fts_query(q)):
+    if mode in ("hybrid", "bm25") and (match := fts_query(q, conn)):
         words = set(re.findall(r"\w+", q.lower())) - STOP
         for table in ["chunks_fts"] + ["names_fts"] * names:  # file names rank on their own, then join the fusion
             rows = conn.execute(

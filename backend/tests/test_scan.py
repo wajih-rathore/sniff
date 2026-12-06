@@ -245,3 +245,12 @@ def test_a_onedrive_online_only_file_is_found_by_name_and_never_opened(conn, tmp
     assert row["status"] == "error" and row["error"] == scan.ONLINE_ONLY_ERROR and "cloud bill.pdf" not in opened
     assert "note.txt" in opened  # the file on this PC is read as usual
     assert [h.name for h in search(conn, "cloud bill", mode="bm25")][0] == "cloud bill.pdf"
+
+
+def test_a_typo_still_finds_the_word_it_meant(conn, tmp_path):
+    (tmp_path / "bill.txt").write_text("Northern electricity bill for March, amount due 4320")
+    (tmp_path / "recipe.txt").write_text("Biryani recipe with rice and yoghurt")
+    scan.scan(conn, tmp_path, ai=False)
+    assert [h.name for h in search(conn, "electrcity bil", mode="bm25")][:1] == ["bill.txt"]
+    from sniff.search import fts_query
+    assert fts_query("electricity bill", conn) == '"electricity" OR "bill"'  # words the index has: unchanged

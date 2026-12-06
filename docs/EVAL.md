@@ -723,6 +723,12 @@ embeddings only 0.782 -> 0.786. Keyword search gained most: scanned pages now ke
 query word matches a word on the page. Hybrid is now ahead of embeddings only by 4.9 points of Recall@5, so the
 earlier case for switching to embeddings only is gone. Search p50 33 ms, p95 57 ms.
 
+Typo correction (6 Dec, VM, the same 107 queries on `.sniff/eval.db`): a query word the index does not have also
+searches the indexed words closest to it (`search.close_words`: same first letter, length within 2, difflib ratio
+0.8 or more). Hybrid Recall@5 0.835 -> **0.842**, MRR 0.834 -> **0.845**; BM25 only 0.721 -> 0.766; search p50
+18 -> 20 ms. Reproduce: `SNIFF_DB=../.sniff/eval.db uv run python ../eval/run_search.py`, with
+`search.close_words` returning `[]` for the before row.
+
 **Questions (261; not held out, see above).**
 
 | System | Correct | Citation correct | Unanswerable refused | False refusal |

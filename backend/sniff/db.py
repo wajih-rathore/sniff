@@ -30,6 +30,9 @@ CREATE INDEX IF NOT EXISTS chunks_file ON chunks(file_id);
 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(text, content='chunks', content_rowid='id');
 -- page 0 is a file's name (scan.add_name), kept in names_fts: in chunks_fts it would change how page text ranks
 CREATE VIRTUAL TABLE IF NOT EXISTS names_fts USING fts5(text);
+-- every word in the two indexes, for the nearest word to a typo (search.close_words)
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks_vocab USING fts5vocab(chunks_fts, 'row');
+CREATE VIRTUAL TABLE IF NOT EXISTS names_vocab USING fts5vocab(names_fts, 'row');
 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks WHEN new.page > 0 BEGIN
   INSERT INTO chunks_fts(rowid, text) VALUES (new.id, new.text);
 END;
