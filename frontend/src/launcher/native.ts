@@ -24,6 +24,8 @@ export const native = {
   setHotkey: (hotkey: string) => (invoke ? invoke('set_hotkey', { hotkey }) : desktopOnly()),
   // why the global shortcut may not work here (a Wayland session), or null
   hotkeyNote: () => (invoke ? (invoke('hotkey_note') as Promise<string | null>) : Promise.resolve(null)),
+  // Google Calendar's filled-in new-event page in the default browser (the person clicks Save there); a browser opens a tab.
+  openGoogleCalendar: (url: string) => (invoke ? invoke('open_google_calendar', { url }) : Promise.resolve(window.open(url, '_blank', 'noopener'))),
   // The desktop app saves the .ics and opens it in the default calendar app; a browser downloads it.
   openIcs: (path: string) =>
     invoke ? invoke('open_ics', { url: path })

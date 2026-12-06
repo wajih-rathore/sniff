@@ -623,11 +623,19 @@ export default function Launcher() {
   const rCur = filtered[rAt]
 
   /* ---------- Ctrl+K actions ---------- */
-  // Reminders for a date: a local .ics file always; Google Calendar only when connected, after showing what it receives.
+  // Reminders for a date: a local .ics file always. Google Calendar: through the API when connected (after showing what
+  // it receives), else Google's own filled-in new-event page, where the person clicks Save: no key and no sign-in in Sniff.
+  const gcalLink = (p: ReminderPreview) => {
+    const day = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, ''), start = new Date(p.date + 'T00:00:00Z')
+    const end = new Date(start); end.setUTCDate(end.getUTCDate() + 1) // all day: Google's end date is the day after
+    return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: p.title, dates: `${day(start)}/${day(end)}`, details: p.description })
+  }
   const remindActs = (f?: Fact | null): PAct[] => !f || !ACTION_DATES.includes(f.field) ? [] : [
     { icon: CalendarPlus, name: 'Add to calendar (.ics)', run: () => attempt(native.openIcs(api.icsPath(f.file_id, f.field)),
       inDesktop ? 'Opened the reminder in your calendar app' : 'Downloaded the reminder as an .ics file', Check, 'make the calendar file') },
-    ...(google ? [{ icon: Bell, name: 'Add to Google Calendar…', run: () => api.reminderPreview(f.file_id, f.field).then((p) => { setConfirm({ p, f }); setPanel(true); setPSel(0) }, fail('ask Google Calendar')) }] : []),
+    google ? { icon: Bell, name: 'Add to Google Calendar…', run: () => api.reminderPreview(f.file_id, f.field).then((p) => { setConfirm({ p, f }); setPanel(true); setPSel(0) }, fail('ask Google Calendar')) }
+    : { icon: Bell, name: 'Add to Google Calendar', run: () => attempt(api.reminderPreview(f.file_id, f.field).then((p) => native.openGoogleCalendar(gcalLink(p))),
+        'Opened Google Calendar in your browser: check the event and click Save', Check, 'open Google Calendar') },
   ]
   const goActs: PAct[] = COMMANDS.filter(([, , , s]) => s !== screen).map(([n, , icon, s]) => ({ icon, name: n, run: () => go(s) }))
   const fileActs = (s: Src): PAct[] => [

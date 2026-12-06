@@ -372,7 +372,7 @@ export async function mock(method: string, path: string, body?: unknown): Promis
   if (p === '/calendar/status') return delay({ connected: false })
   if (p === '/reminders/preview') {
     const b = body as { file_id: number; field: string }, f = doc(b.file_id).facts.find((x) => x.field === b.field)!
-    return delay({ fact_id: f.id, title: `ID card expires (${doc(b.file_id).facts[0].value})`, date: f.value, description: `From ${doc(b.file_id).name}, page 1. Added by Sniff.`, status: f.status, reviewed: f.status !== 'needs_review' }, 80)
+    return delay({ fact_id: f.id, title: `${(t => t[0].toUpperCase() + t.slice(1))((doc(b.file_id).doc_type ?? 'document').replace(/_/g, ' '))} ${({ expiry_date: 'expires', due_date: 'payment due', warranty_until: 'warranty ends', end_date: 'ends' } as Record<string, string>)[b.field] ?? 'date'} (${doc(b.file_id).facts[0].value})`, date: f.value, description: `From ${doc(b.file_id).name}, page 1. Added by Sniff.`, status: f.status, reviewed: f.status !== 'needs_review' }, 80)
   }
   if (p === '/reminders') return delay({ status: 'created' }, 400)
   if (p === '/open') return delay({ ok: true }, 50)
