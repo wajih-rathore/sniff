@@ -131,7 +131,7 @@ The tests use fake models, so no model server is needed. GitHub Actions runs bot
 
 ## Status
 
-Version 0.3.1 ([release notes](https://github.com/wajih-rathore/sniff/releases/latest)). Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
+Version 0.3.2 ([release notes](https://github.com/wajih-rathore/sniff/releases/latest)). Indexing, search, types and facts with review, answers, reminders, the overview and MCP all work end to end; the Windows build is the one used most. Not built yet: gathering the documents a form asks for, plain-English watch rules, fine-tuned models, a reranker and Google Drive as a source.
 
 - Website: https://wajih-rathore.github.io/sniff/
 - Live demo (made-up documents, read-only): https://permits-modular-chancellor-charity.trycloudflare.com
