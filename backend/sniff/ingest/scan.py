@@ -31,7 +31,7 @@ def sha256(path: Path) -> str:
 
 def iter_files(folder: Path):
     for p in folder.rglob("*"):
-        if p.is_file() and p.suffix.lower() in config.SUPPORTED and not p.name.startswith("~$"):
+        if p.is_file() and p.suffix.lower() in config.SUPPORTED and not p.name.startswith(("~$", "._")):  # Office lock files, macOS resource forks
             yield p.resolve()
 
 
