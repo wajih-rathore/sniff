@@ -1,7 +1,7 @@
 import { repo } from './links'
 
 // The current release. A new release changes only this file.
-export const version = '0.3.1'
+export const version = '0.3.2'
 
 const download = `${repo}/releases/download/v${version}/`
 export const releasePage = `${repo}/releases/tag/v${version}`
