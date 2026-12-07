@@ -16,7 +16,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, RunEvent, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
@@ -236,6 +236,9 @@ fn place(w: &WebviewWindow, height: Option<f64>) {
 /// The frontend reports its content height after every change; the window follows it.
 #[tauri::command]
 fn fit_window(window: WebviewWindow, height: f64) {
+    if window.label() != "main" {
+        return; // only the launcher follows its content height
+    }
     place(&window, Some(height));
 }
 
@@ -360,6 +363,28 @@ fn get_hotkey(app: AppHandle) -> String {
     app.state::<Hotkey>().0.lock().unwrap().clone()
 }
 
+/// The normal "Inside Sniff" window (same front end, #inside); shown again if it is already open.
+#[tauri::command]
+async fn open_inside(app: AppHandle) -> Result<(), String> {
+    show_inside(&app) // async: building a window in a sync command can deadlock on Windows
+}
+
+fn show_inside(app: &AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("inside") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(app, "inside", WebviewUrl::App("index.html#inside".into()))
+        .title("Inside Sniff")
+        .inner_size(1100.0, 760.0)
+        .min_inner_size(800.0, 560.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn hide_window(window: WebviewWindow) {
     let _ = window.hide();
@@ -398,20 +423,24 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Children::default())
         .manage(Hotkey(Mutex::new(SHORTCUT.to_string())))
-        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, open_google_calendar, hotkey_note, fit_window, backdrop, pick_folder])
+        .invoke_handler(tauri::generate_handler![open_file, reveal, hide_window, set_autostart, autostart_enabled, set_hotkey, get_hotkey, open_ics, open_google_calendar, hotkey_note, fit_window, backdrop, pick_folder, open_inside])
         .setup(|app| {
             let _ = fs::create_dir_all(home().join("logs"));
             let open = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
+            let inside = MenuItem::with_id(app, "inside", "Inside Sniff", true, None::<&str>)?;
             let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             TrayIconBuilder::with_id("main")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip(format!("Sniff ({SHORTCUT})"))
-                .menu(&Menu::with_items(app, &[&open, &settings, &quit])?)
+                .menu(&Menu::with_items(app, &[&open, &inside, &settings, &quit])?)
                 .on_menu_event(|app, e| {
                     let Some(w) = app.get_webview_window("main") else { return };
                     match e.id.as_ref() {
                         "open" => show(&w),
+                        "inside" => {
+                            let _ = show_inside(app);
+                        }
                         "settings" => {
                             show(&w);
                             let _ = w.eval("window.dispatchEvent(new CustomEvent('sniff:go', { detail: 'settings' }))");
@@ -459,6 +488,7 @@ fn main() {
             Ok(())
         })
         .on_window_event(|w, e| match e {
+            _ if w.label() != "main" => {} // Inside Sniff is an ordinary window: it closes and loses focus like one
             WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close(); // closing hides to the tray; Quit in the tray menu ends the app
                 let _ = w.hide();
