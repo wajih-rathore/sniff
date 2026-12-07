@@ -46,13 +46,27 @@ RESUMED = threading.Event()  # cleared while the user has paused reading (POST /
 RESUMED.set()
 
 
-def scan(conn: sqlite3.Connection, folder, ai: bool = True, status: dict | None = None) -> dict:
-    """Bring the index for `folder` up to date. Returns counts of what happened."""
+def scan(conn: sqlite3.Connection, folder, ai: bool = True, status: dict | None = None, force: bool = False) -> dict:
+    """Bring the index for `folder` up to date. Returns counts of what happened. force: read every file again from
+    scratch even if its hash is unchanged; facts a person approved or corrected are kept."""
     with LOCK:
-        return _scan(conn, folder, ai, status)
+        return _scan(conn, folder, ai, status, force)
 
 
-def _scan(conn, folder, ai, status) -> dict:
+def reread(conn: sqlite3.Connection, file_id: int, ai: bool = True) -> None:
+    """Read one indexed file again from scratch (phase 1 now, its type and facts again from the queue)."""
+    with LOCK:
+        p = Path(conn.execute("SELECT path FROM files WHERE id=?", (file_id,)).fetchone()["path"])
+        try:
+            index_text(conn, p, sha256(p), ai, keep_user=True)
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        QUEUED.set()
+
+
+def _scan(conn, folder, ai, status, force=False) -> dict:
     folder = Path(folder).resolve()
     status = status if status is not None else {}
     on_disk = {str(p): p for p in iter_files(folder)}
@@ -64,7 +78,7 @@ def _scan(conn, folder, ai, status) -> dict:
     todo, mtime, online = [], {}, []
     for p_str, p in on_disk.items():
         st, r = p.stat(), known.get(p_str)
-        if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime:
+        if r and r["status"] == "indexed" and r["size"] == st.st_size and r["mtime"] == st.st_mtime and not force:
             continue
         if getattr(st, "st_file_attributes", 0) & ONLINE_ONLY:  # Windows only; an indexed copy keeps its text
             online += [] if r and r["status"] == "indexed" else [p]
@@ -107,7 +121,7 @@ def _scan(conn, folder, ai, status) -> dict:
             status["done"] += 1
             readers.drop(p)
             continue
-        if r and r["status"] == "indexed" and r["sha256"] == h:  # touched, content unchanged
+        if r and r["status"] == "indexed" and r["sha256"] == h and not force:  # touched, content unchanged
             conn.execute("UPDATE files SET size=?, mtime=? WHERE id=?", (st.st_size, st.st_mtime, r["id"]))
             counts["unchanged"] += 1
         elif not r and h in gone_by_hash:  # moved or renamed: same content, new path
@@ -124,7 +138,7 @@ def _scan(conn, folder, ai, status) -> dict:
         else:
             try:
                 t = time.monotonic()
-                index_text(conn, p, h, ai)  # searchable now; the facts worker reads its type and facts later
+                (index_text(conn, p, h, ai, keep_user=True) if force else index_text(conn, p, h, ai))  # searchable now; the facts worker reads its type and facts later
                 TOOK[slow[p]].append(time.monotonic() - t)
                 counts["indexed"] += 1
             except Exception as e:  # one bad file must not stop the scan
@@ -216,7 +230,7 @@ def index_file(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
     return file_id
 
 
-def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) -> int:
+def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True, keep_user: bool = False) -> int:
     """Phase 1, about a second: read, chunk and embed the file and replace its rows, so search finds it at once. Its type
     and facts come later from the queue (read_facts). A file with the same bytes as one already indexed is recorded as
     a copy of it instead; if this path is the better one to cite (db.main_key), the document moves here and the older
@@ -246,7 +260,7 @@ def index_text(conn: sqlite3.Connection, path: Path, sha: str, ai: bool = True) 
     vectors = embed.embed([t for _, t in pieces]) if pieces else []
     if row:
         file_id = row["id"]
-        db.release(conn, file_id)
+        db.release(conn, file_id, keep_user)
     else:
         file_id = conn.execute("INSERT INTO files(path) VALUES (?)", (str(path),)).lastrowid
     for (page, text), vec in zip(pieces, vectors):
@@ -298,7 +312,8 @@ def read_facts(conn: sqlite3.Connection, file_id: int) -> bool:
         conn.execute("BEGIN IMMEDIATE")  # hold the write lock from this check to the commit, so a re-index cannot slip in
     if not conn.execute("SELECT 1 FROM queue WHERE id=? AND file_id=?", (q["id"], file_id)).fetchone():
         return False  # the file changed, went away or handed its rows to a better copy while the model read it; a queue row is read next
-    for f in facts:
+    mine = {r[0] for r in conn.execute("SELECT field FROM facts WHERE file_id=? AND status IN ('approved', 'corrected')", (file_id,))}
+    for f in (f for f in facts if f["field"] not in mine):  # a person's value for a field stands over a new reading
         status = f.get("status") or ("verified" if f["verified"] else "needs_review")
         conn.execute(
             "INSERT INTO facts(file_id, field, value, value_type, page, verified, source_text, status, reason) VALUES (?,?,?,?,?,?,?,?,?)",

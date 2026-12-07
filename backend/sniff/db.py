@@ -118,11 +118,11 @@ def log(conn: sqlite3.Connection, kind: str, payload: str) -> None:
     conn.execute("INSERT INTO actions(ts, kind, payload) VALUES (?,?,?)", (datetime.now().isoformat(timespec="seconds"), kind, payload))
 
 
-def delete_file_data(conn: sqlite3.Connection, file_id: int) -> None:
-    """Remove a file's chunks, vectors and facts (not the file row)."""
+def delete_file_data(conn: sqlite3.Connection, file_id: int, keep_user: bool = False) -> None:
+    """Remove a file's chunks, vectors and facts (not the file row). keep_user: leave the facts a person approved or corrected."""
     conn.execute("DELETE FROM chunk_vec WHERE chunk_id IN (SELECT id FROM chunks WHERE file_id=?)", (file_id,))
     conn.execute("DELETE FROM chunks WHERE file_id=?", (file_id,))
-    conn.execute("DELETE FROM facts WHERE file_id=?", (file_id,))
+    conn.execute("DELETE FROM facts WHERE file_id=? AND NOT (? AND status IN ('approved', 'corrected'))", (file_id, keep_user))
     conn.execute("DELETE FROM queue WHERE file_id=?", (file_id,))
 
 
@@ -135,12 +135,12 @@ def main_key(path: str) -> tuple[bool, int]:
     return any(BACKUP.search(folder) for folder in Path(path).parent.parts), len(path)
 
 
-def release(conn: sqlite3.Connection, file_id: int) -> int | None:
+def release(conn: sqlite3.Connection, file_id: int, keep_user: bool = False) -> int | None:
     """Free a file row's chunks, vectors and facts before it is deleted or re-indexed. If other paths hold copies of
     it, the best copy (main_key) takes over the rows (and any corrections), so the document survives. Returns its id."""
     heirs = conn.execute("SELECT id, path FROM files WHERE copy_of=? ORDER BY id", (file_id,)).fetchall()
     if not heirs:
-        delete_file_data(conn, file_id)
+        delete_file_data(conn, file_id, keep_user)
         return None
     heir = min(heirs, key=lambda r: main_key(r["path"]))
     conn.execute("UPDATE chunks SET file_id=? WHERE file_id=?", (heir["id"], file_id))

@@ -143,6 +143,29 @@ def index(req: IndexReq):
     return {"started": True}
 
 
+@app.post("/index/reread")
+def index_reread(req: WatchReq):
+    """Read every file of a watched folder again from scratch, hash unchanged or not. Facts a person approved or
+    corrected are kept (scan force). Runs in the background like /index; its progress is in /index/status."""
+    folder = str(Path(req.folder).expanduser().resolve())
+    if folder not in {str(Path(f).resolve()) for f in WATCHER.folders()}:
+        raise HTTPException(400, f"{req.folder} is not one of the folders Sniff watches. Add it first.")
+    if STATUS.get("indexing"):
+        raise HTTPException(409, "Indexing is already running")
+    STATUS.update(indexing=True, running=True)
+
+    def work():
+        conn = db.connect()
+        try:
+            STATUS["last"] = scan.scan(conn, folder, status=STATUS, force=True)
+        finally:
+            STATUS.update(indexing=False, running=False)
+            conn.close()
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"queued": sum(1 for _ in scan.iter_files(Path(folder)))}
+
+
 @app.get("/index/status")
 def index_status(conn=Depends(get_conn)):
     """queued: files whose type and facts are not read yet. files: counts over the whole index for a progress bar
@@ -308,6 +331,17 @@ def document(file_id: int, conn=Depends(get_conn)):
         me = next((d for d in docs if d.id == r["id"]), None)
         near = [d.id for d in docs if me and d.id != me.id and records.same_record(me, d)]
     return _document(conn, r, near)
+
+
+@app.post("/documents/{file_id}/reread", response_model=Document)
+def reread_document(file_id: int, conn=Depends(get_conn)):
+    """Read this one file again from scratch, hash unchanged or not. Approved and corrected facts are kept."""
+    r = _canonical(conn, file_id)
+    try:
+        scan.reread(conn, r["id"])
+    except OSError:
+        raise HTTPException(404, "File not found on disk")
+    return document(r["id"], conn)
 
 
 @app.get("/documents/{file_id}/pages/{n}.png")
