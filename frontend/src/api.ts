@@ -115,7 +115,8 @@ export type AiSettings = {
 export type AiSave = Pick<AiSettings, 'provider' | 'base_url' | 'model' | 'allow' | 'read_images'> & { key?: string } // key: "" removes it
 // GET /ai/local, desktop back end only (backend/sniff/desktop.py): This laptop's model file and its download. error: the back end's words.
 // running, done, total and current describe the scan reading files now; queued counts documents whose type and facts are not read yet
-export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean; folders_waiting?: number }
+export type IndexStatus = { queued: number; running: boolean; done?: number; total?: number; current?: string | null; errors?: number; seconds_left?: number | null; paused?: boolean; folders_waiting?: number
+  files?: { found: number; searchable: number; read: number; errors: number } } // files: counts over the whole index
 // a usual folder not watched yet: files Sniff would read there, and about how long until they are searchable
 export type SuggestedFolder = { name: string; path: string; files: number; seconds: number }
 // checking: every byte is here and the file's checksum is being checked
@@ -124,6 +125,8 @@ export type LocalModel = { name: string; size: number; have: number; ready: bool
 // note: for a document not sorted into a type yet, what sorting it means for what is sent.
 export type AiPreview = { provider: AiProvider; leaves_laptop: boolean; note: string | null; calls: { purpose: string; messages: { role: string; content: string }[] }[] }
 export type McpLogEntry = { time: string; tool: string; args: Record<string, unknown>; ids: number[]; refused?: boolean }
+// GET /ai/log, one line per model call (backend/sniff/ai/llm.py record()); no message text. cost_usd null: the provider bills per token.
+export type AiLogEntry = { time: string; prompt: string; provider: string; model: string; ms: number; tokens_in: number | null; tokens_out: number | null; cost_usd: number | null; error: string | null }
 // Exactly what Google Calendar (or the .ics file) would get, and whether a person has looked at the date.
 export type ReminderPreview = { fact_id: number; title: string; date: string; description: string; status: FactStatus; reviewed: boolean }
 
@@ -178,6 +181,7 @@ export const api = {
   ask: (question: string) => call<Answer>('POST', '/ask', { question }),
   askStream,
   pick: (key: string, fact_id: number) => call<Conflict[]>('POST', '/conflicts/pick', { key, fact_id }),
+  documents: () => call<Document[]>('GET', '/documents'), // every document, by path
   recent: (n: number) => call<Document[]>('GET', `/documents?recent=${n}`),
   indexStatus: () => call<IndexStatus>('GET', '/index/status'),
   pauseIndex: () => call<IndexStatus>('POST', '/index/pause'), // until resumed or Sniff restarts; search keeps working
@@ -190,6 +194,7 @@ export const api = {
     : `${BASE}/documents/${file_id}/crop?${new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)]))}`,
   open: (file_id: number, page: number) => call<unknown>('POST', '/open', { file_id, page }),
   document: (id: number) => call<Document>('GET', `/documents/${id}`),
+  reread: (id: number) => call<Document>('POST', `/documents/${id}/reread`), // read the file again; details checked or corrected are kept
   correct: (fact_id: number, value: string) => call<Fact>('PATCH', `/facts/${fact_id}`, { value }),
   approve: (fact_id: number) => call<Fact>('POST', `/facts/${fact_id}/approve`),
   review: () => call<ReviewItem[]>('GET', '/review'),
@@ -201,11 +206,14 @@ export const api = {
   calendarStatus: () => call<{ connected: boolean }>('GET', '/calendar/status'), // Google Calendar
   watched: () => call<WatchInfo>('GET', '/watch'),
   suggestFolders: () => call<SuggestedFolder[]>('GET', '/folders/suggest'),
+  checkFolder: (folder: string) => call<{ started: boolean }>('POST', '/index', { folder }), // look for changes now
+  rereadFolder: (folder: string) => call<{ queued: number }>('POST', '/index/reread', { folder }),
   watch: (folder: string) => call<WatchInfo>('POST', '/watch', { folder }),
   unwatch: (folder: string) => call<WatchInfo & { removed: number }>('DELETE', '/watch', { folder }), // removed: documents taken out of the index
   mcpSettings: () => call<McpSettings>('GET', '/mcp/settings'),
   saveMcp: (enabled: boolean, allow: McpSettings['allow']) => call<McpSettings>('PUT', '/mcp/settings', { enabled, allow }),
   mcpLog: () => call<McpLogEntry[]>('GET', '/mcp/log?limit=50'),
+  aiLog: () => call<AiLogEntry[]>('GET', '/ai/log?limit=200'), // newest first
   aiSettings: () => call<AiSettings>('GET', '/ai/settings'),
   saveAi: (s: AiSave) => call<AiSettings>('PUT', '/ai/settings', s),
   aiTest: () => call<{ ok: boolean; error?: string }>('POST', '/ai/test'), // one token, nothing from your files

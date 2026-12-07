@@ -1,6 +1,6 @@
 // Fixtures for every endpoint, used when VITE_MOCK=1. One made-up person, Alex Morgan, made-up companies, US dollars.
 // Dates are relative to today so the bills, the overview and the expiries always look current.
-import type { AiPreview, AiSave, AiSettings, Answer, Document, Fact, Hit, LocalModel, McpLogEntry, McpSettings, Overview, Source, UpcomingItem, WatchInfo } from './api'
+import type { AiPreview, AiSave, AiSettings, Answer, Document, Fact, Hit, AiLogEntry, LocalModel, McpLogEntry, McpSettings, Overview, Source, UpcomingItem, WatchInfo } from './api'
 import { fmtDay } from './launcher/answer'
 
 const day = 86_400_000
@@ -249,6 +249,14 @@ let mcp: McpSettings = { enabled: true, env_override: false, fields: FIELDS,
   connect: { command: EXE, args: ['--mcp'], claude_code: `claude mcp add --scope user sniff -- "${EXE}" --mcp`,
     config: { mcpServers: { sniff: { command: EXE, args: ['--mcp'] } } } } }
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString().slice(0, 19)
+const aiLog: AiLogEntry[] = [
+  { time: ago(3), prompt: 'sort_type@2', provider: 'anthropic', model: 'claude-haiku-5-5', ms: 1420, tokens_in: 812, tokens_out: 14, cost_usd: null, error: null },
+  { time: ago(9), prompt: 'read_fields@3', provider: 'anthropic', model: 'claude-haiku-5-5', ms: 2310, tokens_in: 1904, tokens_out: 188, cost_usd: null, error: null },
+  { time: ago(30), prompt: 'answer@1', provider: 'local', model: 'qwen3-1.7b', ms: 5120, tokens_in: 1530, tokens_out: 96, cost_usd: 0, error: null },
+  { time: ago(61), prompt: 'read_fields@3', provider: 'anthropic', model: 'claude-haiku-5-5', ms: 30000, tokens_in: null, tokens_out: null, cost_usd: null, error: 'The provider did not answer in time' },
+  { time: ago(120), prompt: 'parse_question@1', provider: 'local', model: 'qwen3-1.7b', ms: 840, tokens_in: 210, tokens_out: 42, cost_usd: 0, error: null },
+  { time: ago(300), prompt: 'sort_type@2', provider: 'local', model: 'qwen3-1.7b', ms: 1190, tokens_in: 790, tokens_out: 12, cost_usd: 0, error: null },
+]
 const mcpLog: McpLogEntry[] = [
   { time: ago(2), tool: 'search_documents', args: { query: 'electricity bill november' }, ids: [1] },
   { time: ago(4), tool: 'ask', args: { question: 'When does my passport expire?' }, ids: [] },
@@ -300,6 +308,7 @@ function aiPreview(o: { file_id: string | null; question: string | null }): AiPr
   ] }])
 }
 
+let paused = false
 let watched = ['D:\\Documents', 'D:\\Scans', 'D:\\Pictures']
 const counts: WatchInfo['counts'] = { 'D:\\Documents': { files: 24, errors: 0, waiting: 0, looked: true }, 'D:\\Scans': { files: 3, errors: 0, waiting: 0, looked: true },
   'D:\\Pictures': { files: 1, errors: 0, waiting: 0, looked: true } }
@@ -310,8 +319,14 @@ export async function mock(method: string, path: string, body?: unknown): Promis
   if (p === '/search') return delay(search(url.searchParams.get('q') ?? ''), 120)
   if (p === '/ask') return delay(ask((body as { question: string }).question), 700)
   if (p === '/conflicts/pick') { picked = (body as { fact_id: number }).fact_id; return delay([], 120) }
+  if (p === '/documents' && !url.searchParams.get('recent')) return delay([...docs].sort((a, b) => a.path.localeCompare(b.path)), 80)
   if (p === '/documents' && url.searchParams.get('recent'))
     return delay([...docs].sort((a, b) => b.indexed_at!.localeCompare(a.indexed_at!)).slice(0, Number(url.searchParams.get('recent'))), 80)
+  if (method === 'POST' && /^\/documents\/\d+\/reread$/.test(p)) {
+    const d = doc(Number(p.split('/')[2]))
+    d.indexed_at = new Date().toISOString()
+    return delay({ ...d }, 900)
+  }
   if (p.startsWith('/documents/')) return delay(doc(Number(p.split('/')[2])))
   if (p === '/review') return delay(allFacts.filter((f) => f.status === 'needs_review').map((fact) => {
     const d = doc(fact.file_id)
@@ -329,7 +344,10 @@ export async function mock(method: string, path: string, body?: unknown): Promis
   }
   if (p === '/overview') return delay(overview())
   if (p === '/upcoming') return delay(upcoming())
-  if (p === '/index/status') return delay({ queued: 0, running: false }, 50)
+  if (p === '/index/status') return delay({ queued: 0, running: false, paused, files: { found: docs.length + 1, searchable: docs.length + 1, read: docs.length + 1, errors: 0 } }, 50)
+  if (p === '/index/pause' || p === '/index/resume') { paused = p === '/index/pause'; return delay({ queued: 0, running: false, paused }, 80) }
+  if (p === '/index' && method === 'POST') return delay({ started: true }, 300)
+  if (p === '/index/reread') return delay({ queued: counts![(body as { folder: string }).folder]?.files ?? 0 }, 300)
   if (p === '/model') return delay({ ready: !loading, starting: loading }, 50)
   if (p === '/model/warm') return delay({ warming: false }, 20)
   if (p === '/folders/suggest') return delay([{ name: 'Documents', path: 'C:\\Users\\Alex\\Documents', files: 120, seconds: 300 }, { name: 'Downloads', path: 'C:\\Users\\Alex\\Downloads', files: 45, seconds: 90 }]
@@ -344,6 +362,7 @@ export async function mock(method: string, path: string, body?: unknown): Promis
     if (method === 'PUT') mcp = { ...mcp, ...(body as Pick<McpSettings, 'enabled' | 'allow'>) }
     return delay(mcp, 80)
   }
+  if (p === '/ai/log') return delay(aiLog)
   if (p === '/mcp/log') return delay(mcpLog)
   if (p === '/ai/settings') {
     localModel() // a finished download makes This laptop available

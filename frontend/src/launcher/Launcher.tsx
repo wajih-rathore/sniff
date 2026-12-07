@@ -329,6 +329,7 @@ export default function Launcher() {
     ['Review facts', 'One fact at a time, with its page', ClipboardCheck, 'review'],
     ['Settings', 'Hotkey, folders, AI and agent access', SlidersHorizontal, 'settings'],
   ]
+  const INSIDE = ['Inside Sniff', 'Every document, what Sniff is reading, and its AI and agent calls', Eye] as const
   const fileItem = (h: Hit): Item => ({
     id: `h${h.file_id}`, kind: 'file', title: bold(h.title || h.name, query), type: h.doc_type, hit: h,
     acc: h.date ? fmtDay(h.date) : h.reading ? 'Reading…' : `p. ${h.page}`, why: h.match_reason, src: h,
@@ -336,6 +337,7 @@ export default function Launcher() {
   const strong = (hits ?? []).filter((h) => h.match !== 'meaning'), weak = (hits ?? []).filter((h) => h.match === 'meaning')
   const fold = strong.length > 0 && weak.length > 0 && !more
   const commandItems = COMMANDS.map(([n, d, icon, s]): Item => ({ id: `c${s}`, kind: 'cmd', title: n, icon, why: d, run: () => go(s) }))
+    .concat([{ id: 'cinside', kind: 'cmd', title: INSIDE[0], icon: INSIDE[2], why: INSIDE[1], run: () => { native.openInside(); native.hide() } }])
   const pauseItem: Item[] = ix && (ix.running || ix.queued) ? [{ id: 'pause', kind: 'cmd', title: ix.paused ? 'Resume reading' : 'Pause reading',
     icon: ix.paused ? Play : Pause, why: ix.paused ? 'Sniff reads the rest of your files' : 'Sniff stops reading until you resume or it restarts. Search keeps working', run: togglePause }] : []
   let items: Item[] = []
@@ -345,7 +347,7 @@ export default function Launcher() {
     else if (query) {
       items = [...strong.map(fileItem), ...(fold
         ? [{ id: 'fold', kind: 'fold', title: plural(weak.length, 'weaker match', 'weaker matches'), icon: ChevronDown, why: 'Other files, matched by meaning rather than by your words' } as Item]
-        : weak.map(fileItem))]
+        : weak.map(fileItem)), ...commandItems.filter((c) => (c.title as string).toLowerCase().includes(query.toLowerCase()))] // a typed screen name finds its command too
     } else if (recent?.length)
       items = [...recent.map((d): Item => ({ id: `r${d.id}`, kind: 'file', title: d.title || d.name, type: d.doc_type, acc: when(d.indexed_at), why: d.path,
         src: { file_id: d.id, path: d.path, name: d.name, page: 1 } })), ...pauseItem, ...commandItems] // the screens, for people who never type "/"
@@ -365,7 +367,7 @@ export default function Launcher() {
     else it.run?.()
   }
   const searchNote = screen !== 'search' ? ''
-    : query && !query.startsWith('/') && hits && !hits.length && !busy ? 'No files match. Press Tab to ask instead.'
+    : query && !query.startsWith('/') && hits && !hits.length && !busy && !items.length ? 'No files match. Press Tab to ask instead.'
     : query.startsWith('/') && !items.length ? 'No such command. Try /overview, /review or /settings.'
     : ''
 
@@ -638,6 +640,7 @@ export default function Launcher() {
         'Opened Google Calendar in your browser: check the event and click Save', Check, 'open Google Calendar') },
   ]
   const goActs: PAct[] = COMMANDS.filter(([, , , s]) => s !== screen).map(([n, , icon, s]) => ({ icon, name: n, run: () => go(s) }))
+    .concat({ icon: INSIDE[2], name: INSIDE[0], run: () => { native.openInside(); native.hide() } })
   const fileActs = (s: Src): PAct[] => [
     { icon: ExternalLink, name: `Open at page ${s.page}`, keys: ['Enter'], run: () => open(s) },
     { icon: FolderOpen, name: `Show in ${FILES}`, keys: ['Ctrl', 'Enter'], run: () => reveal(s.path) },
