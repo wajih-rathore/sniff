@@ -41,7 +41,7 @@ FIELDS: dict[str, dict[str, Field]] = {
                                 ("Account No", "Account Number", "Account", "Acct", "Consumer No", "Customer ID"), True, True),
         "billing_month": Field("month", "the month the bill is for", ("Billing Month", "Bill Month", "Billing Period", "Statement Period", "Period", "Month"), True, True),
         "bill_date": Field("date", "the date the bill was issued", ("Issue Date", "Bill Date", "Statement Date", "Invoice Date", "Date of Issue", "Issued on")),
-        "due_date": Field("date", "the last date to pay without a late fee", ("Due Date", "Last date of payment", "Pay by", "Payment Due", "Last Date"), True),
+        "due_date": Field("date", "the last date to pay without a late fee", ("Due Date", "Last date of payment", "Pay by", "Due by", "Payment Due", "Last Date"), True),
         "current_charges": Field("money", "this month's charges, including taxes, without old unpaid amounts",
                                  ("Current Charges", "Current Bill", "Charges for the month", "Current Month Charges", "Current Amount"), True),
         "previous_balance": Field("money", "unpaid amount carried over from earlier bills (arrears)",
@@ -144,7 +144,7 @@ FIELDS: dict[str, dict[str, Field]] = {
         "amount": Field("money", "the total to pay by the due date",
                         ("Total Payable", "Amount Payable", "Total Amount", "Total Fee", "Payable within due date", "Net Payable"), True, True),
         "issue_date": Field("date", "the date the voucher was issued", ("Issue Date", "Date of Issue", "Issued on"), False, True),
-        "due_date": Field("date", "the last date to pay", ("Due Date", "Last Date", "Pay by", "Last date of payment"), True, True),
+        "due_date": Field("date", "the last date to pay", ("Due Date", "Last Date", "Pay by", "Due by", "Last date of payment"), True, True),
     },
 }
 
