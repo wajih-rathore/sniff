@@ -129,3 +129,12 @@ def test_tilted_scan_is_straightened(monkeypatch):
     assert [r.text for r in rows] == ["Amount Due Rs. 6,200", "Due Date 20/04/2026"]
     got = check("utility_bill", [(1, text)], {1: boxes}, amount_due="Rs. 6,200", due_date="20/04/2026")
     assert got["amount_due"]["verified"] and got["due_date"]["verified"]
+
+
+def test_us_dates_read_only_where_day_first_cannot():
+    from datetime import date
+    from sniff.verify import parse_date
+    assert parse_date("5/26/2016") == date(2016, 5, 26)  # a US receipt: 26 cannot be a month
+    assert parse_date("03/28/24") == date(2024, 3, 28)   # a US bill, two-digit year
+    assert parse_date("08/11/2026") == date(2026, 11, 8)  # ambiguous: day-first, as before
+    assert parse_date("31/12/2025") == date(2025, 12, 31)

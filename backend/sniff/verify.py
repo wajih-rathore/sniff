@@ -20,9 +20,10 @@ HEADER_ROWS = 3
 # an organisation's name holds no phone, postcode, receipt or registration number, no Tel/Fax/GST tag, and does not
 # start like a street address ("21 Block C Commercial, Lakeshore City")
 NOT_A_NAME = re.compile(r"\d{4}|\b(?:tel|fax|gst)\b|^\W*(?:no\.?\s*)?\d+\b.*,", re.I)
-# day-first, as on the documents we target; ISO first so already-normalised values pass
+# day-first, as on the documents we target; ISO first so already-normalised values pass. Month-first comes last, so it
+# reads only what cannot be day-first (a US 5/26/2016); an ambiguous 08/11/26 stays 8 Nov.
 DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d %b %Y", "%d %B %Y", "%d-%b-%Y", "%d-%B-%Y",
-                "%b %d %Y", "%B %d %Y", "%d/%m/%y")
+                "%b %d %Y", "%B %d %Y", "%d/%m/%y", "%m/%d/%Y", "%m/%d/%y")
 MONTH_FORMATS = ("%Y-%m", "%m/%Y", "%m-%Y", "%m.%Y", "%b %Y", "%B %Y", "%b-%Y", "%B-%Y", "%b-%y", "%b %y")
 VALUE_TYPES = {"date": "date", "money": "money", "id": "id", "passport": "id", "serial": "id"}  # stored value_type per kind; the rest are "text"
 
