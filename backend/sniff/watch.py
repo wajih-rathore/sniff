@@ -24,10 +24,10 @@ RECHECK = 1800.0
 
 
 def relevant(path: str, is_dir: bool = False) -> bool:
-    """False for Office lock files (~$x.docx), partial downloads and file types Sniff does not read."""
+    """False for Office lock files (~$x.docx), macOS resource forks (._x.png), partial downloads and file types Sniff does not read."""
     p = Path(path)
     ext = p.suffix.lower()
-    return not p.name.startswith("~$") and ext not in PARTIAL and (is_dir or ext in config.SUPPORTED)
+    return not p.name.startswith(("~$", "._")) and ext not in PARTIAL and (is_dir or ext in config.SUPPORTED)
 
 
 def _size(path: str) -> int | None:

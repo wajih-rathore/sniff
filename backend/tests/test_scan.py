@@ -276,3 +276,12 @@ def test_last_year_means_the_year_before_this_one(conn, tmp_path):
     scan.scan(conn, docs, ai=False)
     assert search(conn, "find the Q2 report from last year", mode="bm25")[0].name == "b.txt"
     assert search(conn, "Q2 report this year", mode="bm25")[0].name == "a.txt"
+
+
+def test_macos_resource_forks_are_not_read(tmp_path):
+    # a zip made on a Mac carries ._name.png beside each picture: 200 bytes of metadata, not a picture
+    (tmp_path / "form.png").write_bytes(b"x")
+    (tmp_path / "._form.png").write_bytes(b"\x00\x05\x16\x07")
+    assert [p.name for p in scan.iter_files(tmp_path)] == ["form.png"]
+    from sniff.watch import relevant
+    assert relevant(str(tmp_path / "form.png")) and not relevant(str(tmp_path / "._form.png"))
